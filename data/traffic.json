@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "source": "https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/",
-  "observedAt": "2026-12-29T07:50:16Z",
+  "observedAt": "2026-12-29T07:58:31Z",
   "windowStart": "2026-12-22T00:00:00Z",
-  "windowEnd": "2026-12-29T07:50:00Z",
+  "windowEnd": "2026-12-29T07:58:00Z",
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "scope": "RUM page loads, not unique humans; owner and QA may be included",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 11,
-      "visits": 11,
+      "pageviews": 13,
+      "visits": 13,
       "referrals": {
-        "direct": 11,
+        "direct": 13,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -23,8 +23,8 @@
       "daily": [
         {
           "date": "2026-12-29",
-          "pageviews": 11,
-          "visits": 11
+          "pageviews": 13,
+          "visits": 13
         }
       ],
       "history": []
@@ -140,6 +140,14 @@
       ],
       "history": []
     },
+    "photo-workbench.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    },
     "resale-kit.wiki-power.com": {
       "status": "no-observations",
       "pageviews": null,
@@ -149,11 +157,24 @@
       "history": []
     },
     "testtrace.wiki-power.com": {
-      "status": "no-observations",
-      "pageviews": null,
-      "visits": null,
-      "referrals": null,
-      "daily": [],
+      "status": "observed",
+      "pageviews": 3,
+      "visits": 3,
+      "referrals": {
+        "direct": 3,
+        "search": 0,
+        "ai": 0,
+        "social": 0,
+        "internal": 0,
+        "other": 0
+      },
+      "daily": [
+        {
+          "date": "2026-12-29",
+          "pageviews": 3,
+          "visits": 3
+        }
+      ],
       "history": []
     }
   },

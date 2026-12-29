@@ -263,5 +263,45 @@
       "STDF",
       "MCP"
     ]
+  },
+  {
+    "id": "photo-workbench",
+    "index": "07",
+    "name": "Photo Workbench",
+    "subtitle": "同一组照片，同一套可追溯交付标准",
+    "category": "摄影与创作",
+    "site": "https://photo-workbench.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/photo-workbench",
+    "repo": "linyuxuanlin/photo-workbench",
+    "launch": "2026-12-29",
+    "status": "live",
+    "image": "photo-workbench.webp",
+    "imageWidth": 1100,
+    "imageHeight": 688,
+    "imageCaption": "实际工作台：原创合成色调测试素材",
+    "imageAlt": "Photo Workbench 三栏工作台显示原创合成素材、原图与传统调整前后对照、直方图和配方",
+    "description": "本地批量传统照片处理、参考配方、前后对照、亮度端点提醒与可追溯交付包。",
+    "english": "Local deterministic batch photo finishing and traceable delivery.",
+    "capabilities": [
+      "曝光、冷暖、色偏、对比、饱和度与旋转裁切",
+      "参考图与可复用 JSON 配方、前后预览及直方图",
+      "ZIP 副本、JSON/CSV、SHA-256 和重复文件核验；CLI/MCP"
+    ],
+    "limits": [
+      "仅支持已渲染 JPEG/PNG/WebP，不是 RAW 显影、色彩校准或自动匹配。",
+      "不重绘、不上传；不能恢复原片剪切；需审核成片。",
+      "浏览器批量交付上限 200 MB；演示素材为原创合成，并非真实照片。"
+    ],
+    "links": [
+      {
+        "label": "使用指南",
+        "url": "https://photo-workbench.wiki-power.com/guide/"
+      }
+    ],
+    "themes": [
+      "摄影",
+      "批处理",
+      "MCP"
+    ]
   }
 ]
