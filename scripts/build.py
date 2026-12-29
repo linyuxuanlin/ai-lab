@@ -8,7 +8,13 @@ from refresh import validate_projects, COUNTERS, SH
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'public'; DOMAIN='https://ai-lab.wiki-power.com'
 E=lambda s:html.escape(str(s),quote=True)
-projects=validate_projects(json.loads((ROOT/'data/projects.json').read_text()))
+# Newest first, preserving stable project numbers as the same-day launch sequence.
+# Do not use source push time: maintenance of an existing project must not reorder it.
+projects=sorted(
+    validate_projects(json.loads((ROOT/'data/projects.json').read_text())),
+    key=lambda p: (datetime.fromisoformat(p['launch']), int(p['index'])),
+    reverse=True,
+)
 metrics=json.loads((ROOT/'data/metrics.json').read_text())
 assert metrics["schemaVersion"]==1 and set(metrics['projects'])=={p['id'] for p in projects}
 directories=json.loads((ROOT/'data/directories.json').read_text())
@@ -260,7 +266,7 @@ homepage=f'''<section class="intro">
   <a class="button primary" href="#experiments">浏览实验 <span aria-hidden="true">↓</span></a>
 </section>
 <section id="experiments" class="section">
-  <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2><small>主要时间使用北京时间</small></div>
+  <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2><small>最新上线优先 · 北京时间</small></div>
   <div class="projects">{''.join(project_card(p) for p in projects)}</div>
 </section>
 <section id="growth" class="section">

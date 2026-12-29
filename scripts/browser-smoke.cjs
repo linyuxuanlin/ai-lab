@@ -23,7 +23,7 @@ for(const w of [1440,768,390,320]){
      img.closest('a').href!==img.src;
  }).map(img=>img.src));
  assert.deepEqual(badPreviews,[],`preview geometry or original link ${name} ${w}`);
- if(name==='home'){assert.equal(await page.locator('.project').count(),data.projects.length);assert.equal(await page.locator('.directory-card').count(),data.directories.length);for (const d of data.directories){const card=page.locator('.directory-card').filter({hasText:d.name});assert.equal(await card.getByRole('link',{name:'打开档案'}).getAttribute('href'),d.site);assert.equal(await card.locator('.directory-metric strong').textContent(),d.coverage.status==='ok'?String(d.coverage.recordCount):'—');}assert.equal(await page.getByText('未采集',{exact:true}).count(),2);assert.equal(await page.getByRole('link',{name:'打开工具'}).count(),data.projects.length)}
+ if(name==='home'){assert.equal(await page.locator('.project').count(),data.projects.length);assert.deepEqual(await page.locator('.project').evaluateAll(nodes=>nodes.map(n=>n.dataset.project)),data.projects.map(p=>p.id));assert.equal(await page.locator('.directory-card').count(),data.directories.length);for (const d of data.directories){const card=page.locator('.directory-card').filter({hasText:d.name});assert.equal(await card.getByRole('link',{name:'打开档案'}).getAttribute('href'),d.site);assert.equal(await card.locator('.directory-metric strong').textContent(),d.coverage.status==='ok'?String(d.coverage.recordCount):'—');}assert.equal(await page.getByText('未采集',{exact:true}).count(),2);assert.equal(await page.getByRole('link',{name:'打开工具'}).count(),data.projects.length)}
  await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});count++;
  }
  await page.goto(base);

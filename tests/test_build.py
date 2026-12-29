@@ -66,6 +66,17 @@ class BuildTests(unittest.TestCase):
         if archive['coverage']['status'] == 'ok':
             self.assertIn(f'<strong>{archive["coverage"]["recordCount"]}</strong>', home)
 
+    def test_newest_projects_first(self):
+        path=self.root/'data/projects.json'
+        items=json.loads(path.read_text())
+        # Deliberately rotate the manifest so display order does not rely on append order.
+        path.write_text(json.dumps(items[1:]+items[:1]))
+        home=self.build()
+        expected=[p['id'] for p in sorted(items,key=lambda p:(p['launch'],int(p['index'])),reverse=True)]
+        self.assertEqual(re.findall(r'data-project="([^"]+)"',home),expected)
+        self.assertEqual([p['id'] for p in json.loads((self.public/'data.json').read_text())['projects']],expected)
+        self.assertIn('最新上线优先',home)
+
     def test_experiment_navigation_and_real_previews(self):
         home = self.build()
         self.assertIn('class="button primary" href="#experiments">浏览实验', home)
@@ -155,6 +166,6 @@ class BuildTests(unittest.TestCase):
         history[1]['stars'] = 4
         self.assertIn('7 日 Stars 净变化</span>0</td>', self.build())
         del history[1]
-        detail = self.build().split('aria-label="GitHub 公开指标"')[1].split('<tbody')[1].split('</tr>')[0]
+        detail = self.build().split('aria-label="GitHub 公开指标"')[1].split('<tbody')[1].split('href="/projects/inkbook/"')[1].split('</tr>')[0]
         self.assertIn('7 日 Stars 净变化</span>基线不足</td>', detail)
         self.assertIn('30 日 Stars 净变化</span>+2</td>', detail)
