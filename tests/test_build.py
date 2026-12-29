@@ -123,6 +123,14 @@ class BuildTests(unittest.TestCase):
         self.first['observations'] = []
         self.assertIn('暂无成功观测', self.build())
 
+    def test_traffic_is_distinct_from_users(self):
+        home=self.build()
+        self.assertIn('网站流量观测',home)
+        self.assertIn('不是独立用户数或工具完成次数',home)
+        data=json.loads((self.public/'data.json').read_text())
+        self.assertIn('traffic',data)
+        self.assertIsNone(data['metrics']['projects']['inkbook']['adoption']['users'])
+
     def test_differences_use_only_exact_dates(self):
         def observation(day, stars):
             return dict(self.first['observations'][0], date=day, observedAt=day+'T01:00:00Z', stars=stars)
@@ -136,6 +144,6 @@ class BuildTests(unittest.TestCase):
         history[1]['stars'] = 4
         self.assertIn('7 日 Stars 净变化</span>0</td>', self.build())
         del history[1]
-        detail = self.build().split('<tbody')[1].split('</tr>')[0]
+        detail = self.build().split('aria-label="GitHub 公开指标"')[1].split('<tbody')[1].split('</tr>')[0]
         self.assertIn('7 日 Stars 净变化</span>基线不足</td>', detail)
         self.assertIn('30 日 Stars 净变化</span>+2</td>', detail)

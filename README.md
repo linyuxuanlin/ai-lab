@@ -23,4 +23,8 @@ PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node scripts/br
 python3 scripts/build.py
 wrangler deploy
 ```
-Deploy only ai-lab-portfolio and ai-lab.wiki-power.com. The public site includes metadata/sitemap/llms.txt/raw public metrics JSON. The app itself does not include analytics or sign-in. Cloudflare zone-level Web Analytics may inject a performance beacon independently; no such metrics are imported into the registry. For repeatable deployed browser QA when the optional edge beacon is unavailable, set ISOLATE_EDGE_ANALYTICS=1 (test only).
+Deploy only ai-lab-portfolio and ai-lab.wiki-power.com. The public site includes metadata/sitemap/llms.txt/raw public metrics JSON. The app itself does not install an analytics script or require sign-in. Existing Cloudflare zone-level Web Analytics may inject a performance beacon; the registry imports only read-only, aggregate RUM page loads and visits for the allowlisted public sites. No individual visitor identifiers, raw referrers, document contents, or visitor IPs are stored. RUM visits are not unique humans and may include owner and QA traffic. Search impressions, tool completions and revenue are distinct, not inferred from RUM. For repeatable deployed browser QA when the optional edge beacon is unavailable, set ISOLATE_EDGE_ANALYTICS=1 (test only).
+
+### Refresh aggregate web traffic
+
+`CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... python3 scripts/refresh_traffic.py` uses an existing Cloudflare Analytics read token (or `--wrangler-oauth --account-id ...` with an authorized local macOS Wrangler session). Never commit those credentials. The report retains an explicit UTC daily grouping, precise window bounds and observation time, and only grouped referral categories. The absence of RUM observations is not presented as zero; a failed read is not presented as a fresh value. Rebuild with `python3 scripts/build.py` after a successful refresh.

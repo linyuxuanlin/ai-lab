@@ -307,3 +307,9 @@ code { overflow-wrap: anywhere }
   html { scroll-behavior: auto }
   .button { transition: none }
 }
+
+/* Traffic has a different number of columns from the repository ledger. */
+@media (max-width: 880px) {
+  .traffic-ledger tbody tr { grid-template-columns: repeat(4,minmax(0,1fr)); column-gap: 7px }
+  .traffic-daily tbody tr { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px }
+}

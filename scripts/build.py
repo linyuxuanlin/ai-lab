@@ -3,6 +3,7 @@
 from pathlib import Path
 import json, shutil, html
 from datetime import datetime, timedelta
+from urllib.parse import urlsplit
 from refresh import validate_projects, COUNTERS, SH
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'public'; DOMAIN='https://ai-lab.wiki-power.com'
@@ -33,6 +34,15 @@ def check():
         if m['latestAttempt']['status']=='ok':
             assert dates and m['observations'][-1]['observedAt']==m['latestAttempt']['observedAt']
 check()
+traffic=json.loads((ROOT/'data/traffic.json').read_text()) if (ROOT/'data/traffic.json').exists() else {'status':'unavailable','hosts':{}}
+assert traffic['status'] in ('ok','unavailable')
+for h,r in traffic['hosts'].items():
+    assert h.endswith('.wiki-power.com') and r['status'] in ('observed','no-observations','unavailable')
+    if r['status']=='observed':
+        assert all(type(r[k]) is int and r[k]>=0 for k in ('visits','pageviews'))
+        assert sum(r['referrals'].values())==r['visits']
+    else: assert r['visits'] is None and r['pageviews'] is None
+
 def current(p):
     hist=metrics['projects'][p['id']]['observations'];return hist[-1] if hist else None
 def status(p):
@@ -177,6 +187,36 @@ def observation_table(history=None):
       <thead role="rowgroup"><tr role="row">{columns}</tr></thead>
       <tbody role="rowgroup">{''.join(rows)}</tbody></table>'''
 
+def traffic_window():
+    if traffic['status']!='ok':return '当前读取不可用，不显示旧数据为新增长。'
+    return '统计时段 '+fmt_time(traffic['windowStart'])+' 至 '+fmt_time(traffic['windowEnd'])+'（北京时间）。'
+def traffic_rows(items, daily=False):
+    labels=['访问次数','页面浏览','搜索引荐','AI 引荐'] if not daily else ['访问次数','页面浏览']
+    rows=[]
+    for label,host in items:
+        r=traffic['hosts'].get(host,{'status':'unavailable'})
+        if daily:
+            points={x['date']:x for x in r.get('history',[])};points.update({x['date']:x for x in r.get('daily',[])})
+            entries=[(x['date'],[x['visits'],x['pageviews']]) for x in sorted(points.values(),key=lambda x:x['date'],reverse=True)]
+        else:
+            values=[r['visits'],r['pageviews'],r['referrals']['search'],r['referrals']['ai']] if r['status']=='observed' else ['暂无观测' if r['status']=='no-observations' else '不可用']*4
+            entries=[(label,values)]
+        for heading,values in entries:
+            cells=''.join(f'<td role="cell"><span aria-hidden="true">{E(k)}</span>{E(v)}</td>' for k,v in zip(labels,values))
+            rows.append(f'<tr role="row"><th scope="row" role="rowheader">{E(heading)}</th>{cells}</tr>')
+    if not rows:return '<p class="quiet">暂无成功观测。</p>'
+    headers=''.join(f'<th scope="col" role="columnheader">{E(k)}</th>' for k in (['日期 (UTC)' if daily else '站点']+labels))
+    return f'<table class="{"history traffic-daily" if daily else "ledger traffic-ledger"}" role="table" aria-label="网站流量"><thead role="rowgroup"><tr role="row">{headers}</tr></thead><tbody role="rowgroup">{"".join(rows)}</tbody></table>'
+def referral_detail(host):
+    r=traffic['hosts'].get(host,{})
+    if r.get('status')!='observed':return ''
+    labels={'direct':'无可见引荐','search':'搜索','ai':'AI','social':'社交','internal':'站群内部','other':'其他'}
+    return '<dl class="summary">'+''.join(f'<div><dt>{E(k)}</dt><dd>{E(r["referrals"][v])}</dd></div>' for v,k in labels.items())+'</dl>'
+def traffic_note():
+    return '<p class="quiet">Cloudflare RUM 的非标记机器人浏览器访问量；可能包含维护者、测试及未识别自动流量，不是独立用户数或工具完成次数。搜索展示、实际完成使用与收入暂未采集。</p>'
+def traffic_section():
+    return f'<div class="heading"><h2>网站流量观测</h2><a class="text-link" href="/methodology/">指标口径 <span aria-hidden="true">→</span></a></div><div class="observation"><p>{traffic_window()}</p><small>Cloudflare Web Analytics</small></div>{traffic_rows([(p["name"],urlsplit(p["site"]).hostname) for p in projects]+[("AI Lab","ai-lab.wiki-power.com"),("机会库","opportunity.wiki-power.com")])}{traffic_note()}'
+
 def total(key):
     if not all(status(p)=='ok' for p in projects):
         return '不可用'
@@ -199,17 +239,18 @@ homepage=f'''<section class="intro">
   <a class="button primary" href="#experiments">浏览实验 <span aria-hidden="true">↓</span></a>
 </section>
 <section id="experiments" class="section">
-  <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2><small>全站使用北京时间</small></div>
+  <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2><small>主要时间使用北京时间</small></div>
   <div class="projects">{''.join(project_card(p) for p in projects)}</div>
 </section>
 <section id="growth" class="section">
-  <div class="heading"><h2>GitHub 增长观测</h2><a class="text-link" href="/methodology/">数据说明 <span aria-hidden="true">→</span></a></div>
+  {traffic_section()}
+  <div class="heading history-title"><h2>GitHub 增长观测</h2><a class="text-link" href="/methodology/">数据说明 <span aria-hidden="true">→</span></a></div>
   <div class="observation"><p>{baseline()}</p><small>最近检查 {stamp(metrics['lastAttemptAt'])}</small></div>
   {observation_table()}
   <dl class="summary">
     <div><dt>Stars 合计</dt><dd>{total('stars')}</dd></div>
     <div><dt>Forks 合计</dt><dd>{total('forks')}</dd></div>
-    <div><dt>访问量、用户数与转化</dt><dd>未采集</dd></div>
+    <div><dt>独立用户数与实际转化</dt><dd>未采集</dd></div>
     <div><dt>收入</dt><dd>未采集</dd></div>
   </dl>
 </section>
@@ -243,6 +284,9 @@ for p in projects:
       </div>
     </section>
     <dl class="timeline">
+      <div><dt>网站访问次数</dt><dd>Cloudflare Web Analytics 的 Visits，来自外部站点或直接入口的页面浏览；同一人可产生多次访问。</dd></div>
+      <div><dt>页面浏览</dt><dd>通过已有 RUM 页面加载事件聚合，按站点过滤标记为机器人的流量；可能包含维护者、测试以及未识别自动流量。</dd></div>
+      <div><dt>流量来源</dt><dd>仅将来源聚合成类别；搜索和 AI 引荐仅依据来源域，不代表所有搜索或 AI 推荐。没有引荐信息的流量不能断定为真实独立用户。</dd></div>
       <div><dt>首次上线</dt><dd><time datetime="{p['launch']}">{date_label(p['launch'])}</time></dd></div>
       <div><dt>源码最近推送（北京时间）</dt><dd>{pushed(p)}</dd></div>
       <div><dt>GitHub 检查（北京时间）</dt><dd>{checked}</dd></div>
@@ -261,14 +305,23 @@ for p in projects:
       <dl class="summary">{trend}</dl>
       <div class="heading history-title"><h3>每日观测</h3><small>{len(history)} 个观测日</small></div>
       {observation_table(history)}
-      <p class="quiet">仅记录公开仓库数据。访问量、独立用户、转化和收入均未采集。</p>
+      <p class="quiet">本表仅记录公开仓库数据。</p>
+    </section>
+    <section class="section">
+      <div class="heading"><h2>网站流量观测</h2><a class="text-link" href="{E(traffic.get('source','https://developers.cloudflare.com/web-analytics/'))}">Cloudflare 指标说明 ↗</a></div>
+      <p>{traffic_window()}</p>
+      {traffic_rows([(p['name'],urlsplit(p['site']).hostname)])}
+      {referral_detail(urlsplit(p['site']).hostname)}
+      <div class="heading history-title"><h3>每日已观测流量</h3><small>UTC 日期</small></div>
+      {traffic_rows([(p['name'],urlsplit(p['site']).hostname)],daily=True)}
+      {traffic_note()}
     </section>'''
     write(Path('projects')/p['id']/'index.html',layout(p['name'],p['description'],href(p),details,{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication','datePublished':p['launch'],'codeRepository':p['repository']}))
 
 method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
 <article class="method">
   <h1>数据说明</h1>
-  <p class="description">增长观测追踪 GitHub 公开仓库的变化。仅凭这些计数，无法判断有多少人使用工具或付费。</p>
+  <p class="description">增长观测追踪 GitHub 公开仓库与网站聚合浏览数据。访问、独立用户、实际工具使用和付费是不同指标。</p>
   <section class="method-block">
     <h2>指标含义</h2>
     <dl class="definition">
@@ -277,6 +330,9 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
       <div><dt>Issues+PR 合计</dt><dd>GitHub 的 <code>open_issues_count</code> 同时计入尚未关闭的议题和拉取请求。</dd></div>
       <div><dt>Releases</dt><dd>已发布的版本数，包含预发布版本，排除草稿。</dd></div>
       <div><dt>Watchers</dt><dd>订阅仓库通知的人数，取自 GitHub 的 <code>subscribers_count</code>。</dd></div>
+      <div><dt>网站访问次数</dt><dd>Cloudflare Web Analytics 的 Visits，来自外部站点或直接入口的页面浏览；同一人可产生多次访问。</dd></div>
+      <div><dt>页面浏览</dt><dd>通过已有 RUM 页面加载事件聚合，按站点过滤标记为机器人的流量；可能包含维护者、测试以及未识别自动流量。</dd></div>
+      <div><dt>流量来源</dt><dd>仅将来源聚合成类别；搜索和 AI 引荐仅依据来源域，不代表所有搜索或 AI 推荐。没有引荐信息的流量不能断定为真实独立用户。</dd></div>
       <div><dt>首次上线</dt><dd>工具首次公开可用的日期，可能与仓库创建日期不同。</dd></div>
       <div><dt>源码最近推送</dt><dd>GitHub 的 <code>pushed_at</code> 记录推送时间，网站部署时间可能不同。</dd></div>
     </dl>
@@ -292,7 +348,7 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
   <section class="method-block">
     <h2>什么不被记录</h2>
     <div>
-      <p>本目录尚未接入访问量、独立用户、转化或收入的统计。应用不采集个人数据；Cloudflare 托管层可能自动注入聚合性能分析脚本，相关指标未纳入本目录。部署检查、自动化测试和机器人流量均不计作用户。</p>
+      <p>本目录使用托管层已有的 Cloudflare Web Analytics 聚合数据，不记录访客个人信息、用户文档、原始来源地址或标识符。统计窗口为实际查询时段；每日分组采用 UTC，未返回记录的日期不补假零。访问次数、页面浏览不是独立用户数，可能包含维护者与测试，不据此宣称外部采用；搜索展示、实际工具完成次数、独立用户数及收入尚未采集。</p>
       <p>研究目录单独记录公开档案条数和检查时间。条数仅表示收录规模，不计入产品数或增长统计。</p>
     </div>
   </section>
@@ -308,8 +364,8 @@ write(Path('methodology/index.html'),layout('增长数据口径','查看 AI Lab 
 paths=['/']+[href(p) for p in projects]+['/methodology/']
 write(Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DOMAIN+x+'</loc></url>' for x in paths)+'</urlset>')
 write(Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n')
-write(Path('llms.txt'),'# Power AI Lab\n\nPublic AI-assisted product experiments. Verified repository metrics are distinct from adoption.\n\n## Experiments\n'+''.join(f'- [{p["name"]}]({DOMAIN+href(p)}): {p["english"]} [Live tool]({p["site"]}), [source]({p["repository"]}).\n' for p in projects)+'\n## Research directories\n'+''.join(f'- [{d["name"]}]({d["site"]}): public research archive, distinct from product experiments.\n' for d in directories)+'\n## Data\n- [Methodology]('+DOMAIN+'/methodology/)\n- [Raw snapshots]('+DOMAIN+'/data.json)\nWebsite adoption and revenue are not collected.\n')
-write(Path('data.json'),json.dumps({'projects':projects,'directories':directories,'metrics':metrics},ensure_ascii=False,indent=2)+'\n')
+write(Path('llms.txt'),'# Power AI Lab\n\nPublic AI-assisted product experiments. Verified repository metrics are distinct from adoption.\n\n## Experiments\n'+''.join(f'- [{p["name"]}]({DOMAIN+href(p)}): {p["english"]} [Live tool]({p["site"]}), [source]({p["repository"]}).\n' for p in projects)+'\n## Research directories\n'+''.join(f'- [{d["name"]}]({d["site"]}): public research archive, distinct from product experiments.\n' for d in directories)+'\n## Data\n- [Methodology]('+DOMAIN+'/methodology/)\n- [Raw snapshots]('+DOMAIN+'/data.json)\nTraffic snapshots contain aggregate Cloudflare RUM visits and page loads (not unique users, may include owner/QA); verified usage completions and revenue are not collected.\n')
+write(Path('data.json'),json.dumps({'projects':projects,'directories':directories,'metrics':metrics,'traffic':traffic},ensure_ascii=False,indent=2)+'\n')
 write(Path('icon.svg'),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#ffcc00"/><g transform="translate(4 4)">'+icon().split('>')[1].split('</svg')[0]+'</g></svg>' if False else '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#fc0"/><path fill="#201c18" d="M8 8h9v9H8zm15 0h9v9h-9zM8 23h9v9H8zm15 0h9v9h-9z"/><path stroke="#201c18" stroke-width="2" d="M20 12v16M12 20h16"/></svg>')
 shutil.copyfile(ROOT/'src/style.css',OUT/'style.css')
 shutil.copytree(ROOT/'src/assets',OUT/'assets',dirs_exist_ok=True)
