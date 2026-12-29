@@ -15,12 +15,12 @@
     "imageHeight": 547,
     "imageCaption": "新版工作台 · 样例转换成功",
     "imageAlt": "Inkbook 新版真实转换工作台：左侧样例PDF及EPUB下载，右侧重排书籍预览。",
-    "description": "在本地把文字版 PDF 转为可重排的 EPUB 3，方便在小尺寸墨水屏上调整字号、按章节阅读。",
-    "english": "Local-first PDF to reflowable EPUB 3 for e-ink readers.",
+    "description": "在本地把文字版 PDF 转为可重排的 EPUB 3，方便小尺寸墨水屏阅读。可通过 CLI 和 MCP 批量转换并逐项核验。",
+    "english": "Local-first PDF to reflowable EPUB 3 for e-ink readers, with CLI and MCP batch conversion.",
     "capabilities": [
-      "中英文转换工作台、命令行和本地 MCP",
+      "中英文工作台、可安装 CLI / MCP，一次最多 25 个本地转换任务",
       "重排段落与章节导航、字体大小和转换预警",
-      "文档在浏览器本地转换，不上传服务器"
+      "文档本地处理，批量错误报告、SHA-256 校验，不上传或覆盖"
     ],
     "limits": [
       "扫描件需要先做 OCR。",
@@ -31,6 +31,10 @@
       {
         "label": "使用指南",
         "url": "https://inkbook.wiki-power.com/guide"
+      },
+      {
+        "label": "批量转换及 MCP 指南",
+        "url": "https://inkbook.wiki-power.com/guide#batch"
       },
       {
         "label": "质量说明",
