@@ -234,8 +234,8 @@
     "image": "testtrace.webp",
     "imageWidth": 1100,
     "imageHeight": 764,
-    "imageCaption": "双运行合成 STDF · 异常事件证据与对比",
-    "imageAlt": "TestTrace 真实双运行比较界面：测试项失效变化与原始 STDF 十六进制记录证据。",
+    "imageCaption": "真实线上合成 STDF 双运行对比与原始 PTR 字节定位；非生产数据。",
+    "imageAlt": "TestTrace 双运行失效对比、状态筛选、原始记录与 PTR RESULT 字节高亮",
     "description": "在本地解析 STDF v4 子集、CSV 与串口日志，按测试项、site、器件尝试和具体失效标志归并，比较两次运行并生成带原始位置的 AI 上下文。",
     "english": "Local-first ATE failure triage, STDF subset and reversible evidence context.",
     "capabilities": [
