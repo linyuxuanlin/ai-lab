@@ -318,19 +318,19 @@
     "image": "job-radar.webp",
     "imageWidth": 1100,
     "imageHeight": 764,
-    "imageCaption": "真实线上界面：八个公开雇主招聘板、738条初始元数据，半导体/ATE标题词优先。",
-    "imageAlt": "Job Radar 招聘岗位列表、默认半导体ATE标题优先、地域筛选及来源证据详情",
+    "imageCaption": "实际新版：明确覆盖范围、优先词与岗位来源证据",
+    "imageAlt": "Job Radar 改版，左侧真实公开招聘板搜索，右侧来源核验、薪资未核对和位置证据",
     "description": "从公开雇主招聘板搜索与核验职位，默认半导体、ATE及相邻岗位优先，所有筛选可编辑。本地收藏与申请阶段、证据清单和导出。",
     "english": "Source-first employer job research and private local shortlist, with editable semiconductor/ATE priorities.",
     "capabilities": [
       "Greenhouse、Lever、Ashby公开招聘板元数据、按标题和地点排序筛选",
-      "实际源核验、发布/更新/核验日期、缺失和旧数据标记、人工复核薪资及签证措辞",
+      "实际来源核验、发布/更新/核验日期、缺失和旧数据、对薪资及签证措辞谨慎保留证据",
       "无需登录；本地收藏、人工阶段、JSON/Markdown导出、CLI与本地MCP"
     ],
     "limits": [
       "初始快照738条、8个雇主招聘板；并非全球完整岗位库，职位可能变化。",
       "与个人求职工作流完全隔离，不含私人简历或历史、不上传私人资料、不自动投递。",
-      "薪资、签证和资格以雇主当前原文为准；不猜测或承诺录用。"
+      "仅核对岗位后确认来源薪资；签证与资格仍以雇主原文为准。不推测或承诺录用。"
     ],
     "links": [
       {
