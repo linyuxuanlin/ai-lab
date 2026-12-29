@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Prerender a public static site solely from curated facts and public observations."""
 from pathlib import Path
-import json, shutil, html
+import json, shutil, html, math, re
+from refresh_edge import SOURCE as EDGE_SOURCE, SCOPE as EDGE_SCOPE
 from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 from refresh import validate_projects, COUNTERS, SH
@@ -51,7 +52,8 @@ for h,r in traffic['hosts'].items():
 
 search=json.loads((ROOT/'data/search.json').read_text()) if (ROOT/'data/search.json').exists() else {'schemaVersion':1,'observations':[]}
 assert search['schemaVersion']==1 and isinstance(search['observations'],list)
-allowed_hosts={urlsplit(p['site']).hostname for p in projects}|{'ai-lab.wiki-power.com'}
+product_hosts={urlsplit(p['site']).hostname for p in projects}
+allowed_hosts=product_hosts|{'ai-lab.wiki-power.com'}
 for obs in search['observations']:
     assert obs['status'] in ('reported','unavailable') and set(obs['scope'])<=allowed_hosts
     assert len(obs['scope'])==len(set(obs['scope'])) and obs['scope']
@@ -60,15 +62,77 @@ for obs in search['observations']:
         assert all(type(r[k]) is int and r[k]>=0 for k in ('clicks','impressions'))
         assert r['startDate']<=r['endDate']
     assert len({(r['kind'],r['window']) for r in obs['reports']})==len(obs['reports'])
+other_sites=[('AI Lab','ai-lab.wiki-power.com'),('机会库','opportunity.wiki-power.com')]
+public_hosts=product_hosts | {h for _,h in other_sites}
+assert set(traffic['hosts']) <= public_hosts
+
+def validate_edge(snapshot, previous=False):
+    """Only the aggregate fields written by refresh_edge may enter the public export."""
+    fields={'schemaVersion','source','scope','status','observedAt','windowStart','windowEnd','hosts'}
+    if not previous and snapshot['status']=='unavailable' and 'lastSuccessfulObservation' in snapshot:
+        fields.add('lastSuccessfulObservation')
+        validate_edge(snapshot['lastSuccessfulObservation'], previous=True)
+    if (set(snapshot)!=fields or type(snapshot['schemaVersion']) is not int or snapshot['schemaVersion']!=1
+            or snapshot['source']!=EDGE_SOURCE or snapshot['scope']!=EDGE_SCOPE
+            or snapshot['status'] not in ('ok','unavailable') or (previous and snapshot['status']!='ok')
+            or not isinstance(snapshot['hosts'],dict) or not set(snapshot['hosts'])<=public_hosts):
+        raise ValueError('Unexpected edge snapshot')
+    def instant(value):
+        return datetime.strptime(value,'%Y-%m-%dT%H:%M:%SZ')
+    at=instant(snapshot['observedAt'])
+    ok=snapshot['status']=='ok'
+    if ok:
+        start,end=instant(snapshot['windowStart']),instant(snapshot['windowEnd'])
+        if end-start!=timedelta(hours=24) or end>at:
+            raise ValueError('Invalid edge time window')
+    elif snapshot['windowStart'] is not None or snapshot['windowEnd'] is not None:
+        raise ValueError('Failed edge read with time window')
+    for row in snapshot['hosts'].values():
+        if set(row)!={'status','htmlResponses','edgeVisits','sampleIntervalMax'}:
+            raise ValueError('Unexpected edge fields')
+        visits,count,sample=row['edgeVisits'],row['htmlResponses'],row['sampleIntervalMax']
+        if ok and row['status']=='observed':
+            if (type(count) is not int or type(visits) is not int or not 0<=visits<=count
+                    or type(sample) not in (int,float) or not math.isfinite(sample) or sample<1):
+                raise ValueError('Invalid edge counters')
+        elif row['status']!=('no-observations' if ok else 'unavailable') or (visits,count,sample)!=(None,None,None):
+            raise ValueError('Invalid missing edge values')
+
+edge=json.loads((ROOT/'data/edge-traffic.json').read_text())
+validate_edge(edge)
+
 def search_section():
-    head='<div class="heading history-title"><h2>Google 搜索表现</h2><a class="text-link" href="/methodology/">指标口径 →</a></div>'
-    if not search['observations']:return head+'<p class="quiet">尚未采集。</p>'
+    title='<h2>Google 搜索表现</h2>'
+    if not search['observations']:return title+'<p class="quiet">尚未采集。</p>'
     obs=search['observations'][-1]
-    scope='、'.join(h.removesuffix('.wiki-power.com') for h in obs['scope'])
-    note=f'<p class="quiet">仅对 {E(scope)} 共 {len(obs["scope"])} 个公开域名汇总，不代表整个网站域或单个项目。Google 数据延迟，过滤后结果可能不完整；最近24小时可能含尚未结算时段，七天基线也可能早于上线。0 是当次报告显示值，不等于实时没有使用。</p>'
-    if obs['status']!='reported':return head+f'<p class="quiet">最近检查 {stamp(obs["observedAt"])}：不可用；历史记录见 JSON。</p>'+note
-    rows=''.join(f'<tr role="row"><th role="rowheader" scope="row">{E("网页搜索" if r["kind"]=="web" else "生成式 AI（Beta）")} · {E("7天" if r["window"]=="7d" else "24小时")}</th><td role="cell"><span aria-hidden="true">报告日期</span>{E(r["startDate"])} 至 {E(r["endDate"])}</td><td role="cell"><span aria-hidden="true">展示</span>{r["impressions"]}</td><td role="cell"><span aria-hidden="true">点击</span>{r["clicks"]}</td></tr>' for r in obs['reports'])
-    return head+f'<div class="observation"><p>最近核查 {stamp(obs["observedAt"])}（北京时间）</p><small>Google Search Console</small></div><table class="ledger traffic-ledger" role="table" aria-label="Google 搜索组合域名报告"><thead role="rowgroup"><tr role="row"><th scope="col">报告</th><th scope="col">报告日期</th><th scope="col">展示</th><th scope="col">点击</th></tr></thead><tbody role="rowgroup">{rows}</tbody></table>'+note
+    scope=obs['scope']
+    missing='、'.join(E(p['name']) for p in projects if urlsplit(p['site']).hostname not in scope)
+    coverage=f'{len(scope)} 个域名合并报告，含 {len(product_hosts.intersection(scope))} 款工具'
+    if 'ai-lab.wiki-power.com' in scope:coverage+='和 AI Lab'
+    if missing:coverage+='。未含 '+missing
+    hosts='、'.join(E(h.removesuffix('.wiki-power.com')) for h in scope)
+    lag=re.search(r'last updated ([0-9.]+) hours earlier',obs.get('reportLag',''))
+    delay=f'核查时数据已滞后 {lag[1]} 小时' if lag else '报告存在延迟'
+    info=f'''<div>{title}<p>{coverage}。</p>
+      <small>Google Search Console · 核查于 {stamp(obs["observedAt"])}（北京时间）</small>
+      <details><summary>域名与报告限制</summary><p class="quiet">{hosts}。此范围不代表整个网站域或单个项目。按页面过滤可能遗漏结果，报告日期可能早于上线。</p></details></div>'''
+    if obs['status']!='reported' or not obs['reports']:
+        return info+'<p>报告不可用。历史记录见公开 JSON。</p>'
+    rows=[]
+    for r in obs['reports']:
+        kind='网页搜索' if r['kind']=='web' else '生成式 AI'
+        zone={'Google report day':'Google 报告日','Asia/Shanghai':'北京时间'}.get(r.get('timezone'),'报告日期')
+        window='7 天' if r['window']=='7d' else '24 小时'
+        start,end=r['startDate'],r['endDate']
+        same_year=start[:4]==end[:4]
+        end_label=end[5:] if same_year else end
+        rows.append(f'''<tr><th scope="row">{kind}<small>{window}{" · Beta" if r["kind"]=="ai" else ""}</small></th>
+          <td class="{"same-year" if same_year else "cross-year"}"><time datetime="{E(start)}">{E(date_label(start))}</time> 至 <time datetime="{E(end)}">{E(date_label(end_label))}</time><small>{zone}</small></td>
+          <td>{r["impressions"]}</td><td>{r["clicks"]}</td></tr>''')
+    return info+f'''<div><table class="compact search-report" aria-label="Google 搜索组合域名报告">
+      <thead><tr><th scope="col">报告</th><th scope="col">报告日期</th><th scope="col">展示</th><th scope="col">点击</th></tr></thead>
+      <tbody>{''.join(rows)}</tbody></table>
+      <p class="quiet">{delay}，24 小时数据可能尚未结算。0 仅表示报告值为零。生成式 AI 展示和 AI 引荐均不能证实引用。</p></div>'''
 
 def current(p):
     hist=metrics['projects'][p['id']]['observations'];return hist[-1] if hist else None
@@ -183,13 +247,15 @@ PERIODS=(7,30)
 observed_days={o['date'] for m in metrics['projects'].values() for o in m['observations']}
 first_day=len(observed_days)==1 and all(status(p)=='ok' for p in projects)
 
+available_periods=[n for n in PERIODS if any(delta(p,'stars',n) not in ('基线不足','不可用') for p in projects)]
+
 def observation_table(history=None):
     # Keep a single set of values and column headers. Repeat just labels visually on narrow screens.
     daily=history is not None
     title='每日成功观测' if daily else 'GitHub 公开指标'
     labels=list(COUNTS.values())
-    # A single shared baseline notice replaces identical first-day cells.
-    periods=() if daily or first_day else PERIODS
+    # Keep both period columns once any exact comparison becomes possible.
+    periods=PERIODS if not daily and available_periods else ()
     labels.extend(f'{n} 日 Stars 净变化' for n in periods)
     headers=['日期' if daily else '实验', *labels]
     columns=''.join(f'<th scope="col" role="columnheader">{label}</th>' for label in headers)
@@ -214,37 +280,169 @@ def observation_table(history=None):
       <thead role="rowgroup"><tr role="row">{columns}</tr></thead>
       <tbody role="rowgroup">{''.join(rows)}</tbody></table>'''
 
-def traffic_window():
-    if traffic['status']!='ok':return '当前读取不可用，不显示旧数据为新增长。'
-    return '统计时段 '+fmt_time(traffic['windowStart'])+' 至 '+fmt_time(traffic['windowEnd'])+'（北京时间）。'
-def traffic_rows(items, daily=False):
-    labels=['访问次数','页面浏览','搜索引荐','AI 引荐'] if not daily else ['访问次数','页面浏览']
+product_sites=[(p['name'],urlsplit(p['site']).hostname) for p in projects]
+site_links={urlsplit(p['site']).hostname:href(p) for p in projects}
+csp_hosts={'job-radar.wiki-power.com','photo-workbench.wiki-power.com','resale-kit.wiki-power.com'}
+rum_columns=['访问','浏览','搜索','AI']
+edge_columns=['边缘访问','HTML 响应']
+
+def reading(source,host):
+    if source['status']!='ok':return {'status':'unavailable'}
+    return source['hosts'].get(host,{'status':'unavailable'})
+
+def observed(source):
+    return [r for _,host in product_sites if (r:=reading(source,host))['status']=='observed']
+
+def window_label(source):
+    if source['status']!='ok':
+        old=source.get('lastSuccessfulObservation')
+        return '读取不可用'+('，上次成功 '+stamp(old['observedAt']) if old else '')
+    return f'<span class="range">{stamp(source["windowStart"])} 至 {stamp(source["windowEnd"])}</span>'
+
+def measured(row,value):
+    return ('≈' if row.get('sampleIntervalMax',1)>1 else '')+str(value)
+
+def rum_total(key):
+    rows=observed(traffic)
+    if not rows:
+        return '暂无观测' if all(reading(traffic,h)['status']=='no-observations' for h in product_hosts) else '不可用'
+    return ('≈' if any(r.get('sampleIntervalMax',1)>1 for r in rows) else '')+str(sum(r[key] for r in rows))
+
+def coverage(source):
+    if source['status']!='ok':return '不可用'
+    return f'{len(observed(source))} / {len(projects)}'
+
+def search_summary():
+    if not search['observations']:return '尚无报告'
+    obs=search['observations'][-1]
+    if obs['status']!='reported':return '报告不可用'
+    week={r['kind']:r for r in obs['reports'] if r['window']=='7d'}
+    if set(week)!={'web','ai'} or len({(r['startDate'],r['endDate'],r.get('timezone')) for r in week.values()})!=1:
+        return '查看分项报告'
+    return f'7 天展示 · 网页 {week["web"]["impressions"]} / AI {week["ai"]["impressions"]}'
+
+def growth_intro():
+    ticks=''.join(f'<i class="{reading(traffic,h)["status"]}"></i>' for _,h in product_sites)
+    return f'''<div class="heading growth-title"><h2>增长观测</h2>
+      <div class="links"><a href="/data.json" class="text-link">公开 JSON</a><a href="/methodology/" class="text-link">指标口径 →</a></div></div>
+    <div class="observation"><p>仅汇总有浏览器记录的工具，不含 AI Lab 和机会库</p><small>RUM · 北京时间 {window_label(traffic)}</small></div>
+    <dl class="score">
+      <div><dt>RUM 覆盖</dt><dd>{coverage(traffic)}<span aria-hidden="true" class="ticks">{ticks}</span></dd></div>
+      <div><dt>访问次数</dt><dd>{rum_total('visits')}</dd></div>
+      <div><dt>页面浏览</dt><dd>{rum_total('pageviews')}</dd></div>
+      <div class="unknown"><dt>工具完成次数</dt><dd>未采集</dd></div>
+      <div class="unknown"><dt>收入</dt><dd>未采集</dd></div>
+    </dl>
+    <p class="quiet">≈ 为采样估计，低流量可能漏测。访问和浏览可能包含维护者、测试和未识别的自动流量，不是独立用户数或工具完成次数，无法据此确认外部采用。</p>
+    <div class="growth-index">
+      <a href="#edge">边缘请求 <small>24 小时覆盖 {coverage(edge)}</small><span aria-hidden="true">↓</span></a>
+      <a href="#search">Google 组合报告 <small>{search_summary()}</small><span aria-hidden="true">↓</span></a>
+      <a href="#github">GitHub <small>Stars {total("stars")} / Forks {total("forks")}</small><span aria-hidden="true">↓</span></a>
+    </div>'''
+
+def volume_cell(row,key,maximum):
+    value=row[key]
+    # Bars compare absolute magnitudes within one RUM window, never across sources.
+    bar=''
+    if maximum and value:
+        bar=f'<i aria-hidden="true" class="volume" style="--amount:{100*value/maximum:.2f}%"></i>'
+    return f'<td>{bar}{measured(row,value)}</td>'
+
+def site_table(source,items,caption,compare=False):
+    rum=source is traffic
+    labels=rum_columns if rum else edge_columns
+    headers=''.join(f'<th scope="col">{label}</th>' for label in labels)
+    maximum=max((r['pageviews'] for r in observed(traffic)),default=0) if rum and compare else 0
     rows=[]
     for label,host in items:
-        r=traffic['hosts'].get(host,{'status':'unavailable'})
-        if daily:
-            points={x['date']:x for x in r.get('history',[])};points.update({x['date']:x for x in r.get('daily',[])})
-            entries=[(x['date'],[('≈'+str(x[k])) if x.get('sampleIntervalMax',1)>1 else x[k] for k in ('visits','pageviews')]) for x in sorted(points.values(),key=lambda x:x['date'],reverse=True)]
+        row=reading(source,host)
+        name=f'<a href="{site_links[host]}">{E(label)}</a>' if compare else E(label)
+        if row['status']!='observed':
+            state='暂无观测' if row['status']=='no-observations' else '不可用'
+            cells=f'<td class="missing" colspan="{len(labels)}">{state}</td>'
+        elif rum:
+            cells=''.join(volume_cell(row,k,maximum) for k in ('visits','pageviews'))
+            cells+=''.join(f'<td>{measured(row,row["referrals"][k])}</td>' for k in ('search','ai'))
         else:
-            values=[r['visits'],r['pageviews'],r['referrals']['search'],r['referrals']['ai']] if r['status']=='observed' else ['暂无观测' if r['status']=='no-observations' else '不可用']*4
-            if r.get('sampleIntervalMax',1)>1:values=['≈'+str(v) if type(v) is int else v for v in values]
-            entries=[(label,values)]
-        for heading,values in entries:
-            cells=''.join(f'<td role="cell"><span aria-hidden="true">{E(k)}</span>{E(v)}</td>' for k,v in zip(labels,values))
-            rows.append(f'<tr role="row"><th scope="row" role="rowheader">{E(heading)}</th>{cells}</tr>')
-    if not rows:return '<p class="quiet">暂无成功观测。</p>'
-    headers=''.join(f'<th scope="col" role="columnheader">{E(k)}</th>' for k in (['日期 (UTC)' if daily else '站点']+labels))
-    return f'<table class="{"history traffic-daily" if daily else "ledger traffic-ledger"}" role="table" aria-label="网站流量"><thead role="rowgroup"><tr role="row">{headers}</tr></thead><tbody role="rowgroup">{"".join(rows)}</tbody></table>'
+            cells=''.join(f'<td>{measured(row,row[k])}</td>' for k in ('edgeVisits','htmlResponses'))
+        rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
+    return f'''<table class="compact {"rum-table" if rum else "edge-table"}" aria-label="{E(caption)}">
+      <thead><tr><th scope="col">站点</th>{headers}</tr></thead><tbody>{"".join(rows)}</tbody></table>'''
+
+def daily_traffic(host):
+    row=reading(traffic,host)
+    points={x['date']:x for x in row.get('history',[])}
+    points.update({x['date']:x for x in row.get('daily',[])})
+    if not points:
+        state='读取不可用' if row['status']=='unavailable' else '暂无观测'
+        return f'<p class="quiet">{state}。</p>'
+    # The collector starts at UTC midnight. Its end is exclusive and may be mid-day.
+    end=datetime.fromisoformat(traffic['windowEnd'].replace('Z','+00:00'))
+    complete=[p for date,p in points.items() if date<end.date().isoformat()]
+    maximum=max(p['pageviews'] for p in complete) if len(complete)>=2 else 0
+    rows=[]
+    previous=None
+    for date,point in sorted(points.items(),reverse=True):
+        day=datetime.fromisoformat(date)
+        if previous and (previous-day).days>1:
+            rows.append(f'<tr><td colspan="3" class="missing">中间 {(previous-day).days-1} 天缺少观测</td></tr>')
+        previous=day
+        partial=date==end.date().isoformat()
+        cells=''.join(volume_cell(point,k,0 if partial else maximum) for k in ('visits','pageviews'))
+        rows.append(f'<tr><th scope="row">{date_label(date)}{" · 未完" if partial else ""}</th>{cells}</tr>')
+    note='完整观测日不足两天，暂不比较趋势。' if len(complete)<2 else '柱长仅比较完整观测日，缺失日期不补零。'
+    return f'''<table class="compact daily" aria-label="每日浏览器观测">
+      <thead><tr><th scope="col">日期 (UTC)</th><th scope="col">访问</th><th scope="col">浏览</th></tr></thead>
+      <tbody>{"".join(rows)}</tbody></table><p class="quiet">{note}</p>'''
+
 def referral_detail(host):
-    r=traffic['hosts'].get(host,{})
-    if r.get('status')!='observed':return ''
+    r=reading(traffic,host)
+    if r['status']!='observed':return ''
     labels={'direct':'无可见引荐','search':'搜索','ai':'AI','social':'社交','internal':'站群内部','other':'其他'}
-    prefix="≈" if r.get("sampleIntervalMax",1)>1 else ""
-    return '<dl class="summary">'+''.join(f'<div><dt>{E(k)}</dt><dd>{E(prefix+str(r["referrals"][v]))}</dd></div>' for v,k in labels.items())+'</dl>'
-def traffic_note():
-    return '<p class="quiet">Cloudflare RUM 的非标记机器人浏览器访问量；≈ 为自适应采样估计，低流量可能漏测或波动；可能包含维护者、测试及未识别自动流量，不是独立用户数或工具完成次数。Google 搜索展示见下方组合域名报告；实际完成使用与收入暂未采集。</p>'
+    return '<dl class="summary">'+''.join(f'<div><dt>{k}</dt><dd>{measured(r,r["referrals"][v])}</dd></div>' for v,k in labels.items())+'</dl>'
+
+def rum_baseline():
+    if traffic['status']!='ok':return ''
+    days={point['date'] for row in observed(traffic) for point in row.get('daily',[])}
+    end=datetime.fromisoformat(traffic['windowEnd'].replace('Z','+00:00'))
+    partial=end.time()!=datetime.min.time() and end.date().isoformat() in days
+    if not days:return '窗口内暂无产品日记录。'
+    if len(days)==1:
+        date=date_label(next(iter(days)))
+        return f'仅有 {date}（UTC）{"部分时段的" if partial else "的"}记录，作为基线。'
+    return f'窗口内有 {len(days)} 个 UTC 观测日。'+(f'{end:%m.%d} 数据不满一天。' if partial else '')
+
+def edge_section(project=None):
+    if project:
+        items=[(project['name'],urlsplit(project['site']).hostname)]
+        scope='Cloudflare'
+    else:
+        items=product_sites
+        scope=f'覆盖 {coverage(edge)} 款' if edge['status']=='ok' else '不可用'
+    return f'''<section class="edge-panel" id="edge">
+      <div class="heading"><h3>边缘请求 · 24 小时</h3><small>{scope}</small></div>
+      <p class="window">北京时间 {window_label(edge)}</p>
+      <p class="quiet">Cloudflare 按 HTTP 来源判断访问，响应仅计 HTTP 200 HTML。未过滤机器人，可能包含大量爬虫、维护者和测试请求。≈ 为采样估计。</p>
+      {site_table(edge,items,"Cloudflare 边缘请求",not project)}
+      <p class="quiet">响应不代表页面已加载。此窗口独立，与 RUM 不相加、不作对比。</p>
+      {'' if project else other_table(edge)}
+    </section>'''
+
+def other_table(source):
+    caption='非产品站点 · '+('RUM' if source is traffic else '边缘请求')
+    return f'<details><summary>AI Lab 与机会库 · {"RUM" if source is traffic else "边缘请求"}</summary>{site_table(source,other_sites,caption)}</details>'
+
 def traffic_section():
-    return f'<div class="heading"><h2>网站流量观测</h2><a class="text-link" href="/methodology/">指标口径 <span aria-hidden="true">→</span></a></div><div class="observation"><p>{traffic_window()}</p><small>Cloudflare Web Analytics</small></div>{traffic_rows([(p["name"],urlsplit(p["site"]).hostname) for p in projects]+[("AI Lab","ai-lab.wiki-power.com"),("机会库","opportunity.wiki-power.com")])}{traffic_note()}'
+    return f'''<div class="traffic-grid">
+      <section class="browser-panel">
+        <div class="heading"><h3>网站流量观测</h3><small>Cloudflare Web Analytics · RUM</small></div>
+        <p class="window">搜索与 AI 仅计来源引荐。{rum_baseline()}</p>
+        {site_table(traffic,product_sites,"产品浏览器流量，搜索与 AI 列为引荐访问",True)}
+        <p class="quiet">金色条按同一刻度显示访问和浏览。Job Radar、Photo Workbench 和 Resale Kit 的内容安全策略（CSP）限制 RUM 加载。边缘统计无需放宽策略，暂无观测不等于零。</p>
+        {other_table(traffic)}
+      </section>
+      {edge_section()}
+    </div>'''
 
 def total(key):
     if not all(status(p)=='ok' for p in projects):
@@ -257,7 +455,36 @@ def baseline():
         return f'{failed} 个仓库读取失败，合计不可用。可在项目页查看历史记录。'
     if first_day:
         return '只有首日记录，基线不足，暂无法计算 7 日和 30 日 Stars 净变化。'
-    return f'共记录 {len(observed_days)} 个观测日。缺少对应日期的记录时，净变化显示为“基线不足”。'
+    missing='、'.join(f'{n} 日' for n in PERIODS if n not in available_periods)
+    return f'共 {len(observed_days)} 个观测日。'+(f'{missing} Stars 净变化基线不足。' if missing else '净变化仅按对应日期计算。')
+
+def github_section():
+    totals=''.join(f'<div><dt>{name}{" 合计" if key in ("stars","forks") else ""}</dt><dd>{total(key)}</dd></div>' for key,name in COUNTS.items())
+    return f'''<section class="repo-panel" id="github">
+      <div class="heading"><h2>GitHub 增长观测</h2><small>{sum(status(p)=="ok" for p in projects)} / {len(projects)} 个仓库 · 北京时间 {stamp(metrics['lastAttemptAt'])}</small></div>
+      <p class="window">{baseline()} 当日为截至检查时的快照，Issues 与 PR 只计未关闭项。</p>
+      <dl class="repo-totals">{totals}</dl>
+      <details><summary>查看各项目的仓库指标</summary>{observation_table()}</details>
+    </section>'''
+
+def project_traffic(p):
+    host=urlsplit(p['site']).hostname
+    policy='该工具的内容安全策略限制 RUM 加载，边缘统计无需放宽策略。' if host in csp_hosts else ''
+    return f'''<section class="section">
+      <div class="heading"><h2>网站流量观测</h2><a class="text-link" href="/methodology/">指标口径 →</a></div>
+      <div class="traffic-grid">
+        <div class="browser-panel">
+          <h3>浏览器 · RUM</h3><p class="window">北京时间 {window_label(traffic)}</p>
+          {site_table(traffic,[(p['name'],host)],'浏览器流量，搜索与 AI 列为引荐访问')}
+          {referral_detail(host)}
+          <p class="quiet">{policy}搜索与 AI 仅计来源引荐。≈ 为采样估计，暂无观测不等于零。</p>
+          <div class="heading history-title"><h3>每日已观测流量</h3><small>UTC 日期</small></div>
+          {daily_traffic(host)}
+        </div>
+        {edge_section(p)}
+      </div>
+      <p class="quiet">浏览可能包含维护者和测试。独立用户数、工具完成次数与收入均未采集。<a href="/#growth">查看组合报告 →</a></p>
+    </section>'''
 
 def write(path,content):
     full=OUT/path; full.parent.mkdir(parents=True,exist_ok=True);full.write_text(content,encoding='utf-8')
@@ -265,31 +492,27 @@ def write(path,content):
 homepage=f'''<section class="intro">
   <h1 lang="en">AI Lab</h1>
   <p>用 AI 开发独立工具，公开源码与增长记录。</p>
-  <a class="button primary" href="#experiments">浏览实验 <span aria-hidden="true">↓</span></a>
+  <div class="links">
+    <a class="button primary" href="#experiments">浏览实验 <span aria-hidden="true">↓</span></a>
+    <a class="button" href="#growth">查看增长 <span aria-hidden="true">↓</span></a>
+  </div>
 </section>
 <section id="experiments" class="section">
   <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2><small>最新上线优先 · 北京时间</small></div>
   <div class="projects">{''.join(project_card(p) for p in projects)}</div>
 </section>
 <section id="growth" class="section">
+  {growth_intro()}
   {traffic_section()}
-  {search_section()}
-  <div class="heading history-title"><h2>GitHub 增长观测</h2><a class="text-link" href="/methodology/">数据说明 <span aria-hidden="true">→</span></a></div>
-  <div class="observation"><p>{baseline()}</p><small>最近检查 {stamp(metrics['lastAttemptAt'])}</small></div>
-  {observation_table()}
-  <dl class="summary">
-    <div><dt>Stars 合计</dt><dd>{total('stars')}</dd></div>
-    <div><dt>Forks 合计</dt><dd>{total('forks')}</dd></div>
-    <div><dt>独立用户数与实际转化</dt><dd>未采集</dd></div>
-    <div><dt>收入</dt><dd>未采集</dd></div>
-  </dl>
+  <section class="search-panel" id="search">{search_section()}</section>
+  {github_section()}
 </section>
 <section id="research" class="section">
   <div class="heading"><h2>研究目录</h2><small>独立收录，不计入实验统计</small></div>
   {''.join(directory_card(d) for d in directories)}
 </section>'''
 itemlist={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'item':{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication'}} for i,p in enumerate(projects)]}
-write(Path('index.html'),layout('AI 辅助产品实验','Power 的公开 AI Lab，汇总真实可用的独立工具、项目源码及可验证的 GitHub 增长指标。','/',homepage,itemlist))
+write(Path('index.html'),layout('AI 辅助产品实验','Power 的公开 AI Lab，汇总真实可用的独立工具、项目源码、流量、Google 搜索与 GitHub 观测数据。','/',homepage,itemlist))
 for p in projects:
     m=metrics['projects'][p['id']]
     attempt=m['latestAttempt']
@@ -314,10 +537,6 @@ for p in projects:
       </div>
     </section>
     <dl class="timeline">
-      <div><dt>网站访问次数</dt><dd>Cloudflare Web Analytics 的 Visits，来自外部站点或直接入口的页面浏览；同一人可产生多次访问。</dd></div>
-      <div><dt>页面浏览</dt><dd>通过已有 RUM 页面加载事件聚合，按站点过滤标记为机器人的流量；≈ 为 Cloudflare 采样估计，实际采样率可能变化；可能包含维护者、测试以及未识别自动流量。</dd></div>
-      <div><dt>流量来源</dt><dd>仅将来源聚合成类别；搜索和 AI 引荐仅依据来源域，不代表所有搜索或 AI 推荐。没有引荐信息的流量不能断定为真实独立用户。</dd></div>
-      <div><dt>Google 搜索展示与点击</dt><dd>Search Console 网页搜索及生成式 AI 功能报告，按实际公开产品域名过滤。组合汇总不代表各单站的完整数据，数据存在延迟，过滤可能不完整；报告日期早于上线的零值只作为历史基线。</dd></div>
       <div><dt>首次上线</dt><dd><time datetime="{p['launch']}">{date_label(p['launch'])}</time></dd></div>
       <div><dt>源码最近推送（北京时间）</dt><dd>{pushed(p)}</dd></div>
       <div><dt>GitHub 检查（北京时间）</dt><dd>{checked}</dd></div>
@@ -330,29 +549,21 @@ for p in projects:
       <div><h2>使用限制</h2><ul>{''.join('<li>'+E(c)+'</li>' for c in p['limits'])}</ul></div>
     </section>
     {project_example(p)}
+    {project_traffic(p)}
     <section class="section">
       <div class="heading"><h2>GitHub 增长观测</h2><a href="{E(m['source'])}" class="text-link">GitHub API <span aria-hidden="true">↗</span></a></div>
       {f'<p class="quiet">当前指标不可用。{last_success(p)}。</p>' if status(p)!='ok' else ''}
       <dl class="summary">{trend}</dl>
       <div class="heading history-title"><h3>每日观测</h3><small>{len(history)} 个观测日</small></div>
       {observation_table(history)}
-      <p class="quiet">本表仅记录公开仓库数据。</p>
-    </section>
-    <section class="section">
-      <div class="heading"><h2>网站流量观测</h2><a class="text-link" href="{E(traffic.get('source','https://developers.cloudflare.com/web-analytics/'))}">Cloudflare 指标说明 ↗</a></div>
-      <p>{traffic_window()}</p>
-      {traffic_rows([(p['name'],urlsplit(p['site']).hostname)])}
-      {referral_detail(urlsplit(p['site']).hostname)}
-      <div class="heading history-title"><h3>每日已观测流量</h3><small>UTC 日期</small></div>
-      {traffic_rows([(p['name'],urlsplit(p['site']).hostname)],daily=True)}
-      {traffic_note()}
+      <p class="quiet">北京时间每日最后一次成功快照，当日数据截至检查时。</p>
     </section>'''
     write(Path('projects')/p['id']/'index.html',layout(p['name'],p['description'],href(p),details,{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication','datePublished':p['launch'],'codeRepository':p['repository']}))
 
 method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
 <article class="method">
   <h1>数据说明</h1>
-  <p class="description">增长观测追踪 GitHub 公开仓库、网站聚合浏览数据及 Google 搜索报告。访问、独立用户、实际工具使用和付费是不同指标。</p>
+  <p class="description">增长观测分别列出浏览器流量、边缘请求、Google 搜索表现和 GitHub 公开仓库数据。访问、独立用户、实际工具使用和付费是不同指标。</p>
   <section class="method-block">
     <h2>指标含义</h2>
     <dl class="definition">
@@ -363,8 +574,10 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
       <div><dt>Watchers</dt><dd>订阅仓库通知的人数，取自 GitHub 的 <code>subscribers_count</code>。</dd></div>
       <div><dt>网站访问次数</dt><dd>Cloudflare Web Analytics 的 Visits，来自外部站点或直接入口的页面浏览；同一人可产生多次访问。</dd></div>
       <div><dt>页面浏览</dt><dd>通过已有 RUM 页面加载事件聚合，按站点过滤标记为机器人的流量；≈ 为 Cloudflare 采样估计，实际采样率可能变化；可能包含维护者、测试以及未识别自动流量。</dd></div>
+      <div><dt>边缘访问</dt><dd>Cloudflare <code>httpRequestsAdaptiveGroups</code> 的 <code>sum.visits</code> 按 HTTP Referer 与请求主机的关系判断入口。未过滤机器人，可能包含大量爬虫、维护者和测试请求。与浏览器访问的时间窗口及计数方法不同，不相加或互作转化率。</dd></div>
+      <div><dt>HTML 响应</dt><dd>边缘查询仅覆盖公开名单中的主机，取连续 24 小时内 <code>requestSource=eyeball</code>、HTTP 200 且内容类型为 HTML 的响应数。无需浏览器执行脚本，也可覆盖 CSP 限制 RUM 的站点。无法据此判断页面是否呈现或工具是否使用成功。</dd></div>
       <div><dt>流量来源</dt><dd>仅将来源聚合成类别；搜索和 AI 引荐仅依据来源域，不代表所有搜索或 AI 推荐。没有引荐信息的流量不能断定为真实独立用户。</dd></div>
-      <div><dt>Google 搜索展示与点击</dt><dd>Search Console 网页搜索及生成式 AI 功能报告，按实际公开产品域名过滤。组合汇总不代表各单站的完整数据，数据存在延迟，过滤可能不完整；报告日期早于上线的零值只作为历史基线。</dd></div>
+      <div><dt>Google 搜索展示与点击</dt><dd>Search Console 网页搜索及生成式 AI 功能报告，按当次报告列明的公开域名过滤。生成式 AI 展示和 AI 引荐均不能证实引用。组合汇总不代表各单站的完整数据，数据存在延迟，过滤可能不完整；报告日期早于上线的零值只作为历史基线。</dd></div>
       <div><dt>首次上线</dt><dd>工具首次公开可用的日期，可能与仓库创建日期不同。</dd></div>
       <div><dt>源码最近推送</dt><dd>GitHub 的 <code>pushed_at</code> 记录推送时间，网站部署时间可能不同。</dd></div>
     </dl>
@@ -373,14 +586,16 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
     <h2>如何计算变化</h2>
     <div>
       <p>每个仓库按北京时间保留每天最后一次成功观测。Stars 净变化等于最新数值减去 7 天或 30 天前的数值，缺少对应日期的记录时显示“基线不足”。</p>
-      <p>0 表示实际计数为零或净变化为零。“未采集”表示本站没有收集该项数据。</p>
+      <p>0 为观测值或净变化为零。≈ 表示检测到采样，包括估计为零的情况。RUM 只加总有记录的工具，任一项有采样时合计也标 ≈。AI Lab 和机会库单列。Cloudflare 窗口用北京时间，含起点、不含终点。Google 报告日期按表中时区。</p>
+      <p>“暂无观测”表示查询成功但没有返回记录。“不可用”表示读取失败或不在本次数据范围，历史快照仅供追溯。“未采集”表示没有测量该项。所有数字均为标注时间的快照。</p>
       <p>只有仓库计数完整时才显示合计。读取失败时，该仓库的当前指标和合计显示“不可用”，历史记录保留原日期。</p>
     </div>
   </section>
   <section class="method-block">
     <h2>什么不被记录</h2>
     <div>
-      <p>本目录使用托管层已有的 Cloudflare Web Analytics 聚合数据，不记录访客个人信息、用户文档、原始来源地址或标识符。统计窗口为实际查询时段；每日分组采用 UTC，未返回记录的日期不补假零。Cloudflare 自适应采样可能造成低流量漏测或波动；检测到采样时缩短查询窗口，仍需估计时显示 ≈，不把变化当作真实增长。访问次数、页面浏览不是独立用户数，可能包含维护者与测试，不据此宣称外部采用；实际工具完成次数、独立用户数及收入尚未采集；Google 搜索组合报告不保存原始搜索词或个人信息。</p>
+      <p>只使用现有的 Cloudflare 聚合数据和 Google 组合报告，不保存访客身份、IP、原始引荐地址、请求路径、用户文档或搜索词。独立用户数、实际工具完成次数和收入尚未采集。</p>
+      <p>RUM 每日按 UTC 分组，未结束的日期标记为“未完”，缺少记录的日期不补零。自适应采样可能漏掉少量访问，RUM 查询检测到采样时会缩短查询窗口重试。边缘查询使用独立的 24 小时窗口。</p>
       <p>研究目录单独记录公开档案条数和检查时间。条数仅表示收录规模，不计入产品数或增长统计。</p>
     </div>
   </section>
@@ -388,6 +603,10 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
     <h2>数据来源</h2>
     <div>
       <p>每次从 GitHub API 读取数据时都会核对仓库的公开状态。最近检查时间为 {stamp(metrics['lastAttemptAt'])}（北京时间）。</p>
+      <div class="links"><a class="text-link" href="https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/">Cloudflare RUM ↗</a>
+        <a class="text-link" href="{EDGE_SOURCE}">Cloudflare 边缘统计 ↗</a>
+        <a class="text-link" href="https://developers.cloudflare.com/analytics/faq/graphql-api-inconsistent-results/">自适应采样 ↗</a>
+        <a class="text-link" href="https://support.google.com/webmasters/answer/7576553">Search Console ↗</a></div>
       <div class="links"><a class="button primary" href="/data.json">公开数据 JSON</a><a class="text-link" href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API 文档 <span aria-hidden="true">↗</span></a></div>
     </div>
   </section>
@@ -396,8 +615,8 @@ write(Path('methodology/index.html'),layout('增长数据口径','查看 AI Lab 
 paths=['/']+[href(p) for p in projects]+['/methodology/']
 write(Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DOMAIN+x+'</loc></url>' for x in paths)+'</urlset>')
 write(Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n')
-write(Path('llms.txt'),'# Power AI Lab\n\nPublic AI-assisted product experiments. Verified repository metrics are distinct from adoption.\n\n## Experiments\n'+''.join(f'- [{p["name"]}]({DOMAIN+href(p)}): {p["english"]} [Live tool]({p["site"]}), [source]({p["repository"]}).\n' for p in projects)+'\n## Research directories\n'+''.join(f'- [{d["name"]}]({d["site"]}): public research archive, distinct from product experiments.\n' for d in directories)+'\n## Data\n- [Methodology]('+DOMAIN+'/methodology/)\n- [Raw snapshots]('+DOMAIN+'/data.json)\nTraffic snapshots contain aggregate Cloudflare RUM visits and page loads (adaptive sampling may estimate totals and miss rare traffic; not unique users, may include owner/QA); verified usage completions and revenue are not collected.\n')
-write(Path('data.json'),json.dumps({'projects':projects,'directories':directories,'metrics':metrics,'traffic':traffic,'search':search},ensure_ascii=False,indent=2)+'\n')
+write(Path('llms.txt'),'# Power AI Lab\n\nPublic AI-assisted product experiments. Verified repository metrics are distinct from adoption.\n\n## Experiments\n'+''.join(f'- [{p["name"]}]({DOMAIN+href(p)}): {p["english"]} [Live tool]({p["site"]}), [source]({p["repository"]}).\n' for p in projects)+'\n## Research directories\n'+''.join(f'- [{d["name"]}]({d["site"]}): public research archive, distinct from product experiments.\n' for d in directories)+'\n## Data\n- [Growth observations]('+DOMAIN+'/#growth)\n- [Methodology]('+DOMAIN+'/methodology/)\n- [Raw snapshots]('+DOMAIN+'/data.json)\nIndependent 24-hour edge visits and HTTP 200 HTML responses may include crawlers. Do not combine with browser counts. Google reports cover only the listed host group and do not establish AI citations. Traffic snapshots contain aggregate Cloudflare RUM visits and page loads (adaptive sampling may estimate totals and miss rare traffic; not unique users, may include owner/QA). Verified tool completions and revenue are unmeasured.\n')
+write(Path('data.json'),json.dumps({'projects':projects,'directories':directories,'metrics':metrics,'traffic':traffic,'edgeTraffic':edge,'search':search},ensure_ascii=False,indent=2)+'\n')
 write(Path('icon.svg'),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#ffcc00"/><g transform="translate(4 4)">'+icon().split('>')[1].split('</svg')[0]+'</g></svg>' if False else '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#fc0"/><path fill="#201c18" d="M8 8h9v9H8zm15 0h9v9h-9zM8 23h9v9H8zm15 0h9v9h-9z"/><path stroke="#201c18" stroke-width="2" d="M20 12v16M12 20h16"/></svg>')
 shutil.copyfile(ROOT/'src/style.css',OUT/'style.css')
 shutil.copytree(ROOT/'src/assets',OUT/'assets',dirs_exist_ok=True)

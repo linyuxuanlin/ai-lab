@@ -169,3 +169,103 @@ class BuildTests(unittest.TestCase):
         detail = self.build().split('aria-label="GitHub 公开指标"')[1].split('<tbody')[1].split('href="/projects/inkbook/"')[1].split('</tr>')[0]
         self.assertIn('7 日 Stars 净变化</span>基线不足</td>', detail)
         self.assertIn('30 日 Stars 净变化</span>+2</td>', detail)
+
+    def test_product_windows_and_scope(self):
+        home = self.build()
+        data = json.loads((self.public/'data.json').read_text())
+        edge = json.loads((self.root/'data/edge-traffic.json').read_text())
+        self.assertEqual(data['edgeTraffic'], edge)
+        self.assertIn(edge['source'], (self.public/'methodology/index.html').read_text())
+        self.assertIn('href="#growth">查看增长', home)
+        for kind in ('rum', 'edge'):
+            table = home.split(f'class="compact {kind}-table"', 1)[1].split('</table>', 1)[0]
+            self.assertEqual(re.findall(r'href="/projects/([^/]+)/"', table), [p['id'] for p in data['projects']])
+            self.assertNotIn('机会库', table)
+            self.assertNotIn('AI Lab', table)
+        hosts = [urlsplit(p['site']).hostname for p in data['projects']]
+        rows = [data['traffic']['hosts'][h] for h in hosts if data['traffic']['hosts'][h]['status']=='observed']
+        if rows:
+            prefix = '≈' if any(r.get('sampleIntervalMax', 1)>1 for r in rows) else ''
+            for label,key in [('访问次数','visits'),('页面浏览','pageviews')]:
+                self.assertIn(f'{label}</dt><dd>{prefix}{sum(r[key] for r in rows)}</dd>', home)
+        for project,host in zip(data['projects'],hosts):
+            detail = (self.public/f'projects/{project["id"]}/index.html').read_text()
+            self.assertNotIn('Cloudflare Web Analytics 的 Visits', detail)
+            row = edge['hosts'][host]
+            if row['status']=='observed':
+                prefix = '≈' if row['sampleIntervalMax']>1 else ''
+                self.assertIn(f'<td>{prefix}{row["edgeVisits"]}</td><td>{prefix}{row["htmlResponses"]}</td>', detail)
+
+    def test_edge_missing_sampled_zero_and_stale(self):
+        path = self.root/'data/edge-traffic.json'
+        data = json.loads(path.read_text())
+        data['hosts']['job-radar.wiki-power.com'].update(status='no-observations', edgeVisits=None, htmlResponses=None, sampleIntervalMax=None)
+        data['hosts']['inkbook.wiki-power.com'].update(status='observed', edgeVisits=0, htmlResponses=98765, sampleIntervalMax=1.01)
+        path.write_text(json.dumps(data))
+        home = self.build()
+        table = home.split('class="compact edge-table"', 1)[1].split('</table>', 1)[0]
+        self.assertIn('colspan="2">暂无观测', table)
+        self.assertIn('<td>≈0</td><td>≈98765</td>', table)
+        failed = dict(data, status='unavailable', windowStart=None, windowEnd=None, lastSuccessfulObservation=data,
+                      hosts={h:dict(status='unavailable',edgeVisits=None,htmlResponses=None,sampleIntervalMax=None) for h in data['hosts']})
+        path.write_text(json.dumps(failed))
+        home = self.build()
+        self.assertIn('读取不可用，上次成功', home)
+        self.assertIn('colspan="2">不可用', home)
+        self.assertNotIn('98765', home)
+        self.assertNotIn('98765', (self.public/'projects/inkbook/index.html').read_text())
+
+    def test_edge_rejects_unexpected_exports_before_build(self):
+        path = self.root/'data/edge-traffic.json'
+        data = json.loads(path.read_text())
+        host = 'inkbook.wiki-power.com'
+        row = data['hosts'][host]
+        for invalid in [dict(data, windowStart=data['windowEnd']), dict(data, source='invalid'),
+                        dict(data, hosts={'private.example.org':row}), dict(data, raw=[]),
+                        dict(data, hosts={host:dict(row, path='/')}),
+                        dict(data, hosts={host:dict(row, edgeVisits=True)}),
+                        dict(data, hosts={host:dict(row, sampleIntervalMax=0)}),
+                        dict(data, hosts={host:dict(row, htmlResponses=0, edgeVisits=1)})]:
+            with self.subTest(fields=invalid.keys()):
+                path.write_text(json.dumps(invalid))
+                result = subprocess.run([sys.executable,'scripts/build.py'],cwd=self.root,capture_output=True)
+                self.assertNotEqual(result.returncode,0)
+                self.assertFalse((self.public/'data.json').exists())
+
+    def test_rum_partial_days_and_gaps(self):
+        path = self.root/'data/traffic.json'
+        data = json.loads(path.read_text())
+        data.update(status='ok', windowStart='2026-12-22T00:00:00Z',windowEnd='2026-12-29T16:53:00Z')
+        row = data['hosts']['inkbook.wiki-power.com']
+        row.update(status='observed',visits=3,pageviews=3,referrals=dict(direct=3,search=0,ai=0,social=0,internal=0,other=0),
+                   daily=[dict(date='2026-12-29',visits=3,pageviews=3)],history=[])
+        def render():
+            path.write_text(json.dumps(data))
+            self.build()
+            return (self.public/'projects/inkbook/index.html').read_text()
+        self.assertIn('2026.12.29 · 未完', render())
+        row['history'].append(dict(date='2026-12-20',visits=2,pageviews=5))
+        detail = render()
+        self.assertNotIn('class="volume"', detail)
+        self.assertIn('中间 8 天缺少观测', detail)
+        row['history'].append(dict(date='2026-12-21',visits=4,pageviews=6,sampleIntervalMax=1.5))
+        detail = render()
+        self.assertEqual(detail.count('class="volume"'),4)
+        self.assertIn('≈6</td>',detail)
+        self.assertIn('中间 7 天缺少观测',detail)
+
+    def test_search_scope_changes_only_with_report(self):
+        path = self.root/'data/search.json'
+        data = json.loads(path.read_text())
+        obs = data['observations'][-1]
+        host = 'job-radar.wiki-power.com'
+        obs['scope'] = [h for h in obs['scope'] if h!=host]
+        path.write_text(json.dumps(data))
+        home = self.build()
+        self.assertIn('未含 Job Radar',home)
+        for report in obs['reports']:
+            for key in ('startDate','endDate'):
+                self.assertIn(f'<time datetime="{report[key]}">',home)
+        obs['scope'].append(host)
+        path.write_text(json.dumps(data))
+        self.assertNotIn('未含 Job Radar',self.build())

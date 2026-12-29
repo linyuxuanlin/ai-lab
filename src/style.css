@@ -97,7 +97,7 @@ nav a, .footlinks a, .brand { display: inline-flex; align-items: center; min-hei
 }
 .intro h1 { font-size: clamp(60px, 5.5vw, 78px) }
 .intro p { color: var(--body); font-size: clamp(16px, 1.3vw, 18px); text-wrap: balance }
-.intro .button { grid-area: 1 / 2 / 3 }
+.intro .links { grid-area: 1 / 2 / 3; gap: 12px }
 .section { border-top: 1px solid var(--border); padding-top: 24px }
 .section + .section, .detail-info + .section { margin-top: 48px }
 .heading { gap: 4px 12px; flex-wrap: wrap; margin-bottom: 18px }
@@ -216,22 +216,22 @@ code { overflow-wrap: anywhere }
 
 /* Keep native table headers available to assistive technology when the rows reflow. */
 @media (max-width: 880px) {
-  table, tbody { display: block; text-align: left }
-  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-  tbody tr {
+  .ledger, .history, :is(.ledger, .history) tbody { display: block; text-align: left }
+  :is(.ledger, .history) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  :is(.ledger, .history) tbody tr {
     display: grid;
     grid-template-columns: 1fr 1fr 2.35fr 1.55fr 1.45fr;
     row-gap: 6px;
     padding-bottom: 9px;
   }
-  tbody tr + tr { margin-top: 10px }
-  tbody th:first-child { grid-column: 1 / -1; padding: 6px 10px; border-radius: 8px; background: var(--well) }
-  tbody th a { display: flex; align-items: center; min-height: 44px; padding: 0; margin: -6px 0 }
-  td, td:last-child { padding: 0; overflow-wrap: anywhere }
-  td:nth-of-type(5), td:nth-of-type(7) { text-align: right }
-  td span { display: block; color: var(--muted); font: 13px/1.5 var(--sans) }
-  td:nth-of-type(6) { grid-column: 1 / 4 }
-  td:nth-of-type(7) { grid-column: 4 / -1 }
+  :is(.ledger, .history) tbody tr + tr { margin-top: 10px }
+  :is(.ledger, .history) tbody th:first-child { grid-column: 1 / -1; padding: 6px 10px; border-radius: 8px; background: var(--well) }
+  :is(.ledger, .history) tbody th a { display: flex; align-items: center; min-height: 44px; padding: 0; margin: -6px 0 }
+  :is(.ledger, .history) td, :is(.ledger, .history) td:last-child { padding: 0; overflow-wrap: anywhere }
+  :is(.ledger, .history) td:nth-of-type(5), :is(.ledger, .history) td:nth-of-type(7) { text-align: right }
+  :is(.ledger, .history) td span { display: block; color: var(--muted); font: 13px/1.5 var(--sans) }
+  :is(.ledger, .history) td:nth-of-type(6) { grid-column: 1 / 4 }
+  :is(.ledger, .history) td:nth-of-type(7) { grid-column: 4 / -1 }
   .summary { gap: 5px 20px }
   .summary div { gap: 6px }
 }
@@ -243,10 +243,10 @@ code { overflow-wrap: anywhere }
   .brand svg { width: 22px }
   .brand-sub { display: none }
   nav { gap: 16px }
-  .intro { padding: 26px 0; gap: 10px }
+  .intro { grid-template-columns: 1fr; padding: 20px 0; gap: 10px }
   .intro h1 { font-size: clamp(48px, 13.5vw, 64px) }
   .intro p { grid-column: 1 / -1; font-size: 15px }
-  .intro .button { grid-area: 1 / 2 }
+  .intro .links { grid-area: auto; gap: 8px }
   .primary { font-size: 14px; min-height: 44px; padding-inline: 16px }
   .section { padding-top: 18px }
   .heading { margin-bottom: 14px }
@@ -262,7 +262,6 @@ code { overflow-wrap: anywhere }
   .directory-card { grid-template-columns: 1fr auto; gap: 14px 6px }
   .directory-card > :first-child { grid-area: 1 / 1 / auto / -1 }
   .directory-metric strong { font-size: 36px }
-  #growth .summary { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px }
   .footer { margin-top: 36px; padding: 12px 0 18px }
   .footlinks { gap: 14px }
   .footer .brand { font-size: 15px }
@@ -293,23 +292,149 @@ code { overflow-wrap: anywhere }
   .project-title h3 { font-size: 24px }
   .intro h1 { font-size: 46px }
   .timeline dt { max-width: 11em }
-  #growth .summary { column-gap: 8px }
   #growth h2, .example + .section h2 { font-size: 22px }
   .footlinks { gap: 10px }
 }
 @media (max-width: 359px) {
-  tbody tr { grid-template-columns: 1fr 1fr 1.2fr }
-  td:nth-of-type(5) { text-align: left }
-  td:nth-of-type(6), td:nth-of-type(7) { grid-column: 1 / -1; text-align: left }
-  td:nth-of-type(n+6) span { display: inline-block; margin-right: 8px }
+  :is(.ledger, .history) tbody tr { grid-template-columns: 1fr 1fr 1.2fr }
+  :is(.ledger, .history) td:nth-of-type(5) { text-align: left }
+  :is(.ledger, .history) td:nth-of-type(6), :is(.ledger, .history) td:nth-of-type(7) { grid-column: 1 / -1; text-align: left }
+  :is(.ledger, .history) td:nth-of-type(n+6) span { display: inline-block; margin-right: 8px }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
   .button { transition: none }
 }
 
-/* Traffic has a different number of columns from the repository ledger. */
+/* Growth report. Keep the catalogue type and paper, with one shared RUM scale. */
+nav a[href="/#growth"] { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 6px }
+nav a[href="/#growth"]:hover { text-decoration-color: currentColor }
+#growth { border-top: 2px solid var(--ink) }
+.growth-title h2 { font-size: clamp(30px, 3vw, 42px) }
+.growth-title .links { column-gap: 18px }
+.score, .repo-totals { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)) }
+.score { background: #fff1bd; border-radius: 14px; padding-block: 21px; margin-top: 18px }
+.score > div, .repo-totals div { padding-inline: clamp(14px, 2vw, 28px) }
+.score > div + div, .repo-totals div + div { border-left: 1px solid #241b112b }
+.score dt, .repo-totals dt { color: var(--body); font-size: 14px }
+.score dd, .repo-totals dd { font: 400 clamp(32px, 3.4vw, 48px)/1.18 var(--serif); letter-spacing: -.025em; overflow-wrap: anywhere }
+.score dd { margin-top: 5px }
+.score .unknown dd { font-size: clamp(21px, 2vw, 27px); color: var(--body); margin-top: 14px }
+.ticks { display: flex; gap: 3px; max-width: 110px; margin-top: 7px }
+.ticks i { flex: 1; height: 5px; border-radius: 1px; background: #25180026 }
+.ticks .observed { background: var(--ink) }
+.traffic-grid, .search-panel { display: grid; grid-template-columns: minmax(0,1.46fr) minmax(0,1fr); gap: var(--gap); align-items: start }
+#growth .traffic-grid { margin-top: 18px }
+.growth-index { display: flex; justify-content: space-between; flex-wrap: wrap; margin-top: 10px; border-bottom: 1px solid var(--border) }
+.growth-index a { display: flex; align-items: baseline; gap: 9px; font-weight: 550; font-size: 14px; padding: 10px 0 }
+.growth-index small { font-weight: 400 }
+.growth-index a span { color: var(--muted) }
+.traffic-grid .heading { margin-bottom: 4px }
+.traffic-grid h3 { font: 400 clamp(21px, 1.8vw, 26px)/1.35 var(--serif) }
+.traffic-grid .history-title h3 { font: 550 16px/1.5 var(--sans) }
+.browser-panel { padding-top: 19px }
+.edge-panel { background: #efefe7; padding: 20px clamp(16px,1.65vw,24px) 8px; border-radius: 14px }
+.edge-panel .quiet { margin-top: 9px }
+.window { font-size: 14px; color: var(--muted) }
+details { margin-top: 3px; font-size: 14px }
+summary { cursor: pointer; padding: 10px 0; font-weight: 500; width: fit-content; color: var(--strong); list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::before { content: '+'; font: 16px/1 var(--mono); margin-right: 8px }
+details[open] > summary::before { content: '−' }
+summary:hover, .quiet a { text-decoration: underline; text-underline-offset: 4px }
+summary:focus-visible { outline: 2px solid; outline-offset: 2px }
+.compact { margin-top: 12px }
+.compact :is(th,td) { padding-inline: 8px; vertical-align: middle }
+.compact :is(th,td):first-child { padding-left: 0 }
+.compact :is(th,td):last-child { padding-right: 0 }
+.compact thead { background: transparent; border-bottom: 1px solid var(--body) }
+.compact td { position: relative }
+.compact .missing { font: 13px/1.5 var(--sans); color: var(--muted) }
+.compact tbody tr:hover { background: #fff9 }
+.compact tbody th a { margin: 0; padding-block: 10px; display: block }
+.compact tbody th:has(a) { padding-block: 0 }
+.edge-table tbody :is(th,td), .edge-table tbody th a { padding-block: 7px }
+.edge-table tbody th:has(a) { padding-block: 0 }
+.rum-table th:is(:nth-child(2),:nth-child(3)) { width: 21% }
+.volume { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 4px; background: linear-gradient(to left, #ebba05 var(--amount), transparent var(--amount)) }
+.search-panel, .repo-panel { border-top: 1px solid var(--border); margin-top: 28px; padding-top: 26px }
+.search-panel { grid-template-columns: minmax(0,1fr) minmax(0,1.46fr) }
+.search-panel h2 { margin-bottom: 12px }
+.search-panel > div > p:not(.quiet) { font-size: 15px; margin-bottom: 8px }
+.search-panel details p { margin-top: 0 }
+.search-report { margin-top: 0 }
+.search-report :is(th,td):nth-child(2) { text-align: left }
+.search-report small { display: block; font: 400 13px/1.5 var(--sans) }
+.search-report th, .search-report .same-year { white-space: nowrap }
+.search-report time { display: inline-block }
+.range { display: inline-block; max-width: 100% }
+.repo-totals { margin: 18px 0 6px; padding-block: 15px; background: var(--well); border-radius: 12px }
+.repo-totals dd { font-size: 30px; margin-top: 3px }
+.repo-panel details[open] summary { margin-bottom: 8px }
+
+@media (max-width: 1000px) {
+  .traffic-grid { grid-template-columns: 1.3fr 1fr; gap: 20px }
+  .edge-panel { padding-inline: 14px }
+  .compact :is(th,td) { padding-inline: 4px }
+  .volume { left: 4px; right: 4px }
+  .rum-table th:is(:nth-child(2),:nth-child(3)) { width: 16% }
+  .score dt, .repo-totals dt { font-size: 13px }
+}
 @media (max-width: 880px) {
-  .traffic-ledger tbody tr { grid-template-columns: repeat(4,minmax(0,1fr)); column-gap: 7px }
-  .traffic-daily tbody tr { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px }
+  .traffic-grid, .search-panel { grid-template-columns: minmax(0,1fr); gap: 14px }
+  .growth-index { display: block; padding-bottom: 4px }
+  .growth-index a { padding: 7px 0 }
+  .growth-index small { margin-left: auto }
+  .browser-panel { padding-top: 0 }
+  .edge-panel { padding: 16px 18px 6px }
+  .rum-table th:is(:nth-child(2),:nth-child(3)) { width: 20% }
+  .score > div, .repo-totals div { padding-inline: 12px }
+}
+@media (max-width: 700px) {
+  html { scroll-behavior: auto }
+  #growth .growth-title { gap: 4px }
+  #growth .growth-title h2 { font-size: 27px }
+  .growth-title .links { gap: 12px }
+  .growth-title .text-link { font-size: 13px }
+  #growth .observation { font-size: 13px }
+  .score { margin-top: 12px; grid-template-columns: repeat(6,minmax(0,1fr)); padding: 14px 0 12px; row-gap: 14px }
+  .score > div { grid-column: span 2 }
+  .score .unknown { grid-column: span 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px }
+  .score > div:nth-child(4) { border: 0 }
+  .score dd { font-size: 30px }
+  .score .unknown dd { margin: 0; font-size: 15px }
+  .repo-totals div { padding-inline: 6px }
+  .repo-totals { grid-template-columns: repeat(2,1fr) 1.9fr 1.5fr 1.5fr; text-align: center }
+  .repo-totals dd { font-size: 24px }
+  .repo-totals dt { font-size: 12px }
+  .compact { font-size: 13px; margin-top: 8px }
+  .compact :is(th,td) { padding-inline: 3px }
+  .compact th:first-child { overflow-wrap: anywhere }
+  .rum-table th:is(:nth-child(2),:nth-child(3)) { width: 14% }
+  .volume { left: 3px; right: 3px }
+  .window { font-size: 13px }
+  .edge-panel { padding-inline: 12px }
+  .search-panel, .repo-panel { margin-top: 22px; padding-top: 18px }
+  .search-panel { gap: 0 }
+  .search-report small, .search-report time { font-size: 12px }
+  .search-report td:nth-child(2) { font: 12px/1.5 var(--sans) }
+  .search-report td:nth-child(2) time { font-family: inherit; font-size: 13px }
+  .score > div:not(.unknown) dd { font-size: clamp(22px,7.6vw,30px) }
+}
+@media (max-width: 380px) {
+  .growth-title .links { gap: 9px }
+  .range { display: block }
+  .range time { font-size: 12px }
+  .growth-index a { gap: 5px; font-size: 13px }
+  .growth-index small { font-size: 12px }
+  #growth .growth-title h2 { font-size: 24px }
+  .score > div { padding-inline: 8px }
+  .score .unknown { gap: 3px }
+  .score .unknown dd { font-size: 14px }
+  .repo-totals { grid-template-columns: repeat(6,1fr); row-gap: 12px }
+  .repo-totals div { grid-column: span 2 }
+  .repo-totals div:nth-child(n+4) { grid-column: span 3 }
+  .repo-totals div:nth-child(4) { border-left: 0 }
+  .compact :is(th,td) { padding-inline: 2px; font-size: 12px }
+  .edge-panel { padding-inline: 10px }
 }
