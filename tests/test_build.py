@@ -73,7 +73,7 @@ class BuildTests(unittest.TestCase):
         for name in ('inkbook', 'pcbart'):
             self.assertIn(f'href="/assets/{name}.webp"', home)
             self.assertIn(f'src="/assets/{name}.webp"', home)
-        self.assertIn('样例 PDF 原页与转换后的 EPUB 文本预览', home)
+        self.assertIn('Inkbook 新版真实转换工作台', home)
         self.assertIn('PCB Art Reference 设计目录', home)
         inkbook = (self.public / 'projects/inkbook/index.html').read_text()
         self.assertIn('2 页，转换后有 2 个章节、926 个字符', inkbook)

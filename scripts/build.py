@@ -89,7 +89,7 @@ def project_example(p):
             {preview('inkbook-original.webp','样例 PDF 第一章，原页上的段落、代码和参数表','样例 PDF 原页',502,321)}
             {preview('inkbook-preview.webp','Inkbook 第一章文本预览，段落按窄栏换行，代码保留缩进，参数表显示边框','重排后的 EPUB 文本预览',402,480)}
           </div>
-          <p class="quiet">图中为第一章。转换报告提示，第二页的双栏阅读顺序由程序推断，需要人工核对。</p>
+          <p class="quiet">图中为首轮实际样例转换的第一章；新版工作台已重新核验相同样例。转换报告提示，第二页的双栏阅读顺序由程序推断，需要人工核对。</p>
         </section>'''
     if p['id']=='pcbart-reference':
         return f'''<section class="section example">
