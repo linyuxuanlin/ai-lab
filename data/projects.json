@@ -190,8 +190,8 @@
     "image": "geo-inspector.webp",
     "imageWidth": 1100,
     "imageHeight": 764,
-    "imageCaption": "真实工作台 · 合成示例审计",
-    "imageAlt": "GEO Inspector 双栏审计工作台，左侧本地 HTML 输入，右侧展示检查状态、优先级和 noindex 证据。",
+    "imageCaption": "真实线上审计工作台：源文件、分级检查、HTML 行号与来源证据（合成示例）",
+    "imageAlt": "GEO Inspector 实际审计结果、源文件输入、证据代码片段和下一步建议",
     "description": "基于 HTML、robots、sitemap、llms.txt 等实际材料，逐项列出技术发现、来源、优先级与处理建议，不虚构网站排名或 AI 引用。",
     "english": "Evidence-first local SEO and GEO technical readiness audits.",
     "capabilities": [
