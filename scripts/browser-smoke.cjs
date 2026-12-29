@@ -14,13 +14,25 @@ for(const w of [1440,768,390,320]){
  assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('h1').isVisible());
  const issues=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,vp:innerWidth,bad:[...document.images].filter(i=>!i.complete||i.naturalWidth===0).map(i=>i.src),canon:document.querySelector('link[rel=canonical]')?.href}));
  assert.ok(issues.doc<=issues.vp+1,`horizontal overflow ${name} ${w} ${issues.doc}`);assert.equal(issues.bad.length,0);assert.ok(issues.canon.startsWith('https://ai-lab.wiki-power.com/'));
+ const badPreviews=await page.locator('.preview img').evaluateAll(images=>images.filter(img=>{
+   const rect=img.getBoundingClientRect(), frame=img.closest('.art').getBoundingClientRect();
+   return !rect.width || Math.abs(rect.height-rect.width*img.naturalHeight/img.naturalWidth)>1 ||
+     rect.left<frame.left-1 || rect.right>frame.right+1 || rect.top<frame.top-1 || rect.bottom>frame.bottom+1 ||
+     img.closest('a').href!==img.src;
+ }).map(img=>img.src));
+ assert.deepEqual(badPreviews,[],`preview geometry or original link ${name} ${w}`);
  if(name==='home'){assert.equal(await page.locator('.project').count(),data.projects.length);assert.equal(await page.locator('.directory-card').count(),data.directories.length);for (const d of data.directories){const card=page.locator('.directory-card').filter({hasText:d.name});assert.equal(await card.getByRole('link',{name:'打开档案'}).getAttribute('href'),d.site);assert.equal(await card.locator('.directory-metric strong').textContent(),d.coverage.status==='ok'?String(d.coverage.recordCount):'—');}assert.equal(await page.getByText('未采集',{exact:true}).count(),2);assert.equal(await page.getByRole('link',{name:'打开工具'}).count(),data.projects.length)}
  await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});count++;
  }
  await page.goto(base);
  await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),'跳到主要内容');
+ await page.getByRole('link',{name:'浏览实验',exact:true}).click();assert.ok(page.url().endsWith('#experiments'));
+ await page.getByRole('link',{name:'增长',exact:true}).click();assert.ok(page.url().endsWith('#growth'));
+ assert.ok(await page.getByRole('heading',{name:'GitHub 增长观测'}).isVisible());
  await page.getByRole('link',{name:'实验',exact:true}).click();assert.ok(page.url().endsWith('#experiments'));
- await page.getByRole('link',{name:'Inkbook',exact:true}).first().click();assert.ok(page.url().endsWith('/projects/inkbook/'));assert.ok(await page.getByRole('heading',{name:'Inkbook.'}).isVisible());
+ await page.getByRole('link',{name:'Inkbook',exact:true}).first().click();assert.ok(page.url().endsWith('/projects/inkbook/'));assert.ok(await page.getByRole('heading',{name:'Inkbook',exact:true}).isVisible());
+ assert.ok(await page.getByRole('heading',{name:'转换效果'}).isVisible());
+ assert.equal(await page.locator('.comparison img').count(),2);
  await page.getByRole('link',{name:'← 返回实验目录'}).click();assert.ok(page.url().endsWith('#experiments'));
  await page.getByRole('link',{name:'数据说明',exact:true}).first().click();assert.ok(page.url().endsWith('/methodology/'));assert.ok(await page.getByText('什么不被记录').isVisible());
  assert.deepEqual(errors,[]);await page.close();

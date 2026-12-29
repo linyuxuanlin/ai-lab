@@ -1,0 +1,137 @@
+"""Offline checks of prerendered pages. Build fixtures only in a temporary repo subdirectory."""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parents[1]
+DOMAIN = 'https://ai-lab.wiki-power.com'
+
+
+class BuildTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(dir=ROOT)
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for name in ('data', 'src', 'scripts'):
+            shutil.copytree(ROOT / name, self.root / name, ignore=shutil.ignore_patterns('__pycache__'))
+        self.public = self.root / 'public'
+        self.metrics = json.loads((self.root / 'data/metrics.json').read_text())
+        self.directories = json.loads((self.root / 'data/directories.json').read_text())
+        self.first = self.metrics['projects']['inkbook']
+
+    def build(self):
+        for name, data in [('metrics', self.metrics), ('directories', self.directories)]:
+            (self.root / f'data/{name}.json').write_text(json.dumps(data))
+        subprocess.run([sys.executable, 'scripts/build.py'], cwd=self.root, check=True, stdout=subprocess.PIPE)
+        return (self.public / 'index.html').read_text()
+
+    def test_routes_and_public_metadata(self):
+        home = self.build()
+        data = json.loads((self.public / 'data.json').read_text())
+        paths = ['/', '/methodology/'] + [f'/projects/{p["id"]}/' for p in data['projects']]
+        sitemap = ElementTree.parse(self.public / 'sitemap.xml')
+        self.assertCountEqual([loc.text for loc in sitemap.findall('.//{*}loc')], [DOMAIN + path for path in paths])
+        for path in paths:
+            page = (self.public / path.lstrip('/') / 'index.html').read_text()
+            self.assertEqual(page.count('<h1'), 1)
+            self.assertIn(f'rel="canonical" href="{DOMAIN}{path}"', page)
+            self.assertIn(f'property="og:url" content="{DOMAIN}{path}"', page)
+            self.assertEqual(page.count('<script'), 1)
+            schema = json.loads(page.split('<script type="application/ld+json">')[1].split('</script>')[0])
+            self.assertIn('@context', schema)
+            for ref in re.findall(r'(?:href|src)="([^"]+)"', page):
+                url = urlsplit(urljoin(DOMAIN + path, ref))
+                if url.netloc != urlsplit(DOMAIN).netloc:
+                    continue
+                target = self.public / url.path.lstrip('/')
+                if target.is_dir():
+                    target /= 'index.html'
+                self.assertTrue(target.is_file(), ref)
+                if url.fragment:
+                    self.assertIn(f'id="{url.fragment}"', target.read_text())
+        for p in data['projects']:
+            self.assertIn(f'href="{p["site"]}"', home)
+            self.assertIn(f'href="{p["repository"]}"', home)
+        archive = data['directories'][0]
+        self.assertEqual(archive['siteIndexing'], 'noindex')
+        self.assertIn(f'href="{archive["site"]}" rel="nofollow"', home)
+        self.assertNotIn(archive['site'], home.split('id="research"')[0])
+        if archive['coverage']['status'] == 'ok':
+            self.assertIn(f'<strong>{archive["coverage"]["recordCount"]}</strong>', home)
+
+    def test_experiment_navigation_and_real_previews(self):
+        home = self.build()
+        self.assertIn('class="button primary" href="#experiments">浏览实验', home)
+        self.assertIn('<h2>GitHub 增长观测</h2>', home)
+        for name in ('inkbook', 'pcbart'):
+            self.assertIn(f'href="/assets/{name}.webp"', home)
+            self.assertIn(f'src="/assets/{name}.webp"', home)
+        self.assertIn('样例 PDF 原页与转换后的 EPUB 文本预览', home)
+        self.assertIn('PCB Art Reference 设计目录', home)
+        inkbook = (self.public / 'projects/inkbook/index.html').read_text()
+        self.assertIn('2 页，转换后有 2 个章节、926 个字符', inkbook)
+        for name in ('inkbook-original', 'inkbook-preview'):
+            self.assertIn(f'src="/assets/{name}.webp"', inkbook)
+        pcbart = (self.public / 'projects/pcbart-reference/index.html').read_text()
+        self.assertIn('src="/assets/pcbart-case.webp"', pcbart)
+
+    def test_zero_counts_and_missing_comparisons(self):
+        for project in self.metrics['projects'].values():
+            point = project['observations'][0]
+            point.update(stars=0, forks=0, openIssuesAndPullRequests=3, releases=4, watchers=5)
+            project['observations'] = [point]
+            project['latestAttempt'] = {'status': 'ok', 'observedAt': point['observedAt']}
+        home = self.build()
+        self.assertIn('Stars 合计</dt><dd>0</dd>', home)
+        self.assertIn('Forks 合计</dt><dd>0</dd>', home)
+        self.assertEqual(home.count('<dd>未采集</dd>'), 2)
+        for label, value in [('Stars',0), ('Forks',0), ('Issues+PR 合计',3), ('Releases',4), ('Watchers',5)]:
+            self.assertEqual(home.count(f'{label}</span>{value}</td>'), len(self.metrics['projects']))
+        self.assertEqual(home.count('基线不足'), 1)
+        self.assertIn('只有首日记录', home)
+        self.assertIn('7 日和 30 日 Stars 净变化', home)
+        detail = (self.public / 'projects/inkbook/index.html').read_text()
+        for n in (7, 30):
+            self.assertIn(f'{n} 日 Stars 净变化</dt><dd>基线不足</dd>', detail)
+        self.assertIn('Watchers</span>5</td>', detail)
+
+    def test_unavailable_never_displays_stale_counts_as_current(self):
+        self.first['observations'][-1]['stars'] = 719
+        self.first['latestAttempt'] = {'status': 'unavailable', 'observedAt': '2026-12-30T00:00:00Z'}
+        self.directories[0]['coverage'].update(status='unavailable', recordCount=812)
+        home = self.build()
+        self.assertNotIn('>719<', home)
+        self.assertNotIn('>812<', home)
+        self.assertIn('收录数不可用', home)
+        self.assertIn('Stars 合计</dt><dd>不可用</dd>', home)
+        self.assertIn('Stars</span>不可用</td>', home)
+        self.assertIn('上次成功', home)
+        detail = (self.public / 'projects/inkbook/index.html').read_text()
+        self.assertIn('读取失败', detail)
+        self.assertIn('Stars</span>719</td>', detail)
+        self.first['observations'] = []
+        self.assertIn('暂无成功观测', self.build())
+
+    def test_differences_use_only_exact_dates(self):
+        def observation(day, stars):
+            return dict(self.first['observations'][0], date=day, observedAt=day+'T01:00:00Z', stars=stars)
+        history = [observation('2027-01-01', 2), observation('2027-01-24', 6),
+                   observation('2027-01-25', 10), observation('2027-01-31', 4)]
+        self.first['observations'] = history
+        self.first['latestAttempt'] = {'status': 'ok', 'observedAt': history[-1]['observedAt']}
+        home = self.build()
+        self.assertIn('7 日 Stars 净变化</span>-2</td>', home)
+        self.assertIn('30 日 Stars 净变化</span>+2</td>', home)
+        history[1]['stars'] = 4
+        self.assertIn('7 日 Stars 净变化</span>0</td>', self.build())
+        del history[1]
+        detail = self.build().split('<tbody')[1].split('</tr>')[0]
+        self.assertIn('7 日 Stars 净变化</span>基线不足</td>', detail)
+        self.assertIn('30 日 Stars 净变化</span>+2</td>', detail)

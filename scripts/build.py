@@ -3,18 +3,18 @@
 from pathlib import Path
 import json, shutil, html
 from datetime import datetime, timedelta
-from refresh import validate_projects, COUNTERS
+from refresh import validate_projects, COUNTERS, SH
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'public'; DOMAIN='https://ai-lab.wiki-power.com'
 E=lambda s:html.escape(str(s),quote=True)
 projects=validate_projects(json.loads((ROOT/'data/projects.json').read_text()))
 metrics=json.loads((ROOT/'data/metrics.json').read_text())
 assert metrics["schemaVersion"]==1 and set(metrics['projects'])=={p['id'] for p in projects}
-P={p['id']:p for p in projects}
 directories=json.loads((ROOT/'data/directories.json').read_text())
 assert len({d['id'] for d in directories})==len(directories)
 for d in directories:
     assert d['type']=='research-directory' and d['status']=='live'
+    assert d['siteIndexing']=='noindex'
     assert d['id']=='opportunity' and d['site']=='https://opportunity.wiki-power.com/' and d['source']==d['site']+'data.json'
     assert d['adoption']=={'status':'not-collected','visits':None,'users':None,'revenue':None}
     assert d['coverage']['status'] in ('ok','unavailable')
@@ -30,17 +30,22 @@ def check():
             assert all(type(o[k]) is int and o[k]>=0 for k in COUNTERS)
             dates.append(o['date'])
         assert len(dates)==len(set(dates)) and dates==sorted(dates)
+        if m['latestAttempt']['status']=='ok':
+            assert dates and m['observations'][-1]['observedAt']==m['latestAttempt']['observedAt']
 check()
 def current(p):
     hist=metrics['projects'][p['id']]['observations'];return hist[-1] if hist else None
 def status(p):
     return metrics['projects'][p['id']]['latestAttempt']['status']
 def fmt_time(at):
-    return datetime.fromisoformat(at.replace('Z','+00:00')).__add__(timedelta(hours=8)).strftime('%Y.%m.%d %H:%M')
-def val(p,k):
-    o=current(p);return str(o[k]) if o and status(p)=='ok' else '—'
-def stale(p):
-    o=current(p);return f'最近成功：{E(fmt_time(o["observedAt"]))}' if o and status(p)!='ok' else ''
+    return datetime.fromisoformat(at.replace('Z','+00:00')).astimezone(SH).strftime('%Y.%m.%d %H:%M')
+def stamp(at):
+    return f'<time datetime="{E(at)}">{fmt_time(at)}</time>'
+def pushed(p):
+    return stamp(current(p)['pushedAt']) if status(p)=='ok' else '不可用'
+def last_success(p):
+    o=current(p)
+    return '上次成功 '+stamp(o['observedAt']) if o else '暂无成功观测'
 def date_label(date):return date.replace('-','.')
 def delta(p,k,days):
     hist=metrics['projects'][p['id']]['observations']
@@ -48,7 +53,10 @@ def delta(p,k,days):
     last=hist[-1]; target=datetime.fromisoformat(last['date'])-timedelta(days=days)
     # Exact interval only: do not substitute incomparable shorter periods.
     prior=next((o for o in hist if o['date']==target.date().isoformat()),None)
-    return f"{last[k]-prior[k]:+d}" if prior else '待积累'
+    if not prior:
+        return '基线不足'
+    change=last[k]-prior[k]
+    return f"{change:+d}" if change else '0'
 def href(p):return '/projects/'+p['id']+'/'
 def icon():
     return '''<svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26"><path fill="currentColor" d="M4 4h9v9H4zM19 4h9v9h-9zM4 19h9v9H4z"/><path fill="currentColor" d="M19 19h9v9h-9z" opacity=".32"/><path stroke="currentColor" stroke-width="1.8" d="M16 8v16M8 16h16"/></svg>'''
@@ -58,42 +66,238 @@ def layout(title,desc,path,body,schema=None):
     if schema: graph={"@context":"https://schema.org","@graph":[{k:v for k,v in graph.items() if k!="@context"},schema]}
     schema_json=json.dumps(graph,ensure_ascii=False).replace(chr(60),chr(92)+"u003c")
     return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>{E(title)} | AI Lab</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)} | AI Lab"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canonical}"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{schema_json}</script></head><body>
-<a class="skip" href="#main">跳到主要内容</a><header class="top"><div class="nav shell"><a class="brand" href="/" aria-label="Power AI Lab 首页">{icon()}<span>AI Lab<span class="brand-sub"> / Power</span></span></a><nav aria-label="主导航"><a href="/#experiments">实验</a><a href="/#growth">增长</a><a href="/methodology/">数据说明</a></nav></div></header>
-<main id="main" class="shell">{body}</main><footer class="shell footer"><div class="footbrand">{icon()}<span>Power AI Lab</span></div><div>独立探索 · 公开记录 · 开源工具</div><div class="footlinks"><a href="/methodology/">数据口径</a><a href="/data.json">公开 JSON</a></div></footer></body></html>'''
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="top"><div class="nav shell">
+  <a class="brand" href="/" aria-label="Power AI Lab 首页">{icon()}<span lang="en"><span class="brand-sub">Power </span>AI Lab</span></a>
+  <nav aria-label="主导航"><a href="/#experiments">实验</a><a href="/#growth">增长</a><a href="/#research">研究</a><a href="/methodology/"{' aria-current="page"' if path=='/methodology/' else ''}>数据说明</a></nav>
+</div></header>
+<main id="main" class="shell" tabindex="-1">{body}</main>
+<footer class="shell footer"><a class="brand" href="/">{icon()}Power AI Lab</a><div class="footlinks"><a href="/methodology/">数据说明</a><a href="/data.json">公开 JSON</a></div></footer></body></html>'''
+
+def preview(image,alt,caption,width,height,category=''):
+    src='/assets/'+E(image)
+    return f'''<a class="preview" href="{src}"><figure>
+      <span class="art"><img src="{src}" width="{int(width)}" height="{int(height)}" alt="{E(alt)}"></span>
+      <figcaption class="caption">{category}<span>{E(caption)} <svg role="img" aria-label="查看原图" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M8 5v6M5 8h6m1.5 4.5L18 18"/></svg></span></figcaption>
+    </figure></a>'''
+
+def project_example(p):
+    if p['id']=='inkbook':
+        return f'''<section class="section example">
+          <div class="heading"><h2>转换效果</h2><small>样例 PDF 共 2 页，转换后有 2 个章节、926 个字符</small></div>
+          <div class="comparison">
+            {preview('inkbook-original.webp','样例 PDF 第一章，原页上的段落、代码和参数表','样例 PDF 原页',502,321)}
+            {preview('inkbook-preview.webp','Inkbook 第一章文本预览，段落按窄栏换行，代码保留缩进，参数表显示边框','重排后的 EPUB 文本预览',402,480)}
+          </div>
+          <p class="quiet">图中为第一章。转换报告提示，第二页的双栏阅读顺序由程序推断，需要人工核对。</p>
+        </section>'''
+    if p['id']=='pcbart-reference':
+        return f'''<section class="section example">
+          <div class="heading"><h2>设计示例</h2><small>轨道窗 · Orbit</small></div>
+          {preview('pcbart-case.webp','轨道窗设计详情，黑色阻焊、金色轨迹与圆形开窗，下方可切换图层','图层开关、材料与 SVG 下载选项',1168,448)}
+        </section>'''
+    return ''
+
 def project_card(p):
-    o=current(p);cat=' · '.join(p['themes'])
-    return f'''<article class="project"><div class="project-visual"><img src="/assets/{E(p['image'])}" alt="{E(p['imageAlt'])}" width="800" height="450"><span class="plate-no">{p['index']} <span>/</span> {E(p['category'])}</span></div><div class="project-copy"><div class="project-title"><h3><a href="{href(p)}">{E(p['name'])}</a></h3><span class="state"><span class="status-dot"></span> 已上线</span></div><p class="lead">{E(p['subtitle'])}</p><p class="description">{E(p['description'])}</p><div class="themes">{E(cat)}</div><div class="links"><a class="button" href="{E(p['site'])}">打开工具 <span aria-hidden="true">↗</span></a><a class="text-link" href="{href(p)}">项目记录 <span aria-hidden="true">→</span></a><a class="text-link muted" href="{E(p['repository'])}">GitHub ↗</a></div></div></article>'''
+    category=f'<span>{E(p["index"])} / {E(p["category"])}</span>'
+    return f'''<article class="project" data-project="{E(p['id'])}">
+    {preview(p['image'],p['imageAlt'],p['imageCaption'],p['imageWidth'],p['imageHeight'],category)}
+    <div class="project-title">
+      <h3 lang="en"><a href="{href(p)}">{E(p['name'])}</a></h3><span class="state">已上线</span>
+    </div>
+    <p class="description">{E(p['description'])}</p>
+    <div class="dates"><span>首次上线 <time datetime="{p['launch']}">{date_label(p['launch'])}</time></span>
+      <span>源码最近推送 {pushed(p)}</span></div>
+    <div class="links">
+      <a class="button ink" href="{E(p['site'])}" aria-label="打开工具 {E(p['name'])}">打开工具 <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="{E(p['repository'])}" aria-label="{E(p['name'])} GitHub 源码">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="text-link record" href="{href(p)}" aria-label="{E(p['name'])} 项目详情">项目详情 <span aria-hidden="true">→</span></a>
+    </div>
+    </article>'''
+
 def directory_card(d):
     coverage=d['coverage']
-    count=coverage.get('recordCount')
     ok=coverage['status']=='ok'
     observed=coverage.get('observedAt')
-    label=('最近成功检查' if not ok else '检查时间')
-    return f'''<article class="directory-card"><div><div class="directory-type">RESEARCH / 研究目录</div><h3>{E(d['name'])} <span class="state"><span class="status-dot"></span> 已上线</span></h3><p class="lead">{E(d['subtitle'])}</p><p class="directory-desc">{E(d['description'])}</p><a class="button" href="{E(d['site'])}" rel="nofollow">打开档案 ↗</a></div><div class="directory-metric"><small>公开收录记录</small><strong>{count if ok else '—'}</strong><span>{label}：{fmt_time(observed) if observed else '未验证'} CST</span><span>档案规模，不是付费产品数量</span><span>使用量、收入未采集</span></div></article>'''
-def metric_table(items,legend=True):
+    if ok:
+        when='截至 '+stamp(observed)
+    else:
+        when='收录数不可用'+('<br>上次成功 '+stamp(observed) if observed else '')
+    return f'''<article class="directory-card">
+      <div>
+        <div class="project-title"><h3 lang="en">{E(d['name'])}</h3><span class="state">已上线</span></div>
+        <p class="lead">{E(d['subtitle'])}</p><p class="description">{E(d['description'])}</p>
+      </div>
+      <div class="directory-metric">
+        <div><strong>{coverage['recordCount'] if ok else '&#8212;'}</strong> 条公开档案</div>
+        <small>{when}</small>
+      </div>
+      <a class="button" href="{E(d['site'])}" rel="nofollow">打开档案 <span aria-hidden="true">↗</span></a>
+    </article>'''
+
+COUNTS={'stars':'Stars', 'forks':'Forks', 'openIssuesAndPullRequests':'Issues+PR 合计', 'releases':'Releases', 'watchers':'Watchers'}
+PERIODS=(7,30)
+observed_days={o['date'] for m in metrics['projects'].values() for o in m['observations']}
+first_day=len(observed_days)==1 and all(status(p)=='ok' for p in projects)
+
+def observation_table(history=None):
+    # Keep a single set of values and column headers. Repeat just labels visually on narrow screens.
+    daily=history is not None
+    title='每日成功观测' if daily else 'GitHub 公开指标'
+    labels=list(COUNTS.values())
+    # A single shared baseline notice replaces identical first-day cells.
+    periods=() if daily or first_day else PERIODS
+    labels.extend(f'{n} 日 Stars 净变化' for n in periods)
+    headers=['日期' if daily else '实验', *labels]
+    columns=''.join(f'<th scope="col" role="columnheader">{label}</th>' for label in headers)
     rows=[]
-    for p in items:
-        rows.append(f'''<tr><th scope="row"><a href="{href(p)}">{E(p['name'])}</a><small>{E(stale(p)) or E(date_label(current(p)['date'])) if current(p) else '无成功观测'}</small></th><td>{val(p,'stars')}</td><td>{val(p,'forks')}</td><td>{val(p,'openIssuesAndPullRequests')}</td><td>{val(p,'releases')}</td><td>{delta(p,'stars',7)}</td></tr>''')
-    return '<div class="table-wrap" tabindex="0" role="region" aria-label="GitHub 公开指标表"><table><thead><tr><th scope="col">实验</th><th scope="col">Stars</th><th scope="col">Forks</th><th scope="col">开放议题/PR</th><th scope="col">Releases</th><th scope="col">7 日 Stars 变化</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'
+    for item in (reversed(history) if daily else projects):
+        if daily:
+            heading=f'<time datetime="{item["date"]}">{date_label(item["date"])}</time>'
+            values=[item[key] for key in COUNTS]
+        else:
+            heading=f'<a href="{href(item)}">{E(item["name"])}</a>'
+            if status(item)=='ok':
+                values=[current(item)[key] for key in COUNTS]+[delta(item,'stars',n) for n in periods]
+            else:
+                heading+=f'<small>{last_success(item)}</small>'
+                values=['不可用']*len(labels)
+        cells=''.join(f'<td role="cell"><span aria-hidden="true">{label}</span>{value}</td>'
+                      for label,value in zip(labels,values))
+        rows.append(f'<tr role="row"><th scope="row" role="rowheader">{heading}</th>{cells}</tr>')
+    if not rows:
+        return '<p class="quiet">暂无成功观测</p>'
+    return f'''<table class="{'history' if daily else 'ledger'}" role="table" aria-label="{title}">
+      <thead role="rowgroup"><tr role="row">{columns}</tr></thead>
+      <tbody role="rowgroup">{''.join(rows)}</tbody></table>'''
+
+def total(key):
+    if not all(status(p)=='ok' for p in projects):
+        return '不可用'
+    return str(sum(current(p)[key] for p in projects))
+
+def baseline():
+    failed=sum(status(p)!='ok' for p in projects)
+    if failed:
+        return f'{failed} 个仓库读取失败，合计不可用。可在项目页查看历史记录。'
+    if first_day:
+        return '只有首日记录，基线不足，暂无法计算 7 日和 30 日 Stars 净变化。'
+    return f'共记录 {len(observed_days)} 个观测日。缺少对应日期的记录时，净变化显示为“基线不足”。'
+
 def write(path,content):
     full=OUT/path; full.parent.mkdir(parents=True,exist_ok=True);full.write_text(content,encoding='utf-8')
-def total(k):
-    return str(sum(current(p)[k] for p in projects)) if all(current(p) and status(p)=='ok' for p in projects) else '—'
-days=sorted({o['date'] for m in metrics['projects'].values() for o in m['observations']})
-homepage=f'''<section class="intro"><div><h1>AI Lab<span class="period">.</span></h1><p class="intro-title">从想法到可用的产品实验。</p><p class="intro-desc">在这里记录 AI 辅助打造的独立工具与研究目录。每个实验开放使用，并以可验证的数据记录迭代与增长。</p><a class="button primary" href="#experiments">浏览实验 <span aria-hidden="true">↓</span></a></div><aside class="register"><p class="register-heading">当前实验档案<span> / LIVE</span></p><div class="register-big"><strong>{len(projects):02d}</strong><span>公开实验<br>另有 {len(directories)} 个研究目录</span></div><div class="register-meta"><span>开始记录</span><strong>{E(date_label(min(p["launch"] for p in projects)))}</strong><span>最近数据检查</span><strong>{E(fmt_time(metrics['lastAttemptAt']))} CST</strong></div></aside></section>
-<section id="experiments" class="section"><div class="heading"><h2>实验目录 <span class="count">{len(projects):02d}</span></h2><span>从真实需求出发，发布可独立使用的工具。</span></div><div class="projects">{''.join(project_card(p) for p in projects)}</div></section>
-<section id="research" class="section"><div class="heading"><h2>研究目录 <span class="count">{len(directories):02d}</span></h2><span>与实验分开记录；档案条数不是营收或产品数量。</span></div>{''.join(directory_card(d) for d in directories)}</section>
-<section id="growth" class="section growth"><div class="heading"><h2>增长观测</h2><a class="text-link" href="/methodology/">如何定义增长 →</a></div><div class="growth-overview"><div><small>GitHub Stars 合计</small><strong>{total('stars')}</strong><span>公开收藏信号</span></div><div><small>Forks 合计</small><strong>{total('forks')}</strong><span>公开派生仓库</span></div><div><small>独立用户 / 实际使用</small><strong class="unknown">未采集</strong><span>测试行为不算用户</span></div><div><small>收入</small><strong class="unknown">未采集</strong><span>不以缺失值推断零</span></div></div>{metric_table(projects)}<div class="data-note"><span class="note-icon" aria-hidden="true">i</span><div><strong>{'已建立首个数据基线' if len(days)==1 else f'已记录 {len(days)} 个观测日'}</strong><p>{'目前只有首日观测，尚无法计算真实趋势。后续每日积累后比较同长度周期。' if len(days)==1 else '变化按实际相同周期公开计数计算；缺少对应日期则显示待积累。'} GitHub 指标不是产品用户量，网页访问、转化和收入未采集。</p></div><a href="/methodology/" class="text-link">查看数据说明 →</a></div></section>'''
+
+homepage=f'''<section class="intro">
+  <h1 lang="en">AI Lab</h1>
+  <p>用 AI 开发独立工具，公开源码与增长记录。</p>
+  <a class="button primary" href="#experiments">浏览实验 <span aria-hidden="true">↓</span></a>
+</section>
+<section id="experiments" class="section">
+  <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2><small>全站使用北京时间</small></div>
+  <div class="projects">{''.join(project_card(p) for p in projects)}</div>
+</section>
+<section id="growth" class="section">
+  <div class="heading"><h2>GitHub 增长观测</h2><a class="text-link" href="/methodology/">数据说明 <span aria-hidden="true">→</span></a></div>
+  <div class="observation"><p>{baseline()}</p><small>最近检查 {stamp(metrics['lastAttemptAt'])}</small></div>
+  {observation_table()}
+  <dl class="summary">
+    <div><dt>Stars 合计</dt><dd>{total('stars')}</dd></div>
+    <div><dt>Forks 合计</dt><dd>{total('forks')}</dd></div>
+    <div><dt>访问量、用户数与转化</dt><dd>未采集</dd></div>
+    <div><dt>收入</dt><dd>未采集</dd></div>
+  </dl>
+</section>
+<section id="research" class="section">
+  <div class="heading"><h2>研究目录</h2><small>独立收录，不计入实验统计</small></div>
+  {''.join(directory_card(d) for d in directories)}
+</section>'''
 itemlist={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'item':{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication'}} for i,p in enumerate(projects)]}
 write(Path('index.html'),layout('AI 辅助产品实验','Power 的公开 AI Lab，汇总真实可用的独立工具、项目源码及可验证的 GitHub 增长指标。','/',homepage,itemlist))
 for p in projects:
-    o=current(p);m=metrics['projects'][p['id']];rows=''.join(f'<tr><th scope="row">{date_label(q["date"])}</th><td>{q["stars"]}</td><td>{q["forks"]}</td><td>{q["openIssuesAndPullRequests"]}</td><td>{q["releases"]}</td></tr>' for q in reversed(m['observations']))
-    details=f'''<a class="breadcrumb" href="/#experiments">← 返回实验目录</a><section class="detail-hero"><div><div class="detail-index">{p['index']} / {E(p['category'])} <span class="state"><span class="status-dot"></span>已上线</span></div><h1>{E(p['name'])}<span class="period">.</span></h1><p class="intro-title">{E(p['subtitle'])}</p><p class="intro-desc">{E(p['description'])}</p><div class="links"><a class="button primary" href="{E(p['site'])}">打开工具 ↗</a><a class="button" href="{E(p['repository'])}">GitHub 源码 ↗</a></div></div><div class="detail-visual"><img src="/assets/{p['image']}" alt="{E(p['imageAlt'])}"><small>产品实际网页截图局部 · 2026.12.29</small></div></section>
-<div class="timeline"><div><small>上线日期</small><strong>{date_label(p['launch'])}</strong></div><div><small>源码最近推送（CST）</small><strong>{fmt_time(o['pushedAt']) if o else '未验证'}</strong></div><div><small>公开观测日期（CST）</small><strong>{fmt_time(o['observedAt']) if o else '未验证'}</strong></div></div>
-<section class="section detail-info"><div><h2>能力与用途</h2><ul class="plain-list">{''.join('<li>'+E(c)+'</li>' for c in p['capabilities'])}</ul><div class="links">{''.join('<a class="text-link" href="'+E(l['url'])+'">'+E(l['label'])+' ↗</a>' for l in p['links'])}</div></div><div><h2>使用边界</h2><ul class="plain-list">{''.join('<li>'+E(c)+'</li>' for c in p['limits'])}</ul></div></section>
-<section class="section"><div class="heading"><h2>项目增长记录</h2><a href="{E(m['source'])}" class="text-link">原始 GitHub API ↗</a></div>{metric_table([p])}<div class="history-header"><h3>每日观测</h3><span>{len(m['observations'])} 个观测日 · 30 日 Stars 变化：{delta(p,'stars',30)}</span></div><div class="table-wrap" tabindex="0" role="region" aria-label="项目每日观测"><table><thead><tr><th>日期</th><th>Stars</th><th>Forks</th><th>开放议题/PR</th><th>Releases</th></tr></thead><tbody>{rows or '<tr><td colspan="5">暂无成功观测</td></tr>'}</tbody></table></div><p class="quiet">实际网站访问、独立用户、转化及收入未采集。公开源码数据不代表使用量。</p></section>'''
-    write(Path('projects')/p['id']/'index.html',layout(p['name'],p['english'],href(p),details,{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication','datePublished':p['launch'],'codeRepository':p['repository']}))
-method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a><section class="method"><h1>数据说明<span class="period">.</span></h1><p class="intro-desc">只记录可核实的公开数据。实验已经上线，不代表已经有独立使用、收入或增长。</p><div class="method-block"><h2>什么被记录</h2><p>产品实验每次刷新从 GitHub REST API 读取明确允许公开的项目仓库，并核对仓库公开状态。研究目录单独收录其公开档案的记录数及观测时间，记录数并不代表付费产品、购买行为或收入。每天每个项目最多保留一条成功观测；同日刷新更新观测时间，不创建虚假趋势点。</p><dl class="definition"><dt>Stars</dt><dd>当前 GitHub 收藏数，可增也可减。</dd><dt>Forks</dt><dd>公开派生仓库计数，不代表实际活跃用户。</dd><dt>开放议题 / PR</dt><dd>GitHub open_issues_count 包含开放 Issue 和 Pull Request。</dd><dt>Releases</dt><dd>已发布的 release 数量，排除 draft，不等于 commit 数量。</dd><dt>源码最近推送</dt><dd>GitHub pushed_at，表示源码推送时间，不等于部署时间。</dd><dt>7 / 30 日变化</dt><dd>只有存在对应日期的成功观测才计算差值；否则显示待积累。不会补造缺失日期。</dd></dl></div><div class="method-block"><h2>什么不被记录</h2><p>当前未采集网站访问、独立用户、转化、收入或个人数据。部署检查、自动化测试和机器人流量不算真实用户。GitHub 接口失败时显示不可用，不将失败视为零；历史成功观测仍保留。</p></div><div class="method-block"><h2>原始数据</h2><p>最近检查：{fmt_time(metrics['lastAttemptAt'])}（北京时间）。日序列按北京时间分组。</p><div class="links"><a class="button primary" href="/data.json">公开数据 JSON ↗</a><a class="text-link" href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API 文档 ↗</a></div></div></section>'''
+    m=metrics['projects'][p['id']]
+    attempt=m['latestAttempt']
+    history=m['observations']
+    checked=stamp(attempt['observedAt'])
+    if status(p)!='ok':
+        checked+=' · 读取失败'
+    trend=''.join(f'<div><dt>{n} 日 Stars 净变化</dt><dd>{delta(p,"stars",n)}</dd></div>' for n in PERIODS)
+    details=f'''<a class="breadcrumb" href="/#experiments">← 返回实验目录</a>
+    <section class="detail-hero">
+      <div>
+        <div class="detail-index">{E(p['index'])} / {E(p['category'])}<span class="state">已上线</span></div>
+        <h1 lang="en">{E(p['name'])}</h1>
+        <p class="lead">{E(p['subtitle'])}</p>
+      </div>
+      <div>
+        <p class="description">{E(p['description'])}</p>
+        <div class="links">
+          <a class="button primary" href="{E(p['site'])}">打开工具 <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="{E(p['repository'])}">GitHub 源码 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+    <dl class="timeline">
+      <div><dt>首次上线</dt><dd><time datetime="{p['launch']}">{date_label(p['launch'])}</time></dd></div>
+      <div><dt>源码最近推送（北京时间）</dt><dd>{pushed(p)}</dd></div>
+      <div><dt>GitHub 检查（北京时间）</dt><dd>{checked}</dd></div>
+    </dl>
+    <section class="detail-info">
+      <div><h2>主要功能</h2>
+        <ul>{''.join('<li>'+E(c)+'</li>' for c in p['capabilities'])}</ul>
+        <div class="links">{''.join('<a class="text-link" href="'+E(l['url'])+'">'+E(l['label'])+' <span aria-hidden="true">↗</span></a>' for l in p['links'])}</div>
+      </div>
+      <div><h2>使用限制</h2><ul>{''.join('<li>'+E(c)+'</li>' for c in p['limits'])}</ul></div>
+    </section>
+    {project_example(p)}
+    <section class="section">
+      <div class="heading"><h2>GitHub 增长观测</h2><a href="{E(m['source'])}" class="text-link">GitHub API <span aria-hidden="true">↗</span></a></div>
+      {f'<p class="quiet">当前指标不可用。{last_success(p)}。</p>' if status(p)!='ok' else ''}
+      <dl class="summary">{trend}</dl>
+      <div class="heading history-title"><h3>每日观测</h3><small>{len(history)} 个观测日</small></div>
+      {observation_table(history)}
+      <p class="quiet">仅记录公开仓库数据。访问量、独立用户、转化和收入均未采集。</p>
+    </section>'''
+    write(Path('projects')/p['id']/'index.html',layout(p['name'],p['description'],href(p),details,{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication','datePublished':p['launch'],'codeRepository':p['repository']}))
+
+method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
+<article class="method">
+  <h1>数据说明</h1>
+  <p class="description">增长观测追踪 GitHub 公开仓库的变化。仅凭这些计数，无法判断有多少人使用工具或付费。</p>
+  <section class="method-block">
+    <h2>指标含义</h2>
+    <dl class="definition">
+      <div><dt>Stars</dt><dd>仓库当前的收藏数，取消收藏后会减少。</dd></div>
+      <div><dt>Forks</dt><dd>从该仓库派生出的仓库数。</dd></div>
+      <div><dt>Issues+PR 合计</dt><dd>GitHub 的 <code>open_issues_count</code> 同时计入尚未关闭的议题和拉取请求。</dd></div>
+      <div><dt>Releases</dt><dd>已发布的版本数，包含预发布版本，排除草稿。</dd></div>
+      <div><dt>Watchers</dt><dd>订阅仓库通知的人数，取自 GitHub 的 <code>subscribers_count</code>。</dd></div>
+      <div><dt>首次上线</dt><dd>工具首次公开可用的日期，可能与仓库创建日期不同。</dd></div>
+      <div><dt>源码最近推送</dt><dd>GitHub 的 <code>pushed_at</code> 记录推送时间，网站部署时间可能不同。</dd></div>
+    </dl>
+  </section>
+  <section class="method-block">
+    <h2>如何计算变化</h2>
+    <div>
+      <p>每个仓库按北京时间保留每天最后一次成功观测。Stars 净变化等于最新数值减去 7 天或 30 天前的数值，缺少对应日期的记录时显示“基线不足”。</p>
+      <p>0 表示实际计数为零或净变化为零。“未采集”表示本站没有收集该项数据。</p>
+      <p>只有仓库计数完整时才显示合计。读取失败时，该仓库的当前指标和合计显示“不可用”，历史记录保留原日期。</p>
+    </div>
+  </section>
+  <section class="method-block">
+    <h2>什么不被记录</h2>
+    <div>
+      <p>本站未采集访问量、独立用户、转化、收入或个人数据。部署检查、自动化测试和机器人流量均不计作用户。</p>
+      <p>研究目录单独记录公开档案条数和检查时间。条数仅表示收录规模，不计入产品数或增长统计。</p>
+    </div>
+  </section>
+  <section class="method-block">
+    <h2>数据来源</h2>
+    <div>
+      <p>每次从 GitHub API 读取数据时都会核对仓库的公开状态。最近检查时间为 {stamp(metrics['lastAttemptAt'])}（北京时间）。</p>
+      <div class="links"><a class="button primary" href="/data.json">公开数据 JSON</a><a class="text-link" href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API 文档 <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </section>
+</article>'''
 write(Path('methodology/index.html'),layout('增长数据口径','查看 AI Lab 的公开指标来源、定义、观测日期及缺失值规则。','/methodology/',method))
 paths=['/']+[href(p) for p in projects]+['/methodology/']
 write(Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DOMAIN+x+'</loc></url>' for x in paths)+'</urlset>')

@@ -1,16 +1,12 @@
 # Design and release review
 
-## Design baseline
-Use the Sunbeam reference (https://design.astrafoundry.si/) as a foundation: warm ivory canvas, near-black ink, deliberate yellow primary action, fine borders, restrained surfaces. The archive should read as an independent experimental products journal rather than an enterprise metrics dashboard. Product imagery is cropped from the actual public product pages, not invented UI or adoption claims.
+This public experiment registry uses an editorial visual system inspired by the [Sunbeam design system](https://design.astrafoundry.si/). Product previews are captured from the actual public products; Inkbook's preview shows a real synthetic sample conversion, not a physical device or a mock user. PCB Art Reference previews show the published original design catalogue and layer controls. The previews do not imply usage or fabrication results.
 
-## Verified locally
-- 2 publicly accessible product websites and public repository identities; public GitHub counters from a timestamped read. Opportunity is separately listed as a live research directory, with public aggregate archive size, and its noindex status preserved. It is not counted as a product or payment.
-- 4 pre-rendered routes, static responsive markup, help/methodology, raw JSON, canonical metadata, structured data, sitemap, robots, llms.txt.
-- Collector unit tests, local Chrome viewport/route smoke, manual visual examination of desktop/mobile and detail.
-- No tracking, private repository information, traffic, user or revenue data is collected.
-- Public data source failures must remain explicit; a failed read is not zero and the last successful point is not relabeled.
+## Release verification (2026-12-29)
+- Two rounds of GPT-6.3-Astra design implementation and independent screenshot review; critique informed the actual preview, CTA hierarchy, compact growth table, and clearer metric semantics.
+- 16 unit tests and 16 actual browser page/viewport combinations at 1440, 768, 390, and 320 px; checked navigation, geometry, keyboard access, preview links, data and sitemap.
+- Product links and public GitHub identities checked; Opportunity is a separate research directory, with only its record count used and original noindex preserved.
+- No tracking, private repository information, visitor identity, uploaded files, traffic or revenue collected. Missing observations remain explicitly unavailable.
+- Metrics are public GitHub counters, not external user counts. Historical changes require actual comparable date baselines.
 
-## Release gate
-Before deploying, complete the requested independent visual design review using the requested Astra model when it becomes available; inspect all desktop/mobile views against the reference, revise if needed and rerun tests. Review the public file allowlist for personally sensitive data, exact domain routing and public repository visibility. Do not state that independent review has occurred until it actually has. No actual user-growth claim is supportable until credible adoption measurements exist.
-
-Local screenshots (ignored by git) are generated in `screenshots/`, full page at 1440, 768, 390, 320 px. The local preview listens only on 127.0.0.1:18770.
+See [README](README.md) for build and refresh instructions.
