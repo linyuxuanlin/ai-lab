@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "source": "https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/",
-  "observedAt": "2026-12-29T08:53:43Z",
+  "observedAt": "2026-12-29T09:53:40Z",
   "windowStart": "2026-12-22T00:00:00Z",
-  "windowEnd": "2026-12-29T08:53:00Z",
+  "windowEnd": "2026-12-29T09:53:00Z",
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "scope": "RUM page loads, not unique humans; owner and QA may be included",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 16,
-      "visits": 16,
+      "pageviews": 18,
+      "visits": 18,
       "referrals": {
-        "direct": 16,
+        "direct": 18,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -23,18 +23,18 @@
       "daily": [
         {
           "date": "2026-12-29",
-          "pageviews": 16,
-          "visits": 16
+          "pageviews": 18,
+          "visits": 18
         }
       ],
       "history": []
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "pageviews": 27,
-      "visits": 7,
+      "pageviews": 29,
+      "visits": 9,
       "referrals": {
-        "direct": 5,
+        "direct": 7,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -44,8 +44,8 @@
       "daily": [
         {
           "date": "2026-12-29",
-          "pageviews": 27,
-          "visits": 7
+          "pageviews": 29,
+          "visits": 9
         }
       ],
       "history": []
@@ -73,10 +73,10 @@
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
-      "pageviews": 9,
-      "visits": 7,
+      "pageviews": 10,
+      "visits": 8,
       "referrals": {
-        "direct": 6,
+        "direct": 7,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -86,8 +86,8 @@
       "daily": [
         {
           "date": "2026-12-29",
-          "pageviews": 9,
-          "visits": 7
+          "pageviews": 10,
+          "visits": 8
         }
       ],
       "history": []
@@ -121,10 +121,10 @@
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "pageviews": 17,
-      "visits": 8,
+      "pageviews": 18,
+      "visits": 9,
       "referrals": {
-        "direct": 6,
+        "direct": 7,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -134,8 +134,8 @@
       "daily": [
         {
           "date": "2026-12-29",
-          "pageviews": 17,
-          "visits": 8
+          "pageviews": 18,
+          "visits": 9
         }
       ],
       "history": []
@@ -158,10 +158,10 @@
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
-      "pageviews": 6,
-      "visits": 6,
+      "pageviews": 7,
+      "visits": 7,
       "referrals": {
-        "direct": 5,
+        "direct": 6,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -171,8 +171,8 @@
       "daily": [
         {
           "date": "2026-12-29",
-          "pageviews": 6,
-          "visits": 6
+          "pageviews": 7,
+          "visits": 7
         }
       ],
       "history": []
