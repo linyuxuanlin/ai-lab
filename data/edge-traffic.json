@@ -3,9 +3,9 @@
   "status": "ok",
   "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
-  "observedAt": "2026-12-29T22:54:07Z",
-  "windowStart": "2026-12-28T22:54:00Z",
-  "windowEnd": "2026-12-29T22:54:00Z",
+  "observedAt": "2026-12-29T23:54:12Z",
+  "windowStart": "2026-12-28T23:54:00Z",
+  "windowEnd": "2026-12-29T23:54:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
@@ -27,14 +27,14 @@
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 182,
-      "edgeVisits": 179,
+      "htmlResponses": 184,
+      "edgeVisits": 181,
       "sampleIntervalMax": 1
     },
     "job-radar.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 105,
-      "edgeVisits": 105,
+      "htmlResponses": 111,
+      "edgeVisits": 111,
       "sampleIntervalMax": 1
     },
     "opportunity.wiki-power.com": {
@@ -45,9 +45,9 @@
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 493,
-      "edgeVisits": 488,
-      "sampleIntervalMax": 1.0292275574112735
+      "htmlResponses": 494,
+      "edgeVisits": 489,
+      "sampleIntervalMax": 1.0291666666666666
     },
     "photo-workbench.wiki-power.com": {
       "status": "observed",
