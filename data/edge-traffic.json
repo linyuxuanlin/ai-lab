@@ -1,71 +1,142 @@
 {
   "schemaVersion": 1,
-  "status": "ok",
+  "status": "unavailable",
   "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
-  "observedAt": "2026-12-29T19:54:10Z",
-  "windowStart": "2026-12-28T19:54:00Z",
-  "windowEnd": "2026-12-29T19:54:00Z",
+  "observedAt": "2026-12-29T20:54:02Z",
+  "windowStart": null,
+  "windowEnd": null,
   "hosts": {
     "ai-lab.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 279,
-      "edgeVisits": 241,
-      "sampleIntervalMax": 1.0035971223021583
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
     },
     "cyberegg.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 309,
-      "edgeVisits": 290,
-      "sampleIntervalMax": 1.0032467532467533
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
     },
     "geo-inspector.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 138,
-      "edgeVisits": 136,
-      "sampleIntervalMax": 1
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
     },
     "inkbook.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 155,
-      "edgeVisits": 152,
-      "sampleIntervalMax": 1
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
     },
     "job-radar.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 98,
-      "edgeVisits": 98,
-      "sampleIntervalMax": 1
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
     },
     "opportunity.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 58,
-      "edgeVisits": 58,
-      "sampleIntervalMax": 1
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
     },
     "pcbart.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 489,
-      "edgeVisits": 484,
-      "sampleIntervalMax": 1.0294736842105263
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
     },
     "photo-workbench.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 97,
-      "edgeVisits": 97,
-      "sampleIntervalMax": 1.1022727272727273
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
     },
     "resale-kit.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 122,
-      "edgeVisits": 122,
-      "sampleIntervalMax": 1.0892857142857142
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
     },
     "testtrace.wiki-power.com": {
-      "status": "observed",
-      "htmlResponses": 155,
-      "edgeVisits": 152,
-      "sampleIntervalMax": 1
+      "status": "unavailable",
+      "htmlResponses": null,
+      "edgeVisits": null,
+      "sampleIntervalMax": null
+    }
+  },
+  "lastSuccessfulObservation": {
+    "schemaVersion": 1,
+    "status": "ok",
+    "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
+    "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
+    "observedAt": "2026-12-29T19:54:10Z",
+    "windowStart": "2026-12-28T19:54:00Z",
+    "windowEnd": "2026-12-29T19:54:00Z",
+    "hosts": {
+      "ai-lab.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 279,
+        "edgeVisits": 241,
+        "sampleIntervalMax": 1.0035971223021583
+      },
+      "cyberegg.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 309,
+        "edgeVisits": 290,
+        "sampleIntervalMax": 1.0032467532467533
+      },
+      "geo-inspector.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 138,
+        "edgeVisits": 136,
+        "sampleIntervalMax": 1
+      },
+      "inkbook.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 155,
+        "edgeVisits": 152,
+        "sampleIntervalMax": 1
+      },
+      "job-radar.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 98,
+        "edgeVisits": 98,
+        "sampleIntervalMax": 1
+      },
+      "opportunity.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 58,
+        "edgeVisits": 58,
+        "sampleIntervalMax": 1
+      },
+      "pcbart.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 489,
+        "edgeVisits": 484,
+        "sampleIntervalMax": 1.0294736842105263
+      },
+      "photo-workbench.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 97,
+        "edgeVisits": 97,
+        "sampleIntervalMax": 1.1022727272727273
+      },
+      "resale-kit.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 122,
+        "edgeVisits": 122,
+        "sampleIntervalMax": 1.0892857142857142
+      },
+      "testtrace.wiki-power.com": {
+        "status": "observed",
+        "htmlResponses": 155,
+        "edgeVisits": 152,
+        "sampleIntervalMax": 1
+      }
     }
   }
 }

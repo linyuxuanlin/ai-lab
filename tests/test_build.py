@@ -196,9 +196,20 @@ class BuildTests(unittest.TestCase):
                 prefix = '≈' if row['sampleIntervalMax']>1 else ''
                 self.assertIn(f'<td>{prefix}{row["edgeVisits"]}</td><td>{prefix}{row["htmlResponses"]}</td>', detail)
 
+    def edge_success_fixture(self, path):
+        # Exercise success and malformed-success cases even when the real collector
+        # is temporarily unavailable. Keep the real snapshot in other tests.
+        data = json.loads(path.read_text())
+        data.pop('lastSuccessfulObservation', None)
+        data.update(status='ok', observedAt='2026-12-29T16:54:00Z',
+                    windowStart='2026-12-28T16:53:00Z', windowEnd='2026-12-29T16:53:00Z')
+        data['hosts'] = {h: dict(status='observed', edgeVisits=2, htmlResponses=3,
+                                sampleIntervalMax=1) for h in data['hosts']}
+        return data
+
     def test_edge_missing_sampled_zero_and_stale(self):
         path = self.root/'data/edge-traffic.json'
-        data = json.loads(path.read_text())
+        data = self.edge_success_fixture(path)
         data['hosts']['job-radar.wiki-power.com'].update(status='no-observations', edgeVisits=None, htmlResponses=None, sampleIntervalMax=None)
         data['hosts']['inkbook.wiki-power.com'].update(status='observed', edgeVisits=0, htmlResponses=98765, sampleIntervalMax=1.01)
         path.write_text(json.dumps(data))
@@ -217,7 +228,7 @@ class BuildTests(unittest.TestCase):
 
     def test_edge_rejects_unexpected_exports_before_build(self):
         path = self.root/'data/edge-traffic.json'
-        data = json.loads(path.read_text())
+        data = self.edge_success_fixture(path)
         host = 'inkbook.wiki-power.com'
         row = data['hosts'][host]
         for invalid in [dict(data, windowStart=data['windowEnd']), dict(data, source='invalid'),
