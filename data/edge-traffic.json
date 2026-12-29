@@ -3,15 +3,15 @@
   "status": "ok",
   "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
-  "observedAt": "2026-12-29T21:54:12Z",
-  "windowStart": "2026-12-28T21:54:00Z",
-  "windowEnd": "2026-12-29T21:54:00Z",
+  "observedAt": "2026-12-29T22:54:07Z",
+  "windowStart": "2026-12-28T22:54:00Z",
+  "windowEnd": "2026-12-29T22:54:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 285,
-      "edgeVisits": 247,
-      "sampleIntervalMax": 1.0035211267605635
+      "htmlResponses": 286,
+      "edgeVisits": 248,
+      "sampleIntervalMax": 1.0035087719298246
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
@@ -21,33 +21,33 @@
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 169,
-      "edgeVisits": 167,
+      "htmlResponses": 172,
+      "edgeVisits": 170,
       "sampleIntervalMax": 1
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 181,
-      "edgeVisits": 178,
+      "htmlResponses": 182,
+      "edgeVisits": 179,
       "sampleIntervalMax": 1
     },
     "job-radar.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 100,
-      "edgeVisits": 100,
+      "htmlResponses": 105,
+      "edgeVisits": 105,
       "sampleIntervalMax": 1
     },
     "opportunity.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 59,
-      "edgeVisits": 59,
+      "htmlResponses": 58,
+      "edgeVisits": 58,
       "sampleIntervalMax": 1
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 491,
-      "edgeVisits": 486,
-      "sampleIntervalMax": 1.029350104821803
+      "htmlResponses": 493,
+      "edgeVisits": 488,
+      "sampleIntervalMax": 1.0292275574112735
     },
     "photo-workbench.wiki-power.com": {
       "status": "observed",
