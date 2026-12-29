@@ -1,0 +1,24 @@
+[
+  {
+    "id": "opportunity",
+    "name": "Opportunity",
+    "type": "research-directory",
+    "subtitle": "AI 商业机会档案",
+    "description": "从公开商业证据归纳 AI 产品切口，按方向和证据类型查阅案例，寻找可验证的商业机会。",
+    "site": "https://opportunity.wiki-power.com/",
+    "source": "https://opportunity.wiki-power.com/data.json",
+    "siteIndexing": "noindex",
+    "status": "live",
+    "coverage": {
+      "recordCount": 59,
+      "observedAt": "2026-12-29T03:50:04Z",
+      "status": "ok"
+    },
+    "adoption": {
+      "status": "not-collected",
+      "visits": null,
+      "users": null,
+      "revenue": null
+    }
+  }
+]

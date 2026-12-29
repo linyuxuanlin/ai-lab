@@ -4,7 +4,7 @@ const base=process.argv[2]||'http://127.0.0.1:18770/';
 (async()=>{const out=path.resolve('screenshots');fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 let count=0;
 const data=await(await fetch(new URL('data.json',base))).json();
-assert.ok(data.projects.length>0);
+assert.ok(data.projects.length>0);assert.ok(data.directories.length>0);
 const pages=[['home',''],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['method','methodology/']];
 for(const w of [1440,768,390,320]){
  const page=await browser.newPage({viewport:{width:w,height:900},deviceScaleFactor:1});
@@ -14,7 +14,7 @@ for(const w of [1440,768,390,320]){
  assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('h1').isVisible());
  const issues=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,vp:innerWidth,bad:[...document.images].filter(i=>!i.complete||i.naturalWidth===0).map(i=>i.src),canon:document.querySelector('link[rel=canonical]')?.href}));
  assert.ok(issues.doc<=issues.vp+1,`horizontal overflow ${name} ${w} ${issues.doc}`);assert.equal(issues.bad.length,0);assert.ok(issues.canon.startsWith('https://ai-lab.wiki-power.com/'));
- if(name==='home'){assert.equal(await page.locator('.project').count(),data.projects.length);assert.equal(await page.getByText('未采集',{exact:true}).count(),2);assert.equal(await page.getByRole('link',{name:'打开工具'}).count(),data.projects.length)}
+ if(name==='home'){assert.equal(await page.locator('.project').count(),data.projects.length);assert.equal(await page.locator('.directory-card').count(),data.directories.length);for (const d of data.directories){const card=page.locator('.directory-card').filter({hasText:d.name});assert.equal(await card.getByRole('link',{name:'打开档案'}).getAttribute('href'),d.site);assert.equal(await card.locator('.directory-metric strong').textContent(),d.coverage.status==='ok'?String(d.coverage.recordCount):'—');}assert.equal(await page.getByText('未采集',{exact:true}).count(),2);assert.equal(await page.getByRole('link',{name:'打开工具'}).count(),data.projects.length)}
  await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});count++;
  }
  await page.goto(base);
