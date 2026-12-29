@@ -224,9 +224,10 @@ def traffic_rows(items, daily=False):
         r=traffic['hosts'].get(host,{'status':'unavailable'})
         if daily:
             points={x['date']:x for x in r.get('history',[])};points.update({x['date']:x for x in r.get('daily',[])})
-            entries=[(x['date'],[x['visits'],x['pageviews']]) for x in sorted(points.values(),key=lambda x:x['date'],reverse=True)]
+            entries=[(x['date'],[('≈'+str(x[k])) if x.get('sampleIntervalMax',1)>1 else x[k] for k in ('visits','pageviews')]) for x in sorted(points.values(),key=lambda x:x['date'],reverse=True)]
         else:
             values=[r['visits'],r['pageviews'],r['referrals']['search'],r['referrals']['ai']] if r['status']=='observed' else ['暂无观测' if r['status']=='no-observations' else '不可用']*4
+            if r.get('sampleIntervalMax',1)>1:values=['≈'+str(v) if type(v) is int else v for v in values]
             entries=[(label,values)]
         for heading,values in entries:
             cells=''.join(f'<td role="cell"><span aria-hidden="true">{E(k)}</span>{E(v)}</td>' for k,v in zip(labels,values))
@@ -238,9 +239,10 @@ def referral_detail(host):
     r=traffic['hosts'].get(host,{})
     if r.get('status')!='observed':return ''
     labels={'direct':'无可见引荐','search':'搜索','ai':'AI','social':'社交','internal':'站群内部','other':'其他'}
-    return '<dl class="summary">'+''.join(f'<div><dt>{E(k)}</dt><dd>{E(r["referrals"][v])}</dd></div>' for v,k in labels.items())+'</dl>'
+    prefix="≈" if r.get("sampleIntervalMax",1)>1 else ""
+    return '<dl class="summary">'+''.join(f'<div><dt>{E(k)}</dt><dd>{E(prefix+str(r["referrals"][v]))}</dd></div>' for v,k in labels.items())+'</dl>'
 def traffic_note():
-    return '<p class="quiet">Cloudflare RUM 的非标记机器人浏览器访问量；可能包含维护者、测试及未识别自动流量，不是独立用户数或工具完成次数。Google 搜索展示见下方组合域名报告；实际完成使用与收入暂未采集。</p>'
+    return '<p class="quiet">Cloudflare RUM 的非标记机器人浏览器访问量；≈ 为自适应采样估计，低流量可能漏测或波动；可能包含维护者、测试及未识别自动流量，不是独立用户数或工具完成次数。Google 搜索展示见下方组合域名报告；实际完成使用与收入暂未采集。</p>'
 def traffic_section():
     return f'<div class="heading"><h2>网站流量观测</h2><a class="text-link" href="/methodology/">指标口径 <span aria-hidden="true">→</span></a></div><div class="observation"><p>{traffic_window()}</p><small>Cloudflare Web Analytics</small></div>{traffic_rows([(p["name"],urlsplit(p["site"]).hostname) for p in projects]+[("AI Lab","ai-lab.wiki-power.com"),("机会库","opportunity.wiki-power.com")])}{traffic_note()}'
 
@@ -313,7 +315,7 @@ for p in projects:
     </section>
     <dl class="timeline">
       <div><dt>网站访问次数</dt><dd>Cloudflare Web Analytics 的 Visits，来自外部站点或直接入口的页面浏览；同一人可产生多次访问。</dd></div>
-      <div><dt>页面浏览</dt><dd>通过已有 RUM 页面加载事件聚合，按站点过滤标记为机器人的流量；可能包含维护者、测试以及未识别自动流量。</dd></div>
+      <div><dt>页面浏览</dt><dd>通过已有 RUM 页面加载事件聚合，按站点过滤标记为机器人的流量；≈ 为 Cloudflare 采样估计，实际采样率可能变化；可能包含维护者、测试以及未识别自动流量。</dd></div>
       <div><dt>流量来源</dt><dd>仅将来源聚合成类别；搜索和 AI 引荐仅依据来源域，不代表所有搜索或 AI 推荐。没有引荐信息的流量不能断定为真实独立用户。</dd></div>
       <div><dt>Google 搜索展示与点击</dt><dd>Search Console 网页搜索及生成式 AI 功能报告，按实际公开产品域名过滤。组合汇总不代表各单站的完整数据，数据存在延迟，过滤可能不完整；报告日期早于上线的零值只作为历史基线。</dd></div>
       <div><dt>首次上线</dt><dd><time datetime="{p['launch']}">{date_label(p['launch'])}</time></dd></div>
@@ -360,7 +362,7 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
       <div><dt>Releases</dt><dd>已发布的版本数，包含预发布版本，排除草稿。</dd></div>
       <div><dt>Watchers</dt><dd>订阅仓库通知的人数，取自 GitHub 的 <code>subscribers_count</code>。</dd></div>
       <div><dt>网站访问次数</dt><dd>Cloudflare Web Analytics 的 Visits，来自外部站点或直接入口的页面浏览；同一人可产生多次访问。</dd></div>
-      <div><dt>页面浏览</dt><dd>通过已有 RUM 页面加载事件聚合，按站点过滤标记为机器人的流量；可能包含维护者、测试以及未识别自动流量。</dd></div>
+      <div><dt>页面浏览</dt><dd>通过已有 RUM 页面加载事件聚合，按站点过滤标记为机器人的流量；≈ 为 Cloudflare 采样估计，实际采样率可能变化；可能包含维护者、测试以及未识别自动流量。</dd></div>
       <div><dt>流量来源</dt><dd>仅将来源聚合成类别；搜索和 AI 引荐仅依据来源域，不代表所有搜索或 AI 推荐。没有引荐信息的流量不能断定为真实独立用户。</dd></div>
       <div><dt>Google 搜索展示与点击</dt><dd>Search Console 网页搜索及生成式 AI 功能报告，按实际公开产品域名过滤。组合汇总不代表各单站的完整数据，数据存在延迟，过滤可能不完整；报告日期早于上线的零值只作为历史基线。</dd></div>
       <div><dt>首次上线</dt><dd>工具首次公开可用的日期，可能与仓库创建日期不同。</dd></div>
@@ -378,7 +380,7 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
   <section class="method-block">
     <h2>什么不被记录</h2>
     <div>
-      <p>本目录使用托管层已有的 Cloudflare Web Analytics 聚合数据，不记录访客个人信息、用户文档、原始来源地址或标识符。统计窗口为实际查询时段；每日分组采用 UTC，未返回记录的日期不补假零。访问次数、页面浏览不是独立用户数，可能包含维护者与测试，不据此宣称外部采用；实际工具完成次数、独立用户数及收入尚未采集；Google 搜索组合报告不保存原始搜索词或个人信息。</p>
+      <p>本目录使用托管层已有的 Cloudflare Web Analytics 聚合数据，不记录访客个人信息、用户文档、原始来源地址或标识符。统计窗口为实际查询时段；每日分组采用 UTC，未返回记录的日期不补假零。Cloudflare 自适应采样可能造成低流量漏测或波动；检测到采样时缩短查询窗口，仍需估计时显示 ≈，不把变化当作真实增长。访问次数、页面浏览不是独立用户数，可能包含维护者与测试，不据此宣称外部采用；实际工具完成次数、独立用户数及收入尚未采集；Google 搜索组合报告不保存原始搜索词或个人信息。</p>
       <p>研究目录单独记录公开档案条数和检查时间。条数仅表示收录规模，不计入产品数或增长统计。</p>
     </div>
   </section>
@@ -394,7 +396,7 @@ write(Path('methodology/index.html'),layout('增长数据口径','查看 AI Lab 
 paths=['/']+[href(p) for p in projects]+['/methodology/']
 write(Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DOMAIN+x+'</loc></url>' for x in paths)+'</urlset>')
 write(Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n')
-write(Path('llms.txt'),'# Power AI Lab\n\nPublic AI-assisted product experiments. Verified repository metrics are distinct from adoption.\n\n## Experiments\n'+''.join(f'- [{p["name"]}]({DOMAIN+href(p)}): {p["english"]} [Live tool]({p["site"]}), [source]({p["repository"]}).\n' for p in projects)+'\n## Research directories\n'+''.join(f'- [{d["name"]}]({d["site"]}): public research archive, distinct from product experiments.\n' for d in directories)+'\n## Data\n- [Methodology]('+DOMAIN+'/methodology/)\n- [Raw snapshots]('+DOMAIN+'/data.json)\nTraffic snapshots contain aggregate Cloudflare RUM visits and page loads (not unique users, may include owner/QA); verified usage completions and revenue are not collected.\n')
+write(Path('llms.txt'),'# Power AI Lab\n\nPublic AI-assisted product experiments. Verified repository metrics are distinct from adoption.\n\n## Experiments\n'+''.join(f'- [{p["name"]}]({DOMAIN+href(p)}): {p["english"]} [Live tool]({p["site"]}), [source]({p["repository"]}).\n' for p in projects)+'\n## Research directories\n'+''.join(f'- [{d["name"]}]({d["site"]}): public research archive, distinct from product experiments.\n' for d in directories)+'\n## Data\n- [Methodology]('+DOMAIN+'/methodology/)\n- [Raw snapshots]('+DOMAIN+'/data.json)\nTraffic snapshots contain aggregate Cloudflare RUM visits and page loads (adaptive sampling may estimate totals and miss rare traffic; not unique users, may include owner/QA); verified usage completions and revenue are not collected.\n')
 write(Path('data.json'),json.dumps({'projects':projects,'directories':directories,'metrics':metrics,'traffic':traffic,'search':search},ensure_ascii=False,indent=2)+'\n')
 write(Path('icon.svg'),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#ffcc00"/><g transform="translate(4 4)">'+icon().split('>')[1].split('</svg')[0]+'</g></svg>' if False else '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#fc0"/><path fill="#201c18" d="M8 8h9v9H8zm15 0h9v9h-9zM8 23h9v9H8zm15 0h9v9h-9z"/><path stroke="#201c18" stroke-width="2" d="M20 12v16M12 20h16"/></svg>')
 shutil.copyfile(ROOT/'src/style.css',OUT/'style.css')
