@@ -6,7 +6,7 @@ This public experiment registry uses an editorial visual system inspired by the 
 - Two rounds of GPT-6.3-Astra design implementation and independent screenshot review; critique informed the actual preview, CTA hierarchy, compact growth table, and clearer metric semantics.
 - 16 unit tests and 16 actual browser page/viewport combinations at 1440, 768, 390, and 320 px; checked navigation, geometry, keyboard access, preview links, data and sitemap.
 - Product links and public GitHub identities checked; Opportunity is a separate research directory, with only its record count used and original noindex preserved.
-- No tracking, private repository information, visitor identity, uploaded files, traffic or revenue collected. Missing observations remain explicitly unavailable.
+- The application collects no private repository information, visitor identity, uploaded files, traffic or revenue. Cloudflare zone-level optional RUM was observed separately; its statistics are not imported into this registry. Missing observations remain explicitly unavailable.
 - Metrics are public GitHub counters, not external user counts. Historical changes require actual comparable date baselines.
 
 See [README](README.md) for build and refresh instructions.

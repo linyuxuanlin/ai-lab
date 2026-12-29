@@ -1,14 +1,16 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const P=process.env.PW_PATH||'playwright';const{chromium}=require(P);
 const base=process.argv[2]||'http://127.0.0.1:18770/';
-(async()=>{const out=path.resolve('screenshots');fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
-let count=0;
+(async()=>{const out=path.resolve('screenshots');fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,args:process.env.TEST_PROXY?['--proxy-server='+process.env.TEST_PROXY]:[],executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+let count=0, isolatedBeaconMessages=0;
 const data=await(await fetch(new URL('data.json',base))).json();
 assert.ok(data.projects.length>0);assert.ok(data.directories.length>0);
 const pages=[['home',''],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['method','methodology/']];
 for(const w of [1440,768,390,320]){
  const page=await browser.newPage({viewport:{width:w,height:900},deviceScaleFactor:1});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ // Isolate the separately verified, zone-injected optional Cloudflare RUM script in CI; no effect on production.
+ if(process.env.ISOLATE_EDGE_ANALYTICS==='1') await page.route('https://static.cloudflareinsights.com/beacon.min.js/**',r=>r.abort('blockedbyclient'));
+ const errors=[];const record=(msg)=>{if(process.env.ISOLATE_EDGE_ANALYTICS==='1'&&msg.includes('https://static.cloudflareinsights.com/beacon.min.js/')&&msg.includes('ERR_BLOCKED_BY_CLIENT')){isolatedBeaconMessages++;return;}errors.push(msg);};page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')record(m.text()+' '+(m.location().url||''))});page.on('requestfailed',r=>record(r.failure()?.errorText+' '+r.url()));
  for(const [name,url] of pages){
  const res=await page.goto(new URL(url,base).href,{waitUntil:'networkidle'});assert.equal(res.status(),200);
  assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('h1').isVisible());
@@ -30,13 +32,13 @@ for(const w of [1440,768,390,320]){
  await page.getByRole('link',{name:'增长',exact:true}).click();assert.ok(page.url().endsWith('#growth'));
  assert.ok(await page.getByRole('heading',{name:'GitHub 增长观测'}).isVisible());
  await page.getByRole('link',{name:'实验',exact:true}).click();assert.ok(page.url().endsWith('#experiments'));
- await page.getByRole('link',{name:'Inkbook',exact:true}).first().click();assert.ok(page.url().endsWith('/projects/inkbook/'));assert.ok(await page.getByRole('heading',{name:'Inkbook',exact:true}).isVisible());
+ await page.getByRole('link',{name:'Inkbook',exact:true}).first().click();assert.ok(page.url().endsWith('/projects/inkbook/'));await page.getByRole('heading',{name:'Inkbook',exact:true}).waitFor({state:'visible',timeout:15000});
  assert.ok(await page.getByRole('heading',{name:'转换效果'}).isVisible());
  assert.equal(await page.locator('.comparison img').count(),2);
  await page.getByRole('link',{name:'← 返回实验目录'}).click();assert.ok(page.url().endsWith('#experiments'));
- await page.getByRole('link',{name:'数据说明',exact:true}).first().click();assert.ok(page.url().endsWith('/methodology/'));assert.ok(await page.getByText('什么不被记录').isVisible());
+ await page.getByRole('link',{name:'数据说明',exact:true}).first().click();assert.ok(page.url().endsWith('/methodology/'));await page.getByRole('heading',{name:'什么不被记录'}).waitFor({state:'visible',timeout:15000});
  assert.deepEqual(errors,[]);await page.close();
 }
 
 const sitemap=await(await fetch(new URL('sitemap.xml',base))).text();assert.equal((sitemap.match(/<loc>/g)||[]).length,pages.length);
-console.log(`PASS: ${count} viewport/page visual captures, responsive geometry, keyboard/links, data and sitemap`);await browser.close()})().catch(e=>{console.error(e);process.exitCode=1})
+console.log(`PASS: ${count} viewport/page visual captures, responsive geometry, keyboard/links, data and sitemap${process.env.ISOLATE_EDGE_ANALYTICS==='1'?' (optional edge RUM isolated, '+isolatedBeaconMessages+' expected messages)':''}`);await browser.close()})().catch(e=>{console.error(e);process.exitCode=1})

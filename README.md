@@ -23,4 +23,4 @@ PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node scripts/br
 python3 scripts/build.py
 wrangler deploy
 ```
-Deploy only ai-lab-portfolio and ai-lab.wiki-power.com. The public site includes metadata/sitemap/llms.txt/raw public metrics JSON. No tracking pixels / analytics / sign-in.
+Deploy only ai-lab-portfolio and ai-lab.wiki-power.com. The public site includes metadata/sitemap/llms.txt/raw public metrics JSON. The app itself does not include analytics or sign-in. Cloudflare zone-level Web Analytics may inject a performance beacon independently; no such metrics are imported into the registry. For repeatable deployed browser QA when the optional edge beacon is unavailable, set ISOLATE_EDGE_ANALYTICS=1 (test only).
