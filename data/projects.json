@@ -108,17 +108,19 @@
     "status": "live",
     "image": "cyberegg.webp",
     "imageAlt": "Cyber Egg 实际硬件资源索引桌面截图，展示类别、资格、费用、来源与核验日期",
-    "description": "硬件打样、元器件样品和研发福利索引，按资格、费用与核验状态筛选并查看官方规则。",
-    "english": "An evidence-first directory of hardware prototyping benefits, samples, and research sponsorships.",
+    "description": "硬件打样、元器件样品和研发福利索引，按资格、费用与核验状态筛选并查看官方规则。支持本地 CLI / MCP 只读查询、快照校验与对比。",
+    "english": "An evidence-first directory of hardware prototyping benefits, samples, and research sponsorships, with offline CLI and MCP snapshot queries.",
     "capabilities": [
       "20 项官方来源记录：16 项规则可查、3 项待核验、1 项已结束（2026-12-29）",
       "个人、企业、教育等身份与工艺、费用、领取周期筛选",
-      "本地关注；独立静态详情与开放 JSON",
-      "逐条官方依据、核验日期与真实限制"
+      "本地关注、静态详情和开放 JSON；可安装 CLI / MCP 只读查询",
+      "逐条官方依据、核验日期与真实限制",
+      "快照日期与内容 SHA-256；比较两个实际快照的字段变化和状态老化"
     ],
     "limits": [
       "仅汇总公开活动，不代领、不保证账户资格。",
-      "申请条件、运费及库存随活动更新，以官方结算为准。"
+      "申请条件、运费及库存随活动更新，以官方结算为准。",
+      "快照比较不是实时厂商核验；摘要哈希不是身份签名。"
     ],
     "links": [
       {
@@ -128,6 +130,14 @@
       {
         "label": "公开数据",
         "url": "https://cyberegg.wiki-power.com/data.json"
+      },
+      {
+        "label": "CLI / MCP 使用与安装",
+        "url": "https://github.com/linyuxuanlin/cyberegg-directory#local-cli-and-mcp"
+      },
+      {
+        "label": "AI 工具描述",
+        "url": "https://cyberegg.wiki-power.com/ai-tool.json"
       }
     ],
     "themes": [
