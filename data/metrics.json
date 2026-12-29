@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "lastAttemptAt": "2026-12-29T03:17:39Z",
+  "lastAttemptAt": "2026-12-29T05:44:17Z",
   "timeZone": "Asia/Shanghai",
   "projects": {
     "inkbook": {
       "source": "https://api.github.com/repos/linyuxuanlin/inkbook",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-29T03:17:39Z"
+        "observedAt": "2026-12-29T05:44:17Z"
       },
       "observations": [
         {
           "date": "2026-12-29",
-          "observedAt": "2026-12-29T03:17:39Z",
+          "observedAt": "2026-12-29T05:44:17Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -33,12 +33,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/pcbart-reference",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-29T03:17:39Z"
+        "observedAt": "2026-12-29T05:44:17Z"
       },
       "observations": [
         {
           "date": "2026-12-29",
-          "observedAt": "2026-12-29T03:17:39Z",
+          "observedAt": "2026-12-29T05:44:17Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
