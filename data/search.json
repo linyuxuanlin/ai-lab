@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "source": "https://support.google.com/webmasters/answer/7576553",
+  "observations": [
+    {
+      "observedAt": "2026-12-29T08:56:36Z",
+      "scope": ["ai-lab.wiki-power.com", "inkbook.wiki-power.com", "pcbart.wiki-power.com", "cyberegg.wiki-power.com", "resale-kit.wiki-power.com", "geo-inspector.wiki-power.com", "testtrace.wiki-power.com", "photo-workbench.wiki-power.com"],
+      "status": "reported",
+      "reports": [
+        {"kind": "web", "window": "7d", "startDate": "2026-12-21", "endDate": "2026-12-27", "clicks": 0, "impressions": 0, "pageRows": "not-available", "timezone": "Google report day"},
+        {"kind": "ai", "window": "7d", "startDate": "2026-12-21", "endDate": "2026-12-27", "clicks": 0, "impressions": 0, "pageRows": "none", "timezone": "Google report day"},
+        {"kind": "web", "window": "24h", "startDate": "2026-12-28", "endDate": "2026-12-29", "clicks": 0, "impressions": 0, "pageRows": "not-available", "timezone": "Asia/Shanghai"},
+        {"kind": "ai", "window": "24h", "startDate": "2026-12-28", "endDate": "2026-12-29", "clicks": 0, "impressions": 0, "pageRows": "none", "timezone": "Asia/Shanghai"}
+      ],
+      "reportLag": "Google UI showed last updated 3.5 hours earlier; date ranges may include time before launch; page filters may omit results.",
+      "collection": "Manual verified Search Console report, restricted by anchored page regex to listed public hostnames. No unrelated-property or query data."
+    }
+  ]
+}

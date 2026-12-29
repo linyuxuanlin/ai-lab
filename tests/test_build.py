@@ -131,6 +131,17 @@ class BuildTests(unittest.TestCase):
         self.assertIn('traffic',data)
         self.assertIsNone(data['metrics']['projects']['inkbook']['adoption']['users'])
 
+    def test_google_search_scope_and_baseline(self):
+        home=self.build()
+        data=json.loads((self.public/'data.json').read_text())
+        obs=data['search']['observations'][-1]
+        self.assertTrue(set(obs['scope']) <= ({urlsplit(p['site']).hostname for p in data['projects']}|{'ai-lab.wiki-power.com'}))
+        self.assertNotIn('opportunity.wiki-power.com',obs['scope'])
+        self.assertIn('Google 搜索表现',home)
+        self.assertIn('不代表整个网站域或单个项目',home)
+        self.assertEqual(len(obs['reports']),4)
+        self.assertTrue(all(r['impressions'] >= 0 and r['clicks'] >= 0 for r in obs['reports']))
+
     def test_differences_use_only_exact_dates(self):
         def observation(day, stars):
             return dict(self.first['observations'][0], date=day, observedAt=day+'T01:00:00Z', stars=stars)
