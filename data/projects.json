@@ -219,5 +219,49 @@
       "GEO",
       "MCP"
     ]
+  },
+  {
+    "id": "testtrace",
+    "index": "06",
+    "name": "TestTrace",
+    "subtitle": "ATE 失效定位与可回溯的 AI 工程上下文",
+    "category": "半导体与工程工具",
+    "site": "https://testtrace.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/testtrace",
+    "repo": "linyuxuanlin/testtrace",
+    "launch": "2026-12-29",
+    "status": "live",
+    "image": "testtrace.webp",
+    "imageWidth": 1100,
+    "imageHeight": 764,
+    "imageCaption": "双运行合成 STDF · 异常事件证据与对比",
+    "imageAlt": "TestTrace 真实双运行比较界面：测试项失效变化与原始 STDF 十六进制记录证据。",
+    "description": "在本地解析 STDF v4 子集、CSV 与串口日志，按测试项、site、器件尝试和具体失效标志归并，比较两次运行并生成带原始位置的 AI 上下文。",
+    "english": "Local-first ATE failure triage, STDF subset and reversible evidence context.",
+    "capabilities": [
+      "STDF 大小端、PIR/PRR/PTR、FTR 前缀及明确日志字段；保留原始索引",
+      "测试项与 site 对比、失效迹象及字节/行证据定位",
+      "浏览器本地 Worker、CLI 和 MCP，导出 JSON/Markdown 与受控上下文"
+    ],
+    "limits": [
+      "只支持明确公开的 STDF V4 记录子集，不是完整厂商 STDF 兼容。",
+      "不推断根因、不代替器件判良，不生成生产良率/Cpk结论。",
+      "目前验证为原创合成样本，未使用真实雇主/生产数据。"
+    ],
+    "links": [
+      {
+        "label": "使用指南",
+        "url": "https://testtrace.wiki-power.com/guide"
+      },
+      {
+        "label": "格式范围与验证",
+        "url": "https://testtrace.wiki-power.com/formats"
+      }
+    ],
+    "themes": [
+      "ATE",
+      "STDF",
+      "MCP"
+    ]
   }
 ]

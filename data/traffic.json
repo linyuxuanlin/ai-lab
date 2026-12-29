@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "source": "https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/",
-  "observedAt": "2026-12-29T07:33:22Z",
+  "observedAt": "2026-12-29T07:50:16Z",
   "windowStart": "2026-12-22T00:00:00Z",
-  "windowEnd": "2026-12-29T07:33:00Z",
+  "windowEnd": "2026-12-29T07:50:00Z",
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "scope": "RUM page loads, not unique humans; owner and QA may be included",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 10,
-      "visits": 10,
+      "pageviews": 11,
+      "visits": 11,
       "referrals": {
-        "direct": 10,
+        "direct": 11,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -23,8 +23,8 @@
       "daily": [
         {
           "date": "2026-12-29",
-          "pageviews": 10,
-          "visits": 10
+          "pageviews": 11,
+          "visits": 11
         }
       ],
       "history": []
@@ -51,11 +51,24 @@
       "history": []
     },
     "geo-inspector.wiki-power.com": {
-      "status": "no-observations",
-      "pageviews": null,
-      "visits": null,
-      "referrals": null,
-      "daily": [],
+      "status": "observed",
+      "pageviews": 9,
+      "visits": 7,
+      "referrals": {
+        "direct": 5,
+        "search": 0,
+        "ai": 0,
+        "social": 0,
+        "internal": 2,
+        "other": 0
+      },
+      "daily": [
+        {
+          "date": "2026-12-29",
+          "pageviews": 9,
+          "visits": 7
+        }
+      ],
       "history": []
     },
     "inkbook.wiki-power.com": {
@@ -128,6 +141,14 @@
       "history": []
     },
     "resale-kit.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    },
+    "testtrace.wiki-power.com": {
       "status": "no-observations",
       "pageviews": null,
       "visits": null,
