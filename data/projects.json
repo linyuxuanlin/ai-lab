@@ -135,5 +135,89 @@
     "imageCaption": "赛博鸡蛋 · 官方规则资源索引",
     "imageWidth": 1100,
     "imageHeight": 692
+  },
+  {
+    "id": "resale-kit",
+    "index": "04",
+    "name": "Resale Kit",
+    "subtitle": "真实照片与已确认事实整理双语二手商品草稿",
+    "category": "生产力与工具",
+    "site": "https://resale-kit.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/resale-kit",
+    "repo": "linyuxuanlin/resale-kit",
+    "launch": "2026-12-29",
+    "status": "live",
+    "image": "resale-kit.webp",
+    "imageWidth": 1100,
+    "imageHeight": 688,
+    "imageCaption": "实际工作台：原创虚构相机演示",
+    "imageAlt": "Resale Kit 三栏工作台显示已确认商品事实、合成示意相机原图与双语草稿",
+    "description": "本地工作台生成可审核的中英二手数码商品草稿，仅用传统照片调整并保留原图和操作记录。",
+    "english": "Local-first fact-confirmed bilingual second-hand listing and honest photo preparation.",
+    "capabilities": [
+      "卖家确认品牌型号、成色、规格、功能及瑕疵，未知明确披露",
+      "真实照片旋转、有限亮度、确认裁切；导出原图与 SHA256 操作记录",
+      "双语草稿、JSON/Markdown、CLI/MCP 与同币种可比价格统计"
+    ],
+    "limits": [
+      "不自动估值、不会自动发布。",
+      "不能确认照片中瑕疵是否完整，卖家须审核。",
+      "演示照片为原创虚构插画，不是真实商品。"
+    ],
+    "links": [
+      {
+        "label": "使用指南",
+        "url": "https://resale-kit.wiki-power.com/guide/"
+      }
+    ],
+    "themes": [
+      "二手",
+      "摄影",
+      "MCP"
+    ]
+  },
+  {
+    "id": "geo-inspector",
+    "index": "05",
+    "name": "GEO Inspector",
+    "subtitle": "用真实技术证据检验网站可发现性",
+    "category": "软件与增长",
+    "site": "https://geo-inspector.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/geo-inspector",
+    "repo": "linyuxuanlin/geo-inspector",
+    "launch": "2026-12-29",
+    "status": "live",
+    "image": "geo-inspector.webp",
+    "imageWidth": 1100,
+    "imageHeight": 764,
+    "imageCaption": "真实工作台 · 合成示例审计",
+    "imageAlt": "GEO Inspector 双栏审计工作台，左侧本地 HTML 输入，右侧展示检查状态、优先级和 noindex 证据。",
+    "description": "基于 HTML、robots、sitemap、llms.txt 等实际材料，逐项列出技术发现、来源、优先级与处理建议，不虚构网站排名或 AI 引用。",
+    "english": "Evidence-first local SEO and GEO technical readiness audits.",
+    "capabilities": [
+      "中英文本地审计工作台，来源文件不上传",
+      "CLI 与 MCP 可安全审计公开 HTTPS 网站",
+      "可筛选证据、记录真实模型观察、导出 JSON/Markdown"
+    ],
+    "limits": [
+      "技术检查不是搜索排名、索引或 AI 引用证明。",
+      "浏览器只审计用户提供文件，实时抓取通过本地 CLI。",
+      "不递归爬取站点、不运行页面 JavaScript、不接入付费模型。"
+    ],
+    "links": [
+      {
+        "label": "使用指南",
+        "url": "https://geo-inspector.wiki-power.com/guide"
+      },
+      {
+        "label": "检查方法",
+        "url": "https://geo-inspector.wiki-power.com/methodology"
+      }
+    ],
+    "themes": [
+      "SEO",
+      "GEO",
+      "MCP"
+    ]
   }
 ]
