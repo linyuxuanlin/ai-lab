@@ -1,0 +1,8 @@
+design-inputs/
+metrics-inputs/
+screenshots/
+public/
+.wrangler/
+node_modules/
+__pycache__/
+.DS_Store

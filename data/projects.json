@@ -1,0 +1,8 @@
+[
+  {
+    "id":"inkbook","index":"01","name":"Inkbook","subtitle":"技术文档，适合小屏阅读","category":"阅读与知识","site":"https://inkbook.wiki-power.com/","repository":"https://github.com/linyuxuanlin/inkbook","repo":"linyuxuanlin/inkbook","launch":"2026-12-29","status":"live","image":"inkbook.webp","imageAlt":"Inkbook 网页中展示的墨水屏阅读器概念图与重新排版文字","description":"在本地把含文本的 PDF 转为可重排的 EPUB 3，让技术文档在小尺寸电子墨水屏上阅读时可以调整字号，减少缩放。","english":"Local-first PDF to reflowable EPUB 3 for e-ink readers.","capabilities":["浏览器、CLI 和本地 MCP","段落重排与章节导航","文档不上传到服务器"],"limits":["扫描件需要先做 OCR。","复杂公式、宽表格与图文混排可能需要人工修整。","尚无实体墨水屏的独立验证报告。"],"links":[{"label":"使用指南","url":"https://inkbook.wiki-power.com/guide.html"},{"label":"质量说明","url":"https://inkbook.wiki-power.com/quality.html"}],"themes":["PDF","EPUB","MCP"]
+  },
+  {
+    "id":"pcbart-reference","index":"02","name":"PCB Art Reference","subtitle":"把电路板当作设计媒介","category":"硬件与设计","site":"https://pcbart.wiki-power.com/","repository":"https://github.com/linyuxuanlin/pcbart-reference","repo":"linyuxuanlin/pcbart-reference","launch":"2026-12-29","status":"live","image":"pcbart.webp","imageAlt":"PCB Art Reference 网页中实际展示的绿底金色同心曲线原创 PCB 概念","description":"为硬件创作者和 AI Agent 提供 PCB 艺术参考、材料与图层配方、保守工艺预筛。让创意从视觉稿进入可复核的工程设计。","english":"Original PCB art references, material-aware layer recipes and geometry screening.","capabilities":["20 个原创概念、5 种设计方向","SVG 图层拆解与设计 brief","5 个本地 CLI / MCP 工具"],"limits":["概念示意不是生产 Gerber。","工艺预筛不是 CAD DRC 或厂商 DFM。","尚无所有概念的实物打样验证。"],"links":[{"label":"设计参考库","url":"https://pcbart.wiki-power.com/"},{"label":"MCP / CLI 文档","url":"https://github.com/linyuxuanlin/pcbart-reference#本地使用"}],"themes":["PCB","SVG","MCP"]
+  }
+]

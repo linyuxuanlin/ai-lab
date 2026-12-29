@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const P=process.env.PW_PATH||'playwright';const{chromium}=require(P);
+const base=process.argv[2]||'http://127.0.0.1:18770/';
+(async()=>{const out=path.resolve('screenshots');fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+let count=0;
+const data=await(await fetch(new URL('data.json',base))).json();
+assert.ok(data.projects.length>0);
+const pages=[['home',''],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['method','methodology/']];
+for(const w of [1440,768,390,320]){
+ const page=await browser.newPage({viewport:{width:w,height:900},deviceScaleFactor:1});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ for(const [name,url] of pages){
+ const res=await page.goto(new URL(url,base).href,{waitUntil:'networkidle'});assert.equal(res.status(),200);
+ assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('h1').isVisible());
+ const issues=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,vp:innerWidth,bad:[...document.images].filter(i=>!i.complete||i.naturalWidth===0).map(i=>i.src),canon:document.querySelector('link[rel=canonical]')?.href}));
+ assert.ok(issues.doc<=issues.vp+1,`horizontal overflow ${name} ${w} ${issues.doc}`);assert.equal(issues.bad.length,0);assert.ok(issues.canon.startsWith('https://ai-lab.wiki-power.com/'));
+ if(name==='home'){assert.equal(await page.locator('.project').count(),data.projects.length);assert.equal(await page.getByText('未采集',{exact:true}).count(),2);assert.equal(await page.getByRole('link',{name:'打开工具'}).count(),data.projects.length)}
+ await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});count++;
+ }
+ await page.goto(base);
+ await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),'跳到主要内容');
+ await page.getByRole('link',{name:'实验',exact:true}).click();assert.ok(page.url().endsWith('#experiments'));
+ await page.getByRole('link',{name:'Inkbook',exact:true}).first().click();assert.ok(page.url().endsWith('/projects/inkbook/'));assert.ok(await page.getByRole('heading',{name:'Inkbook.'}).isVisible());
+ await page.getByRole('link',{name:'← 返回实验目录'}).click();assert.ok(page.url().endsWith('#experiments'));
+ await page.getByRole('link',{name:'数据说明',exact:true}).first().click();assert.ok(page.url().endsWith('/methodology/'));assert.ok(await page.getByText('什么不被记录').isVisible());
+ assert.deepEqual(errors,[]);await page.close();
+}
+
+const sitemap=await(await fetch(new URL('sitemap.xml',base))).text();assert.equal((sitemap.match(/<loc>/g)||[]).length,pages.length);
+console.log(`PASS: ${count} viewport/page visual captures, responsive geometry, keyboard/links, data and sitemap`);await browser.close()})().catch(e=>{console.error(e);process.exitCode=1})
