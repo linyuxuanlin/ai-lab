@@ -55,23 +55,27 @@
     "launch": "2026-12-29",
     "status": "live",
     "image": "pcbart.webp",
-    "imageWidth": 1102,
-    "imageHeight": 481,
-    "imageCaption": "PCB 设计目录与工艺筛选",
-    "imageAlt": "PCB Art Reference 设计目录，展示工艺筛选、搜索和极光环、潮汐流线、棱镜、星点阵四款图案",
-    "description": "按工艺浏览 20 个原创电路板图案，查看材料和图层搭配，下载 SVG 并初步检查几何尺寸。",
-    "english": "Original PCB art references, material-aware layer recipes and geometry screening.",
+    "imageWidth": 1100,
+    "imageHeight": 361,
+    "imageCaption": "新版 PCB 艺术图谱",
+    "imageAlt": "新版 PCB 艺术图谱的材料与工艺筛选，以及极光环、潮汐流线、棱镜等原创概念。",
+    "description": "20款原创 PCB 图案、材料与图层参考，以及本地位图转 SVG、近似工艺预检与导出。",
+    "english": "Original PCB art reference library, local raster-to-SVG tool and conservative geometry screening.",
     "capabilities": [
-      "按 5 个工艺方向筛选设计",
-      "查阅图层拆解与设计说明",
-      "通过命令行或 MCP 调用 5 个本地工具"
+      "按 5 个工艺方向筛选 20 张原创矢量样本",
+      "PCB Stencil Studio：本地位图转 SVG、可调阈值、预检与 JSON 报告",
+      "6 个本地 CLI/MCP 工具"
     ],
     "limits": [
-      "SVG 概念图不能直接作为 Gerber 文件投产。",
-      "几何预筛不能替代 CAD 规则检查或厂商的可制造性评审。",
+      "概念图与 SVG 不能直接作为生产 Gerber。",
+      "预检为近似横纵扫描，可能遗漏斜向间隙，须用 CAD DRC 复核。",
       "尚无覆盖全部图案的实物打样验证记录。"
     ],
     "links": [
+      {
+        "label": "PCB Stencil Studio",
+        "url": "https://pcbart.wiki-power.com/stencilpro/"
+      },
       {
         "label": "设计参考库",
         "url": "https://pcbart.wiki-power.com/"
@@ -86,5 +90,50 @@
       "SVG",
       "MCP"
     ]
+  },
+  {
+    "id": "cyberegg",
+    "index": "03",
+    "name": "Cyber Egg",
+    "subtitle": "硬件打样与研发资源索引",
+    "category": "硬件与设计",
+    "site": "https://cyberegg.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/cyberegg-directory",
+    "repo": "linyuxuanlin/cyberegg-directory",
+    "launch": "2026-12-29",
+    "status": "live",
+    "image": "cyberegg.webp",
+    "imageAlt": "Cyber Egg 实际硬件资源索引桌面截图，展示类别、资格、费用、来源与核验日期",
+    "description": "硬件打样、元器件样品和研发福利索引，按资格、费用与核验状态筛选并查看官方规则。",
+    "english": "An evidence-first directory of hardware prototyping benefits, samples, and research sponsorships.",
+    "capabilities": [
+      "20 项官方来源记录：16 项规则可查、3 项待核验、1 项已结束（2026-12-29）",
+      "个人、企业、教育等身份与工艺、费用、领取周期筛选",
+      "本地关注；独立静态详情与开放 JSON",
+      "逐条官方依据、核验日期与真实限制"
+    ],
+    "limits": [
+      "仅汇总公开活动，不代领、不保证账户资格。",
+      "申请条件、运费及库存随活动更新，以官方结算为准。"
+    ],
+    "links": [
+      {
+        "label": "资源目录",
+        "url": "https://cyberegg.wiki-power.com/"
+      },
+      {
+        "label": "公开数据",
+        "url": "https://cyberegg.wiki-power.com/data.json"
+      }
+    ],
+    "themes": [
+      "PCB",
+      "3D 打印",
+      "CNC",
+      "研发福利"
+    ],
+    "imageCaption": "赛博鸡蛋 · 官方规则资源索引",
+    "imageWidth": 1100,
+    "imageHeight": 692
   }
 ]

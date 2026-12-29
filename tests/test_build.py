@@ -70,17 +70,21 @@ class BuildTests(unittest.TestCase):
         home = self.build()
         self.assertIn('class="button primary" href="#experiments">浏览实验', home)
         self.assertIn('<h2>GitHub 增长观测</h2>', home)
-        for name in ('inkbook', 'pcbart'):
+        for name in ('inkbook', 'pcbart', 'cyberegg'):
             self.assertIn(f'href="/assets/{name}.webp"', home)
             self.assertIn(f'src="/assets/{name}.webp"', home)
         self.assertIn('Inkbook 新版真实转换工作台', home)
-        self.assertIn('PCB Art Reference 设计目录', home)
+        self.assertIn('新版 PCB 艺术图谱', home)
         inkbook = (self.public / 'projects/inkbook/index.html').read_text()
         self.assertIn('2 页，转换后有 2 个章节、926 个字符', inkbook)
         for name in ('inkbook-original', 'inkbook-preview'):
             self.assertIn(f'src="/assets/{name}.webp"', inkbook)
         pcbart = (self.public / 'projects/pcbart-reference/index.html').read_text()
-        self.assertIn('src="/assets/pcbart-case.webp"', pcbart)
+        self.assertIn('src="/assets/pcbart-stencil.webp"', pcbart)
+        self.assertIn('https://pcbart.wiki-power.com/stencilpro/', pcbart)
+        cyber = (self.public / 'projects/cyberegg/index.html').read_text()
+        self.assertIn('src="/assets/cyberegg.webp"', cyber)
+        self.assertIn('20 条资源，16 条规则可查', cyber)
 
     def test_zero_counts_and_missing_comparisons(self):
         for project in self.metrics['projects'].values():

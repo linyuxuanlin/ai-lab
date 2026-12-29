@@ -93,8 +93,14 @@ def project_example(p):
         </section>'''
     if p['id']=='pcbart-reference':
         return f'''<section class="section example">
-          <div class="heading"><h2>设计示例</h2><small>轨道窗 · Orbit</small></div>
-          {preview('pcbart-case.webp','轨道窗设计详情，黑色阻焊、金色轨迹与圆形开窗，下方可切换图层','图层开关、材料与 SVG 下载选项',1168,448)}
+          <div class="heading"><h2>图稿转 SVG</h2><a class="text-link" href="https://pcbart.wiki-power.com/stencilpro/">打开 PCB Stencil Studio →</a></div>
+          {preview('pcbart-stencil.webp','本地工具实际示例，原图与 SVG 轮廓并列，左侧可调尺寸、阈值和参考下限','实际网页示例 · 本地轮廓预览与近似筛查',1168,739)}
+        </section>'''
+    if p['id']=='cyberegg':
+        return f'''<section class="section example">
+          <div class="heading"><h2>硬件资源索引</h2><small>2026.12.29 首次上线：20 条资源，16 条规则可查</small></div>
+          {preview(p['image'],p['imageAlt'],'真实目录与筛选视图',p['imageWidth'],p['imageHeight'])}
+          <p class="quiet">3 条待核实、1 条已结束；数据是当前目录的初始收录量，不是产品用户数或领取成功率。实时状态以 <a href="https://cyberegg.wiki-power.com/">Cyber Egg</a> 为准。</p>
         </section>'''
     return ''
 

@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "lastAttemptAt": "2026-12-29T06:45:03Z",
+  "lastAttemptAt": "2026-12-29T07:01:54Z",
   "timeZone": "Asia/Shanghai",
   "projects": {
     "inkbook": {
       "source": "https://api.github.com/repos/linyuxuanlin/inkbook",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-29T06:45:03Z"
+        "observedAt": "2026-12-29T07:01:54Z"
       },
       "observations": [
         {
           "date": "2026-12-29",
-          "observedAt": "2026-12-29T06:45:03Z",
+          "observedAt": "2026-12-29T07:01:54Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -33,19 +33,45 @@
       "source": "https://api.github.com/repos/linyuxuanlin/pcbart-reference",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-29T06:45:03Z"
+        "observedAt": "2026-12-29T07:01:54Z"
       },
       "observations": [
         {
           "date": "2026-12-29",
-          "observedAt": "2026-12-29T06:45:03Z",
+          "observedAt": "2026-12-29T07:01:54Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
           "watchers": 0,
           "releases": 0,
           "repoCreatedAt": "2026-12-29T03:05:04Z",
-          "pushedAt": "2026-12-29T03:06:38Z"
+          "pushedAt": "2026-12-29T06:59:37Z"
+        }
+      ],
+      "adoption": {
+        "status": "not-collected",
+        "visits": null,
+        "users": null,
+        "revenue": null
+      }
+    },
+    "cyberegg": {
+      "source": "https://api.github.com/repos/linyuxuanlin/cyberegg-directory",
+      "latestAttempt": {
+        "status": "ok",
+        "observedAt": "2026-12-29T07:01:54Z"
+      },
+      "observations": [
+        {
+          "date": "2026-12-29",
+          "observedAt": "2026-12-29T07:01:54Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 0,
+          "repoCreatedAt": "2026-12-29T06:59:04Z",
+          "pushedAt": "2026-12-29T07:01:21Z"
         }
       ],
       "adoption": {
