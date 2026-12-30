@@ -4,13 +4,13 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2026-12-30T07:14:14Z",
+  "observedAt": "2026-12-30T07:54:59Z",
   "windowStart": "2026-12-23T00:00:00Z",
-  "windowEnd": "2026-12-30T07:13:00Z",
+  "windowEnd": "2026-12-30T07:54:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 31,
+      "pageviews": 33,
       "visits": 28,
       "referrals": {
         "direct": 28,
@@ -29,7 +29,7 @@
         },
         {
           "date": "2026-12-30",
-          "pageviews": 12,
+          "pageviews": 14,
           "visits": 9,
           "sampleIntervalMax": 1
         }
@@ -244,14 +244,14 @@
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
-      "pageviews": 9,
-      "visits": 9,
+      "pageviews": 10,
+      "visits": 10,
       "referrals": {
         "direct": 8,
         "search": 0,
         "ai": 0,
         "social": 0,
-        "internal": 1,
+        "internal": 2,
         "other": 0
       },
       "daily": [
@@ -259,6 +259,12 @@
           "date": "2026-12-29",
           "pageviews": 9,
           "visits": 9,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 1,
+          "visits": 1,
           "sampleIntervalMax": 1
         }
       ],
