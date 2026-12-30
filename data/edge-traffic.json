@@ -3,68 +3,68 @@
   "status": "ok",
   "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
-  "observedAt": "2026-12-30T00:55:28Z",
-  "windowStart": "2026-12-29T00:55:00Z",
-  "windowEnd": "2026-12-30T00:55:00Z",
+  "observedAt": "2026-12-30T01:54:14Z",
+  "windowStart": "2026-12-29T01:54:00Z",
+  "windowEnd": "2026-12-30T01:54:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 287,
-      "edgeVisits": 249,
-      "sampleIntervalMax": 1.0034965034965035
+      "htmlResponses": 288,
+      "edgeVisits": 250,
+      "sampleIntervalMax": 1.0034843205574913
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 329,
-      "edgeVisits": 306,
-      "sampleIntervalMax": 1.0030487804878048
+      "htmlResponses": 352,
+      "edgeVisits": 324,
+      "sampleIntervalMax": 1.002849002849003
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 172,
-      "edgeVisits": 170,
+      "htmlResponses": 179,
+      "edgeVisits": 177,
       "sampleIntervalMax": 1
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 184,
-      "edgeVisits": 181,
+      "htmlResponses": 185,
+      "edgeVisits": 182,
       "sampleIntervalMax": 1
     },
     "job-radar.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 116,
-      "edgeVisits": 116,
+      "htmlResponses": 127,
+      "edgeVisits": 127,
       "sampleIntervalMax": 1
     },
     "opportunity.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 58,
-      "edgeVisits": 58,
+      "htmlResponses": 57,
+      "edgeVisits": 57,
       "sampleIntervalMax": 1
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 495,
-      "edgeVisits": 490,
-      "sampleIntervalMax": 1.029106029106029
+      "htmlResponses": 496,
+      "edgeVisits": 491,
+      "sampleIntervalMax": 1.0290456431535269
     },
     "photo-workbench.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 101,
-      "edgeVisits": 101,
-      "sampleIntervalMax": 1.0978260869565217
+      "htmlResponses": 103,
+      "edgeVisits": 103,
+      "sampleIntervalMax": 1.0957446808510638
     },
     "resale-kit.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 122,
-      "edgeVisits": 122,
-      "sampleIntervalMax": 1.0892857142857142
+      "htmlResponses": 123,
+      "edgeVisits": 123,
+      "sampleIntervalMax": 1.0884955752212389
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 159,
-      "edgeVisits": 156,
+      "htmlResponses": 160,
+      "edgeVisits": 157,
       "sampleIntervalMax": 1
     }
   }
