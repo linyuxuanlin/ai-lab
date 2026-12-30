@@ -143,6 +143,10 @@
       {
         "label": "AI 工具描述",
         "url": "https://cyberegg.wiki-power.com/ai-tool.json"
+      },
+      {
+        "label": "CLI / MCP v0.2.1 校验安装包（固定快照）",
+        "url": "https://github.com/linyuxuanlin/cyberegg-directory/releases/tag/v0.2.1"
       }
     ],
     "themes": [
