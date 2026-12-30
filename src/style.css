@@ -438,3 +438,6 @@ summary:focus-visible { outline: 2px solid; outline-offset: 2px }
   .compact :is(th,td) { padding-inline: 2px; font-size: 12px }
   .edge-panel { padding-inline: 10px }
 }
+
+/* Stale observations remain visibly separate from current metrics. */
+.stale-observation{margin:1rem 0;padding:.9rem;border:1px dashed #9e8053;border-radius:.6rem;background:rgba(172,133,73,.08);min-width:0}.stale-observation .heading{margin-bottom:.5rem;flex-wrap:wrap}.stale-observation .heading h4{font-size:1rem;margin:0}.stale-observation .heading small{font-weight:600}.stale-observation .window{font-size:.78rem;overflow-wrap:anywhere}.stale-observation .compact{margin-top:.5rem}.stale-observation .quiet{margin-bottom:0}

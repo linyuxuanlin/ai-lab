@@ -3,32 +3,32 @@
   "status": "ok",
   "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
-  "observedAt": "2026-12-30T04:54:08Z",
-  "windowStart": "2026-12-29T04:54:00Z",
-  "windowEnd": "2026-12-30T04:54:00Z",
+  "observedAt": "2026-12-30T05:00:01Z",
+  "windowStart": "2026-12-29T04:59:00Z",
+  "windowEnd": "2026-12-30T04:59:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 296,
-      "edgeVisits": 258,
-      "sampleIntervalMax": 1.0033898305084745
+      "htmlResponses": 299,
+      "edgeVisits": 261,
+      "sampleIntervalMax": 1.0033557046979866
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 367,
-      "edgeVisits": 338,
-      "sampleIntervalMax": 1.0027322404371584
+      "htmlResponses": 368,
+      "edgeVisits": 339,
+      "sampleIntervalMax": 1.002724795640327
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 188,
-      "edgeVisits": 186,
+      "htmlResponses": 189,
+      "edgeVisits": 187,
       "sampleIntervalMax": 1
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 128,
-      "edgeVisits": 126,
+      "htmlResponses": 125,
+      "edgeVisits": 123,
       "sampleIntervalMax": 1
     },
     "job-radar.wiki-power.com": {

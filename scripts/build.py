@@ -348,8 +348,8 @@ def volume_cell(row,key,maximum):
         bar=f'<i aria-hidden="true" class="volume" style="--amount:{100*value/maximum:.2f}%"></i>'
     return f'<td>{bar}{measured(row,value)}</td>'
 
-def site_table(source,items,caption,compare=False):
-    rum=source is traffic
+def site_table(source,items,caption,compare=False,kind=None):
+    rum=kind=="rum" if kind is not None else source is traffic
     labels=rum_columns if rum else edge_columns
     headers=''.join(f'<th scope="col">{label}</th>' for label in labels)
     maximum=max((r['pageviews'] for r in observed(traffic)),default=0) if rum and compare else 0
@@ -368,6 +368,33 @@ def site_table(source,items,caption,compare=False):
         rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
     return f'''<table class="compact {"rum-table" if rum else "edge-table"}" aria-label="{E(caption)}">
       <thead><tr><th scope="col">站点</th>{headers}</tr></thead><tbody>{"".join(rows)}</tbody></table>'''
+
+def stale_table(source,items,kind):
+    # Last successful numbers are never used in current totals or current tables.
+    if source.get('status')=='ok':return ''
+    old=source.get('lastSuccessfulObservation')
+    if not isinstance(old,dict) or old.get('status')!='ok':return ''
+    # Fail closed rather than rendering incomplete fallback metrics as data.
+    try:
+        start=stamp(old['windowStart']);end=stamp(old['windowEnd']);at=stamp(old['observedAt'])
+        rows=old['hosts']
+        if not isinstance(rows,dict):return ''
+        for _,host in items:
+            row=rows.get(host)
+            if row is None:continue
+            if row.get('status') not in ('observed','no-observations'):return ''
+            if row['status']=='observed':
+                fields=('visits','pageviews') if kind=='rum' else ('edgeVisits','htmlResponses')
+                if any(type(row.get(k)) is not int or row[k]<0 for k in fields):return ''
+                if kind=='rum' and any(type(row.get('referrals',{}).get(k)) is not int or row['referrals'][k]<0 for k in ('search','ai')):return ''
+        table=site_table(old,items,'上次成功快照（非当前数据）',kind=kind)
+    except (KeyError,TypeError,ValueError,AttributeError,AssertionError):
+        return ''
+    return f"""<aside class="stale-observation" aria-label="上次成功快照">
+      <div class="heading"><h4>上次成功快照</h4><small>历史数据 · 非当前</small></div>
+      <p class="window">北京时间 {at} 读取 · 区间 {start} 至 {end}</p>
+      {table}<p class="quiet">当前读取失败；以上仅对应上次成功的观测窗口，不计入当前统计或增长变化。</p>
+    </aside>"""
 
 def daily_traffic(host):
     row=reading(traffic,host)
@@ -424,6 +451,7 @@ def edge_section(project=None):
       <p class="window">北京时间 {window_label(edge)}</p>
       <p class="quiet">Cloudflare 按 HTTP 来源判断访问，响应仅计 HTTP 200 HTML。未过滤机器人，可能包含大量爬虫、维护者和测试请求。≈ 为采样估计。</p>
       {site_table(edge,items,"Cloudflare 边缘请求",not project)}
+      {stale_table(edge,items if project else items+other_sites,"edge")}
       <p class="quiet">响应不代表页面已加载。此窗口独立，与 RUM 不相加、不作对比。</p>
       {'' if project else other_table(edge)}
     </section>'''
@@ -438,6 +466,7 @@ def traffic_section():
         <div class="heading"><h3>网站流量观测</h3><small>Cloudflare Web Analytics · RUM</small></div>
         <p class="window">搜索与 AI 仅计来源引荐。{rum_baseline()}</p>
         {site_table(traffic,product_sites,"产品浏览器流量，搜索与 AI 列为引荐访问",True)}
+        {stale_table(traffic,product_sites+other_sites,"rum")}
         <p class="quiet">金色条按同一刻度显示访问和浏览。Job Radar、Photo Workbench 和 Resale Kit 的内容安全策略（CSP）限制 RUM 加载。边缘统计无需放宽策略，暂无观测不等于零。</p>
         {other_table(traffic)}
       </section>
@@ -476,6 +505,7 @@ def project_traffic(p):
         <div class="browser-panel">
           <h3>浏览器 · RUM</h3><p class="window">北京时间 {window_label(traffic)}</p>
           {site_table(traffic,[(p['name'],host)],'浏览器流量，搜索与 AI 列为引荐访问')}
+          {stale_table(traffic,[(p['name'],host)],'rum')}
           {referral_detail(host)}
           <p class="quiet">{policy}搜索与 AI 仅计来源引荐。≈ 为采样估计，暂无观测不等于零。</p>
           <div class="heading history-title"><h3>每日已观测流量</h3><small>UTC 日期</small></div>
@@ -587,7 +617,7 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
     <div>
       <p>每个仓库按北京时间保留每天最后一次成功观测。Stars 净变化等于最新数值减去 7 天或 30 天前的数值，缺少对应日期的记录时显示“基线不足”。</p>
       <p>0 为观测值或净变化为零。≈ 表示检测到采样，包括估计为零的情况。RUM 只加总有记录的工具，任一项有采样时合计也标 ≈。AI Lab 和机会库单列。Cloudflare 窗口用北京时间，含起点、不含终点。Google 报告日期按表中时区。</p>
-      <p>“暂无观测”表示查询成功但没有返回记录。“不可用”表示读取失败或不在本次数据范围，历史快照仅供追溯。“未采集”表示没有测量该项。所有数字均为标注时间的快照。</p>
+      <p>“暂无观测”表示查询成功但没有返回记录。“不可用”表示读取失败或不在本次数据范围，历史快照独立标注时间展示，不视为当前值，不计入新增。“未采集”表示没有测量该项。所有数字均为标注时间的快照。</p>
       <p>只有仓库计数完整时才显示合计。读取失败时，该仓库的当前指标和合计显示“不可用”，历史记录保留原日期。</p>
     </div>
   </section>

@@ -207,6 +207,24 @@ class BuildTests(unittest.TestCase):
                                 sampleIntervalMax=1) for h in data['hosts']}
         return data
 
+    def test_rum_stale_snapshot_only_displays_in_labeled_fallback(self):
+        path=self.root/'data/traffic.json';prev=json.loads(path.read_text())
+        prev=prev if prev['status']=='ok' else prev['lastSuccessfulObservation']
+        prev['hosts']['inkbook.wiki-power.com'].update(status='observed',visits=23456,pageviews=34567,
+            referrals={'direct':23456,'search':0,'ai':0,'social':0,'internal':0,'other':0},sampleIntervalMax=1)
+        failed=dict(prev,status='unavailable',windowStart=None,windowEnd=None,lastSuccessfulObservation=prev,
+            hosts={h:dict(status='unavailable',visits=None,pageviews=None,referrals=None,daily=[]) for h in prev['hosts']})
+        path.write_text(json.dumps(failed));home=self.build()
+        self.assertIn('历史数据 · 非当前',home)
+        self.assertNotIn('34567',home.split('class="stale-observation"',1)[0])
+        self.assertIn('34567',home.split('class="stale-observation"',1)[1])
+        detail=(self.public/'projects/inkbook/index.html').read_text()
+        self.assertIn('34567',detail.split('class="stale-observation"',1)[1])
+        failed.pop('lastSuccessfulObservation')
+        path.write_text(json.dumps(failed))
+        home=self.build();self.assertNotIn('34567',home)
+        self.assertNotIn('class="stale-observation"',home)
+
     def test_edge_missing_sampled_zero_and_stale(self):
         path = self.root/'data/edge-traffic.json'
         data = self.edge_success_fixture(path)
@@ -223,8 +241,11 @@ class BuildTests(unittest.TestCase):
         home = self.build()
         self.assertIn('读取不可用，上次成功', home)
         self.assertIn('colspan="2">不可用', home)
-        self.assertNotIn('98765', home)
-        self.assertNotIn('98765', (self.public/'projects/inkbook/index.html').read_text())
+        self.assertNotIn('98765', home.split('class="stale-observation"',1)[0])
+        self.assertIn('98765', home.split('class="stale-observation"',1)[1])
+        detail=(self.public/'projects/inkbook/index.html').read_text()
+        self.assertIn('历史数据 · 非当前', detail)
+        self.assertIn('98765', detail.split('class="stale-observation"',1)[1])
 
     def test_edge_rejects_unexpected_exports_before_build(self):
         path = self.root/'data/edge-traffic.json'

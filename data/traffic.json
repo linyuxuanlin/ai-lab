@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "source": "https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/",
-  "observedAt": "2026-12-30T04:54:03Z",
+  "observedAt": "2026-12-30T04:59:57Z",
   "windowStart": "2026-12-23T00:00:00Z",
-  "windowEnd": "2026-12-30T04:53:00Z",
+  "windowEnd": "2026-12-30T04:59:00Z",
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "scope": "RUM page loads and visits; adaptive sampling may estimate counts and miss rare observations. Not unique humans; owner and QA may be included",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 21,
-      "visits": 21,
+      "pageviews": 24,
+      "visits": 24,
       "referrals": {
-        "direct": 21,
+        "direct": 24,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -29,8 +29,8 @@
         },
         {
           "date": "2026-12-30",
-          "pageviews": 2,
-          "visits": 2,
+          "pageviews": 5,
+          "visits": 5,
           "sampleIntervalMax": 1
         }
       ],

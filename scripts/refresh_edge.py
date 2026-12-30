@@ -4,7 +4,7 @@ import argparse, json, math, os, re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
-from urllib.request import Request, build_opener, ProxyHandler
+from cloudflare_read import AnalyticsReader, ReadFailure, diagnose
 from refresh import atomic_write, validate_projects, timestamp
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE='https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/'
@@ -21,19 +21,17 @@ def normalize(rows,hosts,start,end,at):
         seen.add(h);data[h]={'status':'observed','htmlResponses':count,'edgeVisits':visits,'sampleIntervalMax':sample}
     return {'schemaVersion':1,'status':'ok','source':SOURCE,'scope':SCOPE,'observedAt':at,'windowStart':start,'windowEnd':end,'hosts':data}
 def collect(token, account, hosts, start,end):
-    proxy=os.environ.get('AI_LAB_HTTP_PROXY');opener=build_opener(ProxyHandler({'https':proxy})) if proxy else build_opener()
-    headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'}
-    def req(url, body=None):
-        try:
-            with opener.open(Request(url,data=json.dumps(body).encode() if body else None,headers=headers),timeout=25) as r:return json.load(r)
-        except Exception:raise RuntimeError('Cloudflare edge request unavailable') from None
-    z=req('https://api.cloudflare.com/client/v4/zones?name=wiki-power.com')
-    matching=[x for x in z.get('result',[]) if x.get('name')==ZONE and x.get('account',{}).get('id')==account]
-    if not z.get('success') or len(matching)!=1:raise RuntimeError('Public zone unavailable')
-    r=req('https://api.cloudflare.com/client/v4/graphql',{'query':QUERY,'variables':{'zone':matching[0]['id'],'filter':{'datetime_geq':start,'datetime_lt':end,'requestSource':'eyeball','clientRequestHTTPHost_in':hosts,'edgeResponseContentTypeName':'html','edgeResponseStatus':200}}})
-    if r.get('errors'):raise RuntimeError('Edge aggregate query unavailable')
+    reader=AnalyticsReader('Edge',token)
+    z=reader.read('zones?name=wiki-power.com')
+    if z.get('success') is not True or not isinstance(z.get('result'),list):
+        raise ReadFailure('invalid-data')
+    matching=[x for x in z['result'] if x.get('name')==ZONE and x.get('account',{}).get('id')==account]
+    if len(matching)!=1:raise ReadFailure('zone-unavailable')
+    if not isinstance(matching[0].get('id'),str) or not matching[0]['id']:raise ReadFailure('invalid-data')
+    r=reader.read('graphql',{'query':QUERY,'variables':{'zone':matching[0]['id'],'filter':{'datetime_geq':start,'datetime_lt':end,'requestSource':'eyeball','clientRequestHTTPHost_in':hosts,'edgeResponseContentTypeName':'html','edgeResponseStatus':200}}})
     zones=r['data']['viewer']['zones']
-    if len(zones)!=1:raise RuntimeError('Public zone unavailable')
+    if not isinstance(zones,list):raise ReadFailure('invalid-data')
+    if len(zones)!=1:raise ReadFailure('zone-unavailable')
     return zones[0]['httpRequestsAdaptiveGroups']
 def main():
     p=argparse.ArgumentParser();p.add_argument('--account-id',default=os.environ.get('CLOUDFLARE_ACCOUNT_ID'));p.add_argument('--wrangler-oauth',action='store_true');args=p.parse_args()
@@ -46,7 +44,8 @@ def main():
     finish=datetime.now(timezone.utc).replace(second=0,microsecond=0);begin=finish-timedelta(days=1)
     ts=lambda x:x.isoformat(timespec='seconds').replace('+00:00','Z');path=ROOT/'data/edge-traffic.json'
     try:result=normalize(collect(token,args.account_id,hosts,ts(begin),ts(finish)),hosts,ts(begin),ts(finish),timestamp())
-    except (RuntimeError,ValueError,KeyError,TypeError):
+    except (ReadFailure,ValueError,KeyError,TypeError,AttributeError,OverflowError) as exc:
+        diagnose('Edge',exc)
         old=json.loads(path.read_text()) if path.exists() else {}
         result={'schemaVersion':1,'status':'unavailable','source':SOURCE,'scope':SCOPE,'observedAt':timestamp(),'windowStart':None,'windowEnd':None,'hosts':{h:{'status':'unavailable','htmlResponses':None,'edgeVisits':None,'sampleIntervalMax':None} for h in hosts}}
         if old.get('status')=='ok':result['lastSuccessfulObservation']=old
