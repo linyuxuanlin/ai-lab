@@ -125,6 +125,8 @@ nav a, .footlinks a, .brand { display: inline-flex; align-items: center; min-hei
 .project .description { margin-bottom: 14px }
 .dates { flex-wrap: wrap; margin-top: auto; gap: 4px 22px; color: var(--muted); font-size: 13px }
 .dates span { white-space: nowrap }
+.dates a { display: inline-flex; align-items: center; min-height: 32px; margin-block: -5px; color: var(--strong); text-decoration: underline; text-decoration-color: var(--border) }
+.dates a:hover { text-decoration-color: currentColor }
 .project .links { margin-top: 14px }
 .record { margin-left: auto }
 
@@ -178,6 +180,25 @@ td span { display: none }
 .history-title { margin: 24px 0 10px }
 .history-title h3 { font-size: 17px; font-weight: 550 }
 .quiet { margin-top: 12px }
+.offline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px var(--gap);
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  color: var(--body);
+  font-size: 14px;
+}
+.offline h2 { color: var(--ink); font-size: 25px }
+.offline h2 code { font-size: 16px; vertical-align: 2px }
+.offline p + p, .offline .links, .offline .quiet { margin-top: 10px }
+.digest { color: var(--strong); font-size: 13px }
+.digest code { display: block; margin-top: 4px; font-size: inherit; user-select: all }
+.offline + .section { margin-top: 36px }
+@media (max-width: 1160px) {
+  .digest code { max-width: 32ch }
+}
 
 /* Methodology */
 .method { max-width: 900px; margin: 20px auto 0 }
@@ -247,11 +268,13 @@ code { overflow-wrap: anywhere }
   .intro h1 { font-size: clamp(48px, 13.5vw, 64px) }
   .intro p { grid-column: 1 / -1; font-size: 15px }
   .intro .links { grid-area: auto; gap: 8px }
+  #experiments .heading .links { row-gap: 0 }
+  #experiments .heading small { flex-basis: 100% }
   .primary { font-size: 14px; min-height: 44px; padding-inline: 16px }
   .section { padding-top: 18px }
   .heading { margin-bottom: 14px }
   .count { margin-left: 2px; vertical-align: 2px }
-  .projects, .detail-hero, .detail-info, .comparison { grid-template-columns: minmax(0,1fr) }
+  .projects, .detail-hero, .detail-info, .comparison, .offline { grid-template-columns: minmax(0,1fr) }
   .projects { gap: 28px }
   .comparison { gap: 12px }
   .project .preview { margin-bottom: 0 }

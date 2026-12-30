@@ -22,9 +22,18 @@ Match `tasks[].fit` and `interfaces`, then review `network`, `writes` and the pr
 
 Maintain the reviewed routes and task summaries in `scripts/tool_catalog.py`. Check the published product and descriptor before changing them. Repository changes can precede deployment. PCB Art Reference uses its developer guide with a null descriptor. Keep commands, client configuration, metrics and local paths out of the catalog. The build and tests require no descriptor downloads.
 
+## Offline releases
+
+`/release-catalog.json` lists the same tools in launch order. Match by `id`. A verified `artifact` records a specific GitHub tag, archive, checksum file, size in bytes, SHA-256 and verification date. `no-verified-artifact` has a null artifact. Check the fixed Cyber Egg snapshot date and scope before relying on its contents.
+
+These checks cover file integrity only. Confirm publisher identity and permissions before manual installation. GitHub releases do not establish live deployment or descriptor status. AI Lab never dispatches a tool.
+
+After independently checking public assets, update `data/release-evidence.json`, the reviewed pins in `scripts/release_catalog.py` and the explicit expectations in `tests/test_release_catalog.py` together. Builds never fetch assets. The offline browser test uses locally installed Playwright Chromium, disables page scripts and intercepts outbound clicks.
+
 ## Local browser checks
 ```
 PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node scripts/browser-smoke.cjs http://127.0.0.1:18770/
+PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node tests/browser_releases.cjs
 ```
 ## Publication (after review)
 ```

@@ -103,6 +103,8 @@ class BuildTests(unittest.TestCase):
         home = self.build()
         path = self.public / 'tool-catalog.json'
         original = path.read_bytes()
+        release_path = self.public / 'release-catalog.json'
+        releases = release_path.read_bytes()
         catalog = json.loads(original)
         llms = (self.public / 'llms.txt').read_text()
         growth = json.loads((self.public / 'data.json').read_text())
@@ -110,11 +112,18 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(growth['metrics'], self.metrics)
         self.assertEqual([t['id'] for t in catalog['tools']], [p['id'] for p in growth['projects']])
         self.assertIn(f']({DOMAIN}/tool-catalog.json)', llms)
+        self.assertIn(f']({DOMAIN}/release-catalog.json)', llms)
         self.assertIn('does not host remote MCP', llms)
         self.assertIn(f']({DOMAIN}/data.json)', llms)
         self.assertNotIn('pcbart.wiki-power.com/ai-tool.json', llms)
         link = 'href="/tool-catalog.json" type="application/json">AI 工具目录 JSON</a>'
         self.assertIn(link, home.split('id="experiments"')[1].split('class="projects"')[0])
+        release_link = 'href="/release-catalog.json" type="application/json"'
+        self.assertIn(release_link, home.split('id="experiments"')[1].split('class="projects"')[0])
+        entries = json.loads(releases)['tools']
+        self.assertEqual([t['id'] for t in entries], ['job-radar', 'photo-workbench', 'testtrace', 'geo-inspector',
+                                                       'resale-kit', 'cyberegg', 'pcbart-reference', 'inkbook'])
+        artifacts = {t['id']: t['artifact'] for t in entries}
         for tool in catalog['tools']:
             route = f'/projects/{tool["id"]}/'
             page = (self.public / route.lstrip('/') / 'index.html').read_text()
@@ -122,6 +131,23 @@ class BuildTests(unittest.TestCase):
             self.assertIn(f'rel="canonical" href="{tool["projectPage"]}"', page)
             self.assertIn(link, page)
             entry = next(line for line in llms.splitlines() if f']({tool["projectPage"]})' in line)
+            self.assertIn(release_link, page)
+            artifact = artifacts[tool['id']]
+            if artifact:
+                self.assertIn(f'href="{route}#offline"', home)
+                self.assertIn(f']({artifact["releaseUrl"]})', entry)
+                for field in ('releaseUrl', 'archiveUrl', 'checksumUrl'):
+                    self.assertEqual(page.count(f'href="{artifact[field]}"'), 1)
+                for value in (artifact['sha256'], artifact['verifiedDate'], f"{artifact['bytes']:,} 字节",
+                              '无法证明发布者身份', '手动安装', '不会自动调用'):
+                    self.assertIn(value, page)
+                if tool['id'] == 'cyberegg':
+                    self.assertIn('datetime="2026-12-30">2026.12.30</time> 固定快照（23 条）', page)
+            else:
+                self.assertIn('暂无已核验的离线安装包', page)
+                self.assertIn('No verified offline artifact', entry)
+                self.assertNotIn('/releases/', page + entry)
+                self.assertNotIn(f'href="{route}#offline"', home)
             for key in ('site', 'repository', 'documentation', 'descriptor'):
                 url = tool[key]
                 if url is None:
@@ -140,7 +166,29 @@ class BuildTests(unittest.TestCase):
         path.unlink()
         self.build()
         self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(release_path.read_bytes(), releases)
         self.assertEqual((self.public / 'llms.txt').read_text(), llms)
+
+    def test_reject_unreviewed_release_before_prerendering(self):
+        path = self.root / 'data/release-evidence.json'
+        rows = json.loads(path.read_text())
+        rows[0]['archive'] = 'https://example.invalid/unreviewed.tgz'
+        path.write_text(json.dumps(rows))
+        result = subprocess.run([sys.executable, 'scripts/build.py'], cwd=self.root, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b'Unreviewed release evidence', result.stderr)
+        self.assertFalse(self.public.exists())
+
+    def test_reject_ambiguous_raw_release_before_prerendering(self):
+        path = self.root / 'data/release-evidence.json'
+        raw = path.read_text()
+        # Earlier malicious key followed by the exact reviewed key must not be ignored.
+        self.assertIn('"archive":', raw)
+        path.write_text(raw.replace('"archive":', '"archive":"../file", "archive":', 1))
+        result = subprocess.run([sys.executable, 'scripts/build.py'], cwd=self.root, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b'Duplicate release evidence key', result.stderr)
+        self.assertFalse(self.public.exists())
 
     def test_experiment_navigation_and_real_previews(self):
         home = self.build()

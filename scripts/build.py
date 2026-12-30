@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 from refresh import validate_projects, COUNTERS, SH
 from tool_catalog import DOMAIN, GUIDES, build_catalog, href
+from release_catalog import build_release_catalog, load_release_evidence
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'public'
 E=lambda s:html.escape(str(s),quote=True)
@@ -19,6 +20,8 @@ projects=sorted(
 )
 catalog=build_catalog(projects)
 tools={t['id']:t for t in catalog['tools']}
+releases=build_release_catalog(projects,load_release_evidence((ROOT/'data/release-evidence.json').read_text()))
+artifacts={t['id']:t['artifact'] for t in releases['tools']}
 metrics=json.loads((ROOT/'data/metrics.json').read_text())
 assert metrics["schemaVersion"]==1 and set(metrics['projects'])=={p['id'] for p in projects}
 directories=json.loads((ROOT/'data/directories.json').read_text())
@@ -122,6 +125,8 @@ def delta(p,k,days):
 def project_links(p):
     tool=tools[p['id']]
     links={link['url']:link['label'] for link in p['links']}
+    if artifacts[p['id']]:
+        links.pop(artifacts[p['id']]['releaseUrl'], None)
     links.setdefault(tool['documentation'], '开发者文档' if not tool['descriptor'] else '使用指南')
     if tool['descriptor']:
         links.setdefault(tool['descriptor'], 'AI 工具描述 JSON')
@@ -129,6 +134,32 @@ def project_links(p):
                    for url,label in links.items())
 
 catalog_link='<a class="text-link" href="/tool-catalog.json" type="application/json">AI 工具目录 JSON</a>'
+release_link='<a class="text-link" href="/release-catalog.json" type="application/json">离线发布目录 JSON</a>'
+
+def release_section(asset):
+    if not asset:
+        return ''
+    snapshot=''
+    if 'snapshotDate' in asset:
+        date=asset['snapshotDate']
+        snapshot=f'''<p>内含 <time datetime="{date}">{date_label(date)}</time> 固定快照（{asset['snapshotRecords']} 条）。仅供只读查询，比较需另备旧快照。资格与库存请向提供方确认。</p>'''
+    verified=asset['verifiedDate']
+    return f'''<section class="offline" id="offline" aria-labelledby="offline-title">
+      <div>
+        <h2 id="offline-title">离线安装包 <code>{E(asset['tag'])}</code></h2>
+        <p class="quiet"><code>{E(asset['archive'])}</code> · {asset['bytes']:,} 字节</p>
+        <div class="links">
+          <a class="button" href="{E(asset['archiveUrl'])}" aria-label="下载离线包 {E(asset['archive'])}">下载离线包 <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="{E(asset['checksumUrl'])}" aria-label="校验文件 {E(asset['checksum'])}">校验文件</a>
+          <a class="text-link" href="{E(asset['releaseUrl'])}" aria-label="发布页（GitHub）">发布页 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div>
+        <p class="digest">SHA-256 · <time datetime="{verified}">{date_label(verified)}</time> 已核验<code>{asset['sha256']}</code></p>
+        <p>校验值仅用于核对文件完整性，无法证明发布者身份。GitHub 发布版本可能与线上版本不同。请确认权限后手动安装，AI Lab 不会自动调用工具。</p>
+        {snapshot}
+      </div>
+    </section>'''
 
 def icon():
     return '''<svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26"><path fill="currentColor" d="M4 4h9v9H4zM19 4h9v9h-9zM4 19h9v9H4z"/><path fill="currentColor" d="M19 19h9v9h-9z" opacity=".32"/><path stroke="currentColor" stroke-width="1.8" d="M16 8v16M8 16h16"/></svg>'''
@@ -178,6 +209,9 @@ def project_example(p):
 
 def project_card(p):
     category=f'<span>{E(p["index"])} / {E(p["category"])}</span>'
+    asset=artifacts[p['id']]
+    offline=(f'<a href="{href(p)}#offline" aria-label="{E(p["name"])} 离线包 {asset["tag"]}">离线包 {asset["tag"]}</a>'
+             if asset else '')
     return f'''<article class="project" data-project="{E(p['id'])}">
     {preview(p['image'],p['imageAlt'],p['imageCaption'],p['imageWidth'],p['imageHeight'],category)}
     <div class="project-title">
@@ -185,7 +219,7 @@ def project_card(p):
     </div>
     <p class="description">{E(p['description'])}</p>
     <div class="dates"><span>首次上线 <time datetime="{p['launch']}">{date_label(p['launch'])}</time></span>
-      <span>源码最近推送 {pushed(p)}</span></div>
+      <span>源码最近推送 {pushed(p)}</span>{offline}</div>
     <div class="links">
       <a class="button ink" href="{E(p['site'])}" aria-label="打开工具 {E(p['name'])}">打开工具 <span aria-hidden="true">↗</span></a>
       <a class="text-link" href="{E(p['repository'])}" aria-label="{E(p['name'])} GitHub 源码">GitHub <span aria-hidden="true">↗</span></a>
@@ -486,7 +520,7 @@ homepage=f'''<section class="intro">
 </section>
 <section id="experiments" class="section">
   <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2>
-    <div class="links"><small>最新上线优先 · 北京时间</small>{catalog_link}</div></div>
+    <div class="links"><small>最新上线优先 · 北京时间</small>{catalog_link}{release_link}</div></div>
   <div class="projects">{''.join(project_card(p) for p in projects)}</div>
 </section>
 <section id="growth" class="section">
@@ -504,6 +538,8 @@ write(Path('index.html'),layout('AI 辅助产品实验','Power 的公开 AI Lab�
 for p in projects:
     m=metrics['projects'][p['id']]
     attempt=m['latestAttempt']
+    asset=artifacts[p['id']]
+    availability='' if asset else '<span id="offline">暂无已核验的离线安装包。</span>'
     history=m['observations']
     checked=stamp(attempt['observedAt'])
     if status(p)!='ok':
@@ -535,10 +571,11 @@ for p in projects:
         <div class="links">{project_links(p)}</div>
       </div>
       <div><h2>使用限制</h2><ul>{''.join('<li>'+E(c)+'</li>' for c in p['limits'])}</ul>
-        <p class="quiet">{E(GUIDES[p['id']].note)}</p>
-        {catalog_link}
+        <p class="quiet">{E(GUIDES[p['id']].note)}{availability}</p>
+        <div class="links">{catalog_link}{release_link}</div>
       </div>
     </section>
+    {release_section(asset)}
     {project_example(p)}
     {project_traffic(p)}
     <section class="section">
@@ -607,13 +644,16 @@ paths=['/']+[href(p) for p in projects]+['/methodology/']
 write(Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DOMAIN+x+'</loc></url>' for x in paths)+'</urlset>')
 write(Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n')
 write(Path('tool-catalog.json'),json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')
+write(Path('release-catalog.json'),json.dumps(releases,ensure_ascii=False,indent=2)+'\n')
 
 def experiment_link(p):
     tool=tools[p['id']]
+    asset=artifacts[p['id']]
+    release=f'[Offline release {asset["tag"]}]({asset["releaseUrl"]})' if asset else 'No verified offline artifact'
     descriptor=f'[Tool descriptor]({tool["descriptor"]})' if tool['descriptor'] else 'Documentation only, no verified descriptor'
     return (f'- [{p["name"]}]({tool["projectPage"]}): {p["english"]} '
             f'[Live tool]({tool["site"]}), [source]({tool["repository"]}), '
-            f'[documentation]({tool["documentation"]}). {descriptor}.\n')
+            f'[documentation]({tool["documentation"]}). {descriptor}. {release}.\n')
 
 write(Path('llms.txt'),f'''# Power AI Lab
 
@@ -621,6 +661,7 @@ Public AI-assisted product experiments. Verified repository metrics are distinct
 
 ## Tool discovery
 - [Task and tool catalog (JSON)]({DOMAIN}/tool-catalog.json): Match tasks to browser, local CLI or local MCP workflows. Check network access, writes and limitations before use.
+- [Offline release catalog (JSON)]({DOMAIN}/release-catalog.json): GitHub source releases, archives, checksums and verification dates. SHA-256 checks integrity only. Review permissions before manual installation. No automatic dispatch.
 - Discovery only. AI Lab does not host remote MCP, install tools or run them. Confirm details with each product's documentation and published descriptor where available. Source changes may precede deployment.
 
 ## Experiments

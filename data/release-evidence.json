@@ -1,0 +1,54 @@
+[
+  {
+    "id": "inkbook",
+    "repo": "inkbook",
+    "version": "0.2.1",
+    "archive": "inkbook-reflow-0.2.1.tgz",
+    "bytes": 19358,
+    "checksum": "SHA256SUMS",
+    "sha256": "9f69eb2c195f9f8e6d1c69e5f5256a9ca419fed3f3f8d2105f4ae1b3595e9548",
+    "verifiedDate": "2026-12-30"
+  },
+  {
+    "id": "pcbart-reference",
+    "repo": "pcbart-reference",
+    "version": "0.1.1",
+    "archive": "pcbart-reference-0.1.1.tgz",
+    "bytes": 76885,
+    "checksum": "pcbart-reference-0.1.1.tgz.sha256",
+    "sha256": "8efd9b56c5164d8dc6f67be619c49982fa3287d5ecfdfe5c5afe3bd4b30a7923",
+    "verifiedDate": "2026-12-31"
+  },
+  {
+    "id": "cyberegg",
+    "repo": "cyberegg-directory",
+    "version": "0.2.1",
+    "archive": "cyberegg-directory-0.2.1.tgz",
+    "bytes": 22255,
+    "checksum": "cyberegg-directory-0.2.1.tgz.sha256",
+    "sha256": "0df10987a2056cc85357f18dd8fc504055f7a89672aa2c03d339766abad82a45",
+    "verifiedDate": "2026-12-31",
+    "snapshotDate": "2026-12-30",
+    "snapshotRecords": 23
+  },
+  {
+    "id": "geo-inspector",
+    "repo": "geo-inspector",
+    "version": "0.1.1",
+    "archive": "geo-inspector-0.1.1.tgz",
+    "bytes": 750227,
+    "checksum": "geo-inspector-0.1.1.tgz.sha256",
+    "sha256": "0e00ddff51cbe0cc636ebed0ab9ac55cf7f5f64c5936173b61f0f41b20843236",
+    "verifiedDate": "2026-12-31"
+  },
+  {
+    "id": "testtrace",
+    "repo": "testtrace",
+    "version": "0.2.0",
+    "archive": "testtrace-0.2.0.tgz",
+    "bytes": 28090,
+    "checksum": "testtrace-0.2.0.tgz.sha256",
+    "sha256": "91f76c323069c875a670fa20108fd1dcf9832cb03b28007ec4b3e4b41848b6ca",
+    "verifiedDate": "2026-12-31"
+  }
+]
