@@ -275,6 +275,10 @@
       {
         "label": "格式范围与验证",
         "url": "https://testtrace.wiki-power.com/formats"
+      },
+      {
+        "label": "CLI / MCP v0.2.0 校验安装包（GitHub）",
+        "url": "https://github.com/linyuxuanlin/testtrace/releases/tag/v0.2.0"
       }
     ],
     "themes": [
