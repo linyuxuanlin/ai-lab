@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "source": "https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/",
-  "observedAt": "2026-12-30T04:59:57Z",
+  "observedAt": "2026-12-30T05:54:31Z",
   "windowStart": "2026-12-23T00:00:00Z",
-  "windowEnd": "2026-12-30T04:59:00Z",
+  "windowEnd": "2026-12-30T05:54:00Z",
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "scope": "RUM page loads and visits; adaptive sampling may estimate counts and miss rare observations. Not unique humans; owner and QA may be included",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 24,
-      "visits": 24,
+      "pageviews": 26,
+      "visits": 26,
       "referrals": {
-        "direct": 24,
+        "direct": 26,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -29,8 +29,8 @@
         },
         {
           "date": "2026-12-30",
-          "pageviews": 5,
-          "visits": 5,
+          "pageviews": 7,
+          "visits": 7,
           "sampleIntervalMax": 1
         }
       ],
@@ -46,14 +46,14 @@
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "pageviews": 30,
-      "visits": 10,
+      "pageviews": 31,
+      "visits": 11,
       "referrals": {
         "direct": 8,
         "search": 0,
         "ai": 0,
         "social": 0,
-        "internal": 2,
+        "internal": 3,
         "other": 0
       },
       "daily": [
@@ -65,8 +65,8 @@
         },
         {
           "date": "2026-12-30",
-          "pageviews": 1,
-          "visits": 1,
+          "pageviews": 2,
+          "visits": 2,
           "sampleIntervalMax": 1
         }
       ],
@@ -82,14 +82,14 @@
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
-      "pageviews": 12,
-      "visits": 10,
+      "pageviews": 13,
+      "visits": 11,
       "referrals": {
         "direct": 8,
         "search": 0,
         "ai": 0,
         "social": 0,
-        "internal": 2,
+        "internal": 3,
         "other": 0
       },
       "daily": [
@@ -97,6 +97,12 @@
           "date": "2026-12-29",
           "pageviews": 12,
           "visits": 10,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 1,
+          "visits": 1,
           "sampleIntervalMax": 1
         }
       ],
