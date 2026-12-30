@@ -40,6 +40,10 @@
       {
         "label": "质量说明",
         "url": "https://inkbook.wiki-power.com/quality"
+      },
+      {
+        "label": "CLI / MCP v0.2.1 校验安装包",
+        "url": "https://github.com/linyuxuanlin/inkbook/releases/tag/v0.2.1"
       }
     ],
     "themes": [
