@@ -3,21 +3,21 @@
   "status": "ok",
   "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
-  "observedAt": "2026-12-30T05:54:35Z",
-  "windowStart": "2026-12-29T05:54:00Z",
-  "windowEnd": "2026-12-30T05:54:00Z",
+  "observedAt": "2026-12-30T06:54:29Z",
+  "windowStart": "2026-12-29T06:54:00Z",
+  "windowEnd": "2026-12-30T06:54:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 303,
-      "edgeVisits": 265,
-      "sampleIntervalMax": 1.0033112582781456
+      "htmlResponses": 174,
+      "edgeVisits": 160,
+      "sampleIntervalMax": 1
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 373,
-      "edgeVisits": 344,
-      "sampleIntervalMax": 1.0026881720430108
+      "htmlResponses": 379,
+      "edgeVisits": 350,
+      "sampleIntervalMax": 1.0026455026455026
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
@@ -27,8 +27,8 @@
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 131,
-      "edgeVisits": 129,
+      "htmlResponses": 105,
+      "edgeVisits": 103,
       "sampleIntervalMax": 1
     },
     "job-radar.wiki-power.com": {
@@ -39,15 +39,15 @@
     },
     "opportunity.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 49,
-      "edgeVisits": 49,
+      "htmlResponses": 47,
+      "edgeVisits": 47,
       "sampleIntervalMax": 1
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 388,
-      "edgeVisits": 383,
-      "sampleIntervalMax": 1.0319148936170213
+      "htmlResponses": 334,
+      "edgeVisits": 329,
+      "sampleIntervalMax": 1.0372670807453417
     },
     "photo-workbench.wiki-power.com": {
       "status": "observed",
@@ -57,9 +57,9 @@
     },
     "resale-kit.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 129,
-      "edgeVisits": 129,
-      "sampleIntervalMax": 1.084033613445378
+      "htmlResponses": 132,
+      "edgeVisits": 132,
+      "sampleIntervalMax": 1.0819672131147542
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
