@@ -99,6 +99,49 @@ class BuildTests(unittest.TestCase):
         self.assertEqual([p['id'] for p in json.loads((self.public/'data.json').read_text())['projects']],expected)
         self.assertIn('最新上线优先',home)
 
+    def test_catalog_routes_and_reproducible_output(self):
+        home = self.build()
+        path = self.public / 'tool-catalog.json'
+        original = path.read_bytes()
+        catalog = json.loads(original)
+        llms = (self.public / 'llms.txt').read_text()
+        growth = json.loads((self.public / 'data.json').read_text())
+        self.assertEqual(set(growth), {'projects', 'directories', 'metrics', 'traffic', 'edgeTraffic', 'search'})
+        self.assertEqual(growth['metrics'], self.metrics)
+        self.assertEqual([t['id'] for t in catalog['tools']], [p['id'] for p in growth['projects']])
+        self.assertIn(f']({DOMAIN}/tool-catalog.json)', llms)
+        self.assertIn('does not host remote MCP', llms)
+        self.assertIn(f']({DOMAIN}/data.json)', llms)
+        self.assertNotIn('pcbart.wiki-power.com/ai-tool.json', llms)
+        link = 'href="/tool-catalog.json" type="application/json">AI 工具目录 JSON</a>'
+        self.assertIn(link, home.split('id="experiments"')[1].split('class="projects"')[0])
+        for tool in catalog['tools']:
+            route = f'/projects/{tool["id"]}/'
+            page = (self.public / route.lstrip('/') / 'index.html').read_text()
+            self.assertEqual(tool['projectPage'], DOMAIN + route)
+            self.assertIn(f'rel="canonical" href="{tool["projectPage"]}"', page)
+            self.assertIn(link, page)
+            entry = next(line for line in llms.splitlines() if f']({tool["projectPage"]})' in line)
+            for key in ('site', 'repository', 'documentation', 'descriptor'):
+                url = tool[key]
+                if url is None:
+                    self.assertNotIn('ai-tool.json', page)
+                    self.assertIn('暂无已核验的工具描述文件', page)
+                    self.assertIn('Documentation only', entry)
+                    continue
+                self.assertIn(f']({url})', entry)
+                self.assertIn(f'href="{url}"', page)
+                if key in ('descriptor', 'documentation'):
+                    self.assertEqual(page.count(f'href="{url}"'), 1)
+        # Neither project input order nor changes to counters affect the catalog.
+        projects = self.root / 'data/projects.json'
+        projects.write_text(json.dumps(list(reversed(json.loads(projects.read_text())))))
+        self.first['observations'][-1]['stars'] += 1
+        path.unlink()
+        self.build()
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual((self.public / 'llms.txt').read_text(), llms)
+
     def test_experiment_navigation_and_real_previews(self):
         home = self.build()
         self.assertIn('class="button primary" href="#experiments">浏览实验', home)

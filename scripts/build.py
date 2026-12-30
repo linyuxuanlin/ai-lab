@@ -6,8 +6,9 @@ from traffic_snapshot import EDGE, load_snapshot, unavailable
 from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 from refresh import validate_projects, COUNTERS, SH
+from tool_catalog import DOMAIN, GUIDES, build_catalog, href
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'public'; DOMAIN='https://ai-lab.wiki-power.com'
+OUT=ROOT/'public'
 E=lambda s:html.escape(str(s),quote=True)
 # Newest first, preserving stable project numbers as the same-day launch sequence.
 # Do not use source push time: maintenance of an existing project must not reorder it.
@@ -16,6 +17,8 @@ projects=sorted(
     key=lambda p: (datetime.fromisoformat(p['launch']), int(p['index'])),
     reverse=True,
 )
+catalog=build_catalog(projects)
+tools={t['id']:t for t in catalog['tools']}
 metrics=json.loads((ROOT/'data/metrics.json').read_text())
 assert metrics["schemaVersion"]==1 and set(metrics['projects'])=={p['id'] for p in projects}
 directories=json.loads((ROOT/'data/directories.json').read_text())
@@ -116,7 +119,17 @@ def delta(p,k,days):
         return '基线不足'
     change=last[k]-prior[k]
     return f"{change:+d}" if change else '0'
-def href(p):return '/projects/'+p['id']+'/'
+def project_links(p):
+    tool=tools[p['id']]
+    links={link['url']:link['label'] for link in p['links']}
+    links.setdefault(tool['documentation'], '开发者文档' if not tool['descriptor'] else '使用指南')
+    if tool['descriptor']:
+        links.setdefault(tool['descriptor'], 'AI 工具描述 JSON')
+    return ''.join(f'<a class="text-link" href="{E(url)}">{E(label)} <span aria-hidden="true">↗</span></a>'
+                   for url,label in links.items())
+
+catalog_link='<a class="text-link" href="/tool-catalog.json" type="application/json">AI 工具目录 JSON</a>'
+
 def icon():
     return '''<svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26"><path fill="currentColor" d="M4 4h9v9H4zM19 4h9v9h-9zM4 19h9v9H4z"/><path fill="currentColor" d="M19 19h9v9h-9z" opacity=".32"/><path stroke="currentColor" stroke-width="1.8" d="M16 8v16M8 16h16"/></svg>'''
 def layout(title,desc,path,body,schema=None):
@@ -472,7 +485,8 @@ homepage=f'''<section class="intro">
   </div>
 </section>
 <section id="experiments" class="section">
-  <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2><small>最新上线优先 · 北京时间</small></div>
+  <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2>
+    <div class="links"><small>最新上线优先 · 北京时间</small>{catalog_link}</div></div>
   <div class="projects">{''.join(project_card(p) for p in projects)}</div>
 </section>
 <section id="growth" class="section">
@@ -518,9 +532,12 @@ for p in projects:
     <section class="detail-info">
       <div><h2>主要功能</h2>
         <ul>{''.join('<li>'+E(c)+'</li>' for c in p['capabilities'])}</ul>
-        <div class="links">{''.join('<a class="text-link" href="'+E(l['url'])+'">'+E(l['label'])+' <span aria-hidden="true">↗</span></a>' for l in p['links'])}</div>
+        <div class="links">{project_links(p)}</div>
       </div>
-      <div><h2>使用限制</h2><ul>{''.join('<li>'+E(c)+'</li>' for c in p['limits'])}</ul></div>
+      <div><h2>使用限制</h2><ul>{''.join('<li>'+E(c)+'</li>' for c in p['limits'])}</ul>
+        <p class="quiet">{E(GUIDES[p['id']].note)}</p>
+        {catalog_link}
+      </div>
     </section>
     {project_example(p)}
     {project_traffic(p)}
@@ -589,7 +606,34 @@ write(Path('methodology/index.html'),layout('增长数据口径','查看 AI Lab 
 paths=['/']+[href(p) for p in projects]+['/methodology/']
 write(Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DOMAIN+x+'</loc></url>' for x in paths)+'</urlset>')
 write(Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n')
-write(Path('llms.txt'),'# Power AI Lab\n\nPublic AI-assisted product experiments. Verified repository metrics are distinct from adoption.\n\n## Experiments\n'+''.join(f'- [{p["name"]}]({DOMAIN+href(p)}): {p["english"]} [Live tool]({p["site"]}), [source]({p["repository"]}).\n' for p in projects)+'\n## Research directories\n'+''.join(f'- [{d["name"]}]({d["site"]}): public research archive, distinct from product experiments.\n' for d in directories)+'\n## Data\n- [Growth observations]('+DOMAIN+'/#growth)\n- [Methodology]('+DOMAIN+'/methodology/)\n- [Raw snapshots]('+DOMAIN+'/data.json)\nIndependent 24-hour edge visits and HTTP 200 HTML responses may include crawlers. Do not combine with browser counts. Google reports cover only the listed host group and do not establish AI citations. Traffic snapshots contain aggregate Cloudflare RUM visits and page loads (adaptive sampling may estimate totals and miss rare traffic; not unique users, may include owner/QA). Verified tool completions and revenue are unmeasured.\n')
+write(Path('tool-catalog.json'),json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')
+
+def experiment_link(p):
+    tool=tools[p['id']]
+    descriptor=f'[Tool descriptor]({tool["descriptor"]})' if tool['descriptor'] else 'Documentation only, no verified descriptor'
+    return (f'- [{p["name"]}]({tool["projectPage"]}): {p["english"]} '
+            f'[Live tool]({tool["site"]}), [source]({tool["repository"]}), '
+            f'[documentation]({tool["documentation"]}). {descriptor}.\n')
+
+write(Path('llms.txt'),f'''# Power AI Lab
+
+Public AI-assisted product experiments. Verified repository metrics are distinct from adoption.
+
+## Tool discovery
+- [Task and tool catalog (JSON)]({DOMAIN}/tool-catalog.json): Match tasks to browser, local CLI or local MCP workflows. Check network access, writes and limitations before use.
+- Discovery only. AI Lab does not host remote MCP, install tools or run them. Confirm details with each product's documentation and published descriptor where available. Source changes may precede deployment.
+
+## Experiments
+{''.join(experiment_link(p) for p in projects)}
+## Research directories
+{''.join(f'- [{d["name"]}]({d["site"]}): public research archive, distinct from product experiments.' for d in directories)}
+
+## Data
+- [Growth observations]({DOMAIN}/#growth)
+- [Methodology]({DOMAIN}/methodology/)
+- [Raw snapshots]({DOMAIN}/data.json)
+Independent 24-hour edge visits and HTTP 200 HTML responses may include crawlers. Do not combine with browser counts. Google reports cover only the listed host group and do not establish AI citations. Traffic snapshots contain aggregate Cloudflare RUM visits and page loads (adaptive sampling may estimate totals and miss rare traffic; not unique users, may include owner/QA). Verified tool completions and revenue are unmeasured.
+''')
 write(Path('data.json'),json.dumps({'projects':projects,'directories':directories,'metrics':metrics,'traffic':traffic,'edgeTraffic':edge,'search':search},ensure_ascii=False,indent=2)+'\n')
 write(Path('icon.svg'),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#ffcc00"/><g transform="translate(4 4)">'+icon().split('>')[1].split('</svg')[0]+'</g></svg>' if False else '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#fc0"/><path fill="#201c18" d="M8 8h9v9H8zm15 0h9v9h-9zM8 23h9v9H8zm15 0h9v9h-9z"/><path stroke="#201c18" stroke-width="2" d="M20 12v16M12 20h16"/></svg>')
 shutil.copyfile(ROOT/'src/style.css',OUT/'style.css')

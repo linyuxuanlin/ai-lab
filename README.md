@@ -14,6 +14,14 @@ python3 -m http.server 18770 --bind 127.0.0.1 --directory public
 Optional http transport: AI_LAB_HTTP_PROXY for a local HTTP proxy, GITHUB_TOKEN for extra public API rate limit; never store tokens. No private traffic endpoints. Every project in data/projects.json is explicitly public and verified. Add projects only after public verification; include only safe factual descriptions and own public assets. Refresh verifies public repo identity, stores allowlisted safe fields and one successful sample per Shanghai calendar date, and marks failures unavailable while preserving the last successful sample. Build does not fabricate dates/values or turn missing adoption into zero. Open issue counter includes open PRs; release count is published releases (including prerelease), excludes draft. Difference only shown with matching exact calendar-date baseline. Local site does not capture traffic; users/visits/revenue unavailable.
 Research directories are separate from public product experiments. The Opportunity archive is linked without modifying its noindex setting. Only its public aggregate record count is read and retained; individual research records, private repository details, website use and revenue are not copied. A failed directory refresh preserves the prior successful count internally and marks the current count unavailable.
 
+## Tool discovery
+
+The offline build generates `/tool-catalog.json` in the same launch order as the experiment directory. Follow the link in `/llms.txt` or on a product page. Each entry in `tools` links to the AI Lab page, product site, repository, documentation and, where verified, the public descriptor. Growth observations stay in `/data.json`.
+
+Match `tasks[].fit` and `interfaces`, then review `network`, `writes` and the product's `limitations`. For example, GEO Inspector can inspect supplied files offline or send public HTTPS requests during a live audit. Effects describe processing after setup and page load. `no-upload` covers input transfers only. Treat `unknown` as requiring review. A null `mcpTools` supplies no operation names for that task. AI Lab provides discovery only, with no remote MCP service, installation or execution.
+
+Maintain the reviewed routes and task summaries in `scripts/tool_catalog.py`. Check the published product and descriptor before changing them. Repository changes can precede deployment. PCB Art Reference uses its developer guide with a null descriptor. Keep commands, client configuration, metrics and local paths out of the catalog. The build and tests require no descriptor downloads.
+
 ## Local browser checks
 ```
 PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node scripts/browser-smoke.cjs http://127.0.0.1:18770/
