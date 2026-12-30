@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "source": "https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/",
-  "observedAt": "2026-12-29T23:54:09Z",
-  "windowStart": "2026-12-22T00:00:00Z",
-  "windowEnd": "2026-12-29T23:54:00Z",
+  "observedAt": "2026-12-30T00:55:24Z",
+  "windowStart": "2026-12-23T00:00:00Z",
+  "windowEnd": "2026-12-30T00:55:00Z",
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "scope": "RUM page loads and visits; adaptive sampling may estimate counts and miss rare observations. Not unique humans; owner and QA may be included",
@@ -29,7 +29,14 @@
         }
       ],
       "sampleIntervalMax": 1,
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-29",
+          "pageviews": 19,
+          "visits": 19,
+          "sampleIntervalMax": 1
+        }
+      ]
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
@@ -52,7 +59,14 @@
         }
       ],
       "sampleIntervalMax": 1.1111111111111112,
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-29",
+          "pageviews": 29,
+          "visits": 9,
+          "sampleIntervalMax": 1.1111111111111112
+        }
+      ]
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
@@ -75,7 +89,14 @@
         }
       ],
       "sampleIntervalMax": 1,
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-29",
+          "pageviews": 12,
+          "visits": 10,
+          "sampleIntervalMax": 1
+        }
+      ]
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
@@ -98,7 +119,14 @@
         }
       ],
       "sampleIntervalMax": 1,
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-29",
+          "pageviews": 10,
+          "visits": 8,
+          "sampleIntervalMax": 1
+        }
+      ]
     },
     "job-radar.wiki-power.com": {
       "status": "no-observations",
@@ -159,7 +187,14 @@
         }
       ],
       "sampleIntervalMax": 1,
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-29",
+          "pageviews": 18,
+          "visits": 9,
+          "sampleIntervalMax": 1
+        }
+      ]
     },
     "photo-workbench.wiki-power.com": {
       "status": "no-observations",
@@ -198,7 +233,14 @@
         }
       ],
       "sampleIntervalMax": 1,
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-29",
+          "pageviews": 9,
+          "visits": 9,
+          "sampleIntervalMax": 1
+        }
+      ]
     }
   },
   "status": "ok"
