@@ -2,16 +2,16 @@
 """Read Cloudflare RUM aggregate browser measurements for allowlisted project hosts.
 Never store raw referrer hosts, visitors, credentials, URLs, or IPs in public data.
 """
-import argparse, json, os, re, math
+import argparse, json, os, re
 from cloudflare_read import AnalyticsReader, ReadFailure, diagnose
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
-from refresh import atomic_write, validate_projects, SH, timestamp
+from refresh import atomic_write, validate_projects, timestamp
+from traffic_snapshot import (CATEGORIES, HISTORY_DAYS, RUM, check_counts, check_sample,
+                              previous_success, rum_day, rum_start, unavailable, utc_window)
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE='https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/'
-SCOPE='RUM page loads and visits; adaptive sampling may estimate counts and miss rare observations. Not unique humans; owner and QA may be included'
-CATEGORIES=('direct','search','ai','social','internal','other')
+SOURCE, SCOPE = RUM['source'], RUM['scope']
 QUERY='''query($account: string!, $filter: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!) {viewer {accounts(filter:{accountTag:$account}) {rumPageloadEventsAdaptiveGroups(limit:5000,filter:$filter,orderBy:[count_DESC]) { count avg { sampleInterval } sum { visits } dimensions {requestHost refererHost date} }}}}'''
 
 def bucket(ref, host):
@@ -26,26 +26,36 @@ def bucket(ref, host):
 def sample_interval(row):
     value=row.get('avg',{}).get('sampleInterval')
     if value is None:return None
-    if type(value) not in (int,float) or not math.isfinite(value) or value<1:raise ValueError('invalid sample interval')
+    check_sample(value)
     return value
 
 def normalize(rows, hosts, start, end, observed_at):
     if not isinstance(rows,list) or len(rows)>=5000:raise ValueError('incomplete or invalid aggregation')
+    begin,finish=utc_window(start,end)
+    seen=set()
     result={host:{'status':'no-observations','pageviews':None,'visits':None,'referrals':None,'daily':[]} for host in hosts}
     for row in rows:
         d=row['dimensions']; h=d['requestHost']; date=d['date']; count=row['count']; visits=row['sum']['visits']
-        if h not in result or type(count) is not int or count<0 or type(visits) is not int or visits<0 or visits>count or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date):raise ValueError('invalid measurement')
+        rum_day(date,begin,finish)
+        ref=d['refererHost']
+        if ref is not None and not isinstance(ref,str):raise ValueError('invalid referrer')
+        # Check the query dimensions before collapsing distinct referrers into buckets.
+        group=(h,ref or '',date)
+        check_counts(visits,count)
+        if h not in result or group in seen:
+            raise ValueError('invalid or repeated measurement')
+        seen.add(group)
         r=result[h]
         interval=sample_interval(row)
         if r['status']=='no-observations':r.update(status='observed',pageviews=0,visits=0,referrals={c:0 for c in CATEGORIES},daily=[])
         if interval is not None:r['sampleIntervalMax']=max(r.get('sampleIntervalMax',1),interval)
-        r['pageviews']+=count;r['visits']+=visits;r['referrals'][bucket(d['refererHost'] or '',h)]+=visits
+        r['pageviews']+=count;r['visits']+=visits;r['referrals'][bucket(ref or '',h)]+=visits
         point=next((x for x in r['daily'] if x['date']==date),None)
         if point is None:point={'date':date,'pageviews':0,'visits':0};r['daily'].append(point)
         if interval is not None:point['sampleIntervalMax']=max(point.get('sampleIntervalMax',1),interval)
         point['pageviews']+=count;point['visits']+=visits
     for r in result.values():r['daily'].sort(key=lambda x:x['date'])
-    return {'schemaVersion':1,'source':SOURCE,'observedAt':observed_at,'windowStart':start,'windowEnd':end,'dailyTimeZone':'UTC','botFilter':'Cloudflare bot=0','scope':SCOPE,'hosts':result}
+    return dict(RUM,schemaVersion=1,observedAt=observed_at,windowStart=start,windowEnd=end,hosts=result)
 
 def fetch(account,reader,hosts,start,end):
     payload={'query':QUERY,'variables':{'account':account,'filter':{'datetime_geq':start,'datetime_lt':end,'requestHost_in':hosts,'bot':0}}}
@@ -64,7 +74,7 @@ def fetch_with_precision(account,token,hosts,start,end):
     if not any((sample_interval(row) or 1)>1 for row in rows):return rows
     # Adaptive sampling can miss very small sites. Shorter windows typically
     # reduce it; keep exact time bounds and report any residual sampling.
-    begin=datetime.fromisoformat(start.replace('Z','+00:00'));finish=datetime.fromisoformat(end.replace('Z','+00:00'))
+    begin,finish=utc_window(start,end)
     # Sequential reads stop on the first failure and share the initial retry budget.
     daily=[]
     while begin<finish:
@@ -84,15 +94,14 @@ def main():
     projects=validate_projects(json.loads((ROOT/'data/projects.json').read_text()))
     hosts=sorted(set([urlsplit(p['site']).hostname for p in projects]+['ai-lab.wiki-power.com','opportunity.wiki-power.com']))
     if any(not re.fullmatch(r'[a-z0-9-]+\.wiki-power\.com',h) for h in hosts):raise SystemExit('Unexpected hostname')
-    now=datetime.now(timezone.utc).replace(second=0,microsecond=0);start=(now-timedelta(days=7)).replace(hour=0,minute=0)
+    now=datetime.now(timezone.utc).replace(second=0,microsecond=0);start=rum_start(now)
     # Retain chronological observations as returned; no extrapolation or fabricated zero for missing hosts.
     ts=lambda x:x.isoformat(timespec='seconds').replace('+00:00','Z')
     path=ROOT/'data/traffic.json'
     try:
         result=normalize(fetch_with_precision(args.account_id,token,hosts,ts(start),ts(now)),hosts,ts(start),ts(now),timestamp());result['status']='ok'
-        old=json.loads(path.read_text()) if path.exists() else {}
-        old=old if old.get('status')=='ok' else old.get('lastSuccessfulObservation',{})
-        today=now.date().isoformat(); cutoff=(now.date()-timedelta(days=90)).isoformat()
+        old=previous_success(path,'rum',hosts,result['observedAt']) or {}
+        today=now.date().isoformat(); cutoff=(now.date()-timedelta(days=HISTORY_DAYS)).isoformat()
         for h,r in result['hosts'].items():
             previous=old.get('hosts',{}).get(h,{})
             history={x['date']:x for x in previous.get('history',[]) if cutoff<=x['date']<today}
@@ -101,10 +110,9 @@ def main():
             r['history']=sorted(history.values(),key=lambda x:x['date'])
     except (ReadFailure,ValueError,KeyError,TypeError,AttributeError,OverflowError) as exc:
         diagnose('RUM',exc)
-        old=json.loads(path.read_text()) if path.exists() else {}
-        result={'schemaVersion':1,'source':SOURCE,'status':'unavailable','observedAt':timestamp(),'windowStart':None,'windowEnd':None,'dailyTimeZone':'UTC','botFilter':'Cloudflare bot=0','scope':SCOPE,'hosts':{h:{'status':'unavailable','pageviews':None,'visits':None,'referrals':None,'daily':[]} for h in hosts}}
-        if old.get('status')=='ok':result['lastSuccessfulObservation']=old
-        elif old.get('lastSuccessfulObservation'):result['lastSuccessfulObservation']=old['lastSuccessfulObservation']
+        result=unavailable('rum',hosts,timestamp())
+        old=previous_success(path,'rum',hosts,result['observedAt'])
+        if old:result['lastSuccessfulObservation']=old
     atomic_write(path,result)
     for h,r in result['hosts'].items(): print(h,r['status'],r['visits'],r['pageviews'])
     return 0 if result['status']=='ok' else 1

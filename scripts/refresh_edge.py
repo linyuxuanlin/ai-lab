@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Read aggregate HTML request counts for the permitted public zone+hosts. No client IDs/paths."""
-import argparse, json, math, os, re
+import argparse, json, os, re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 from cloudflare_read import AnalyticsReader, ReadFailure, diagnose
 from refresh import atomic_write, validate_projects, timestamp
+from traffic_snapshot import EDGE, check_counts, check_sample, previous_success, unavailable
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE='https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/'
-SCOPE='HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.'
+SOURCE, SCOPE = EDGE['source'], EDGE['scope']
 ZONE='wiki-power.com'
 QUERY='''query($zone:string!, $filter: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject!) {viewer {zones(filter:{zoneTag:$zone}) {httpRequestsAdaptiveGroups(limit:100,filter:$filter,orderBy:[count_DESC]) {count avg {sampleInterval} sum {visits} dimensions {clientRequestHTTPHost edgeResponseContentTypeName}}}}}'''
 def normalize(rows,hosts,start,end,at):
@@ -17,9 +17,11 @@ def normalize(rows,hosts,start,end,at):
     seen=set()
     for row in rows:
         d=row['dimensions']; h=d['clientRequestHTTPHost'];count=row['count'];visits=row['sum']['visits'];sample=row.get('avg',{}).get('sampleInterval')
-        if h not in data or h in seen or d['edgeResponseContentTypeName']!='html' or type(count) is not int or type(visits) is not int or not 0<=visits<=count or type(sample) not in (int,float) or not math.isfinite(sample) or sample<1:raise ValueError('invalid edge aggregate')
+        if h not in data or h in seen or d['edgeResponseContentTypeName']!='html':raise ValueError('invalid edge aggregate')
+        check_counts(visits,count)
+        check_sample(sample)
         seen.add(h);data[h]={'status':'observed','htmlResponses':count,'edgeVisits':visits,'sampleIntervalMax':sample}
-    return {'schemaVersion':1,'status':'ok','source':SOURCE,'scope':SCOPE,'observedAt':at,'windowStart':start,'windowEnd':end,'hosts':data}
+    return dict(EDGE,schemaVersion=1,status='ok',observedAt=at,windowStart=start,windowEnd=end,hosts=data)
 def collect(token, account, hosts, start,end):
     reader=AnalyticsReader('Edge',token)
     z=reader.read('zones?name=wiki-power.com')
@@ -46,10 +48,9 @@ def main():
     try:result=normalize(collect(token,args.account_id,hosts,ts(begin),ts(finish)),hosts,ts(begin),ts(finish),timestamp())
     except (ReadFailure,ValueError,KeyError,TypeError,AttributeError,OverflowError) as exc:
         diagnose('Edge',exc)
-        old=json.loads(path.read_text()) if path.exists() else {}
-        result={'schemaVersion':1,'status':'unavailable','source':SOURCE,'scope':SCOPE,'observedAt':timestamp(),'windowStart':None,'windowEnd':None,'hosts':{h:{'status':'unavailable','htmlResponses':None,'edgeVisits':None,'sampleIntervalMax':None} for h in hosts}}
-        if old.get('status')=='ok':result['lastSuccessfulObservation']=old
-        elif old.get('lastSuccessfulObservation'):result['lastSuccessfulObservation']=old['lastSuccessfulObservation']
+        result=unavailable('edge',hosts,timestamp())
+        old=previous_success(path,'edge',hosts,result['observedAt'])
+        if old:result['lastSuccessfulObservation']=old
     atomic_write(path,result)
     for h,r in result['hosts'].items():print(h,r['status'],r['htmlResponses'],r['edgeVisits'],r['sampleIntervalMax'])
     return int(result['status']!='ok')

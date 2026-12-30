@@ -12,6 +12,28 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = 'https://ai-lab.wiki-power.com'
+sys.path.insert(0, str(ROOT / 'scripts'))
+from traffic_snapshot import RUM, EDGE, unavailable
+
+HOST = 'inkbook.wiki-power.com'
+FAILED_AT = '2026-12-30T02:00:00Z'
+FILES = {'rum': 'traffic', 'edge': 'edge-traffic'}
+
+
+def success(kind):
+    if kind == 'rum':
+        row = dict(status='observed', visits=23456, pageviews=34567, sampleIntervalMax=1,
+                   referrals=dict(direct=23450, search=5, ai=1, social=0, internal=0, other=0),
+                   daily=[dict(date='2026-12-29', visits=23456, pageviews=34567, sampleIntervalMax=1)],
+                   history=[])
+        return dict(RUM, schemaVersion=1, status='ok', observedAt='2026-12-29T16:55:00Z',
+                    windowStart='2026-12-22T00:00:00Z', windowEnd='2026-12-29T16:53:00Z',
+                    hosts={HOST: row})
+    return dict(EDGE, schemaVersion=1, status='ok', observedAt='2026-12-29T16:54:00Z',
+                windowStart='2026-12-28T16:53:00Z', windowEnd='2026-12-29T16:53:00Z',
+                hosts={HOST: dict(status='observed', edgeVisits=0, htmlResponses=98765, sampleIntervalMax=1.01),
+                       'job-radar.wiki-power.com': dict(status='no-observations', edgeVisits=None,
+                                                       htmlResponses=None, sampleIntervalMax=None)})
 
 
 class BuildTests(unittest.TestCase):
@@ -196,60 +218,126 @@ class BuildTests(unittest.TestCase):
                 prefix = '≈' if row['sampleIntervalMax']>1 else ''
                 self.assertIn(f'<td>{prefix}{row["edgeVisits"]}</td><td>{prefix}{row["htmlResponses"]}</td>', detail)
 
-    def edge_success_fixture(self, path):
-        # Exercise success and malformed-success cases even when the real collector
-        # is temporarily unavailable. Keep the real snapshot in other tests.
-        data = json.loads(path.read_text())
-        data.pop('lastSuccessfulObservation', None)
-        data.update(status='ok', observedAt='2026-12-29T16:54:00Z',
-                    windowStart='2026-12-28T16:53:00Z', windowEnd='2026-12-29T16:53:00Z')
-        data['hosts'] = {h: dict(status='observed', edgeVisits=2, htmlResponses=3,
-                                sampleIntervalMax=1) for h in data['hosts']}
-        return data
+    def outage(self, kind, old, at=FAILED_AT):
+        failed = unavailable(kind, [HOST], at)
+        if old is not None:
+            failed['lastSuccessfulObservation'] = old
+        (self.root / f'data/{FILES[kind]}.json').write_text(json.dumps(failed))
 
-    def test_rum_stale_snapshot_only_displays_in_labeled_fallback(self):
-        path=self.root/'data/traffic.json';prev=json.loads(path.read_text())
-        prev=prev if prev['status']=='ok' else prev['lastSuccessfulObservation']
-        prev['hosts']['inkbook.wiki-power.com'].update(status='observed',visits=23456,pageviews=34567,
-            referrals={'direct':23456,'search':0,'ai':0,'social':0,'internal':0,'other':0},sampleIntervalMax=1)
-        failed=dict(prev,status='unavailable',windowStart=None,windowEnd=None,lastSuccessfulObservation=prev,
-            hosts={h:dict(status='unavailable',visits=None,pageviews=None,referrals=None,daily=[]) for h in prev['hosts']})
-        path.write_text(json.dumps(failed));home=self.build()
-        self.assertIn('历史数据 · 非当前',home)
-        self.assertNotIn('34567',home.split('class="stale-observation"',1)[0])
-        self.assertIn('34567',home.split('class="stale-observation"',1)[1])
-        detail=(self.public/'projects/inkbook/index.html').read_text()
-        self.assertIn('34567',detail.split('class="stale-observation"',1)[1])
-        failed.pop('lastSuccessfulObservation')
-        path.write_text(json.dumps(failed))
-        home=self.build();self.assertNotIn('34567',home)
-        self.assertNotIn('class="stale-observation"',home)
+    def assert_outages(self, expected):
+        home = self.build()
+        detail = (self.public / 'projects/inkbook/index.html').read_text()
+        data = json.loads((self.public / 'data.json').read_text())
+        self.assertIn('访问次数</dt><dd>不可用', home)
+        self.assertIn('页面浏览</dt><dd>不可用', home)
+        for kind, key, marker, columns in [('rum', 'traffic', '34567', 4), ('edge', 'edgeTraffic', '98765', 2)]:
+            self.assertEqual(data[key]['status'], 'unavailable')
+            if kind in expected:
+                self.assertEqual(data[key]['lastSuccessfulObservation'], expected[kind])
+            else:
+                self.assertNotIn('lastSuccessfulObservation', data[key])
+            for page in (home, detail):
+                rum, edge = page.split('class="browser-panel"', 1)[1].split('class="edge-panel"', 1)
+                panel = rum if kind == 'rum' else edge.split('</section>', 1)[0]
+                current = panel.split(f'class="compact {kind}-table"', 1)[1].split('</table>', 1)[0]
+                self.assertIn(f'colspan="{columns}">不可用', current)
+                asides = re.findall(r'<aside class="stale-observation"[^>]*>.*?</aside>', panel, re.S)
+                self.assertEqual(len(asides), int(kind in expected))
+                if kind in expected:
+                    aside = asides[0]
+                    self.assertIn('历史数据 · 非当前', aside)
+                    self.assertIn(f'class="compact {kind}-table"', aside)
+                    for field in ('observedAt', 'windowStart', 'windowEnd'):
+                        self.assertIn(f'datetime="{expected[kind][field]}"', aside)
+                    cells = ('<td>23456</td><td>34567</td><td>5</td><td>1</td>' if kind == 'rum'
+                             else '<td>≈0</td><td>≈98765</td>')
+                    self.assertIn(cells, aside)
+                    self.assertNotIn(marker, panel.replace(aside, ''))
+                else:
+                    self.assertNotIn(marker, panel)
+                # The home RUM time is in the overview, outside its table panel.
+                if kind == 'rum' and page is home:
+                    label = home.split('RUM · 北京时间 ', 1)[1].split('</small>', 1)[0]
+                else:
+                    label = panel.split('北京时间 ', 1)[1].split('</p>', 1)[0]
+                self.assertIn('读取不可用', label)
+                if kind in expected:
+                    self.assertIn(f'上次成功 <time datetime="{expected[kind]["observedAt"]}"', label)
+                else:
+                    self.assertEqual(label, '读取不可用')
 
-    def test_edge_missing_sampled_zero_and_stale(self):
+    def test_simultaneous_outages_keep_each_history_independent(self):
+        for kinds in [('rum', 'edge'), ('edge',), ('rum',), ()]:
+            with self.subTest(histories=kinds):
+                expected = {kind: success(kind) for kind in kinds}
+                for kind in FILES:
+                    self.outage(kind, expected.get(kind))
+                self.assert_outages(expected)
+
+    def test_one_source_current_while_other_source_has_history(self):
+        for stale, current in [('rum', 'edge'), ('edge', 'rum')]:
+            with self.subTest(stale=stale):
+                old = success(stale)
+                self.outage(stale, old)
+                fresh = success(current)
+                (self.root / f'data/{FILES[current]}.json').write_text(json.dumps(fresh))
+                home = self.build()
+                public = json.loads((self.public / 'data.json').read_text())
+                keys = {'rum': 'traffic', 'edge': 'edgeTraffic'}
+                self.assertEqual(public[keys[stale]]['lastSuccessfulObservation'], old)
+                self.assertEqual(public[keys[current]], fresh)
+                for page in (home, (self.public / 'projects/inkbook/index.html').read_text()):
+                    rum, edge = page.split('class="browser-panel"', 1)[1].split('class="edge-panel"', 1)
+                    self.assertEqual(rum.count('class="stale-observation"'), int(stale == 'rum'))
+                    self.assertEqual(edge.count('class="stale-observation"'), int(stale == 'edge'))
+
+    def test_invalid_history_never_labels_or_exports_a_success(self):
+        for kind, other in [('rum', 'edge'), ('edge', 'rum')]:
+            good = success(other)
+            self.outage(other, good)
+            old = success(kind)
+            row = old['hosts'][HOST]
+            invalid = [[], {'status': 'ok'}, dict(old, source='invalid'), dict(old, scope='invalid'),
+                       dict(old, observedAt=FAILED_AT), dict(old, observedAt='2026-12-30T02:00:01Z'),
+                       dict(old, observedAt='2026-12-29T16:52:59Z'), dict(old, observedAt='2026-02-30T16:54:00Z'),
+                       dict(old, observedAt='2026-12-29'), dict(old, observedAt='2026-12-29T16:54:00+00:00'),
+                       dict(old, windowStart='2026-12-29T16:53:01Z'), dict(old, observedAt=None),
+                       dict(old, windowStart=old['windowEnd']), dict(old, windowEnd='2026-12-29T16:53Z'),
+                       dict(old, hosts={'private.example.org': row}), dict(old, hosts={HOST: None}),
+                       dict(old, hosts={HOST: dict(row, sampleIntervalMax=True)}),
+                       dict(old, hosts={HOST: dict(row, sampleIntervalMax=float('inf'))})]
+            if kind == 'rum':
+                refs = row['referrals']
+                invalid.extend([dict(old, dailyTimeZone='local'), dict(old, botFilter='none')])
+                bad_rows = [dict(row, visits=True), dict(row, pageviews=False), dict(row, visits='23456'),
+                            dict(row, pageviews=1, daily=[dict(row['daily'][0], pageviews=1)]),
+                            dict(row, referrals=dict(refs, direct=0)), dict(row, referrals=dict(refs, ai=True)),
+                            dict(row, referrals=dict(refs, social=-1, other=1)),
+                            dict(row, referrals=dict(refs, extra=0)), dict(row, referrals=None),
+                            dict(row, daily=[dict(row['daily'][0], visits=1)]),
+                            dict(row, daily=[dict(row['daily'][0], date='2026-12-30')])]
+            else:
+                invalid.append(dict(old, windowStart='2026-12-28T16:54:00Z'))
+                bad_rows = [dict(row, edgeVisits=False), dict(row, edgeVisits=98766), dict(row, htmlResponses='98765')]
+            invalid.extend(dict(old, hosts={HOST: bad}) for bad in bad_rows)
+            for bad in invalid:
+                with self.subTest(kind=kind, invalid=bad):
+                    self.outage(kind, bad)
+                    self.assert_outages({other: good})
+            self.outage(kind, old, at='bad-time')
+            self.assert_outages({other: good})
+
+    def test_edge_missing_and_sampled_zero(self):
         path = self.root/'data/edge-traffic.json'
-        data = self.edge_success_fixture(path)
-        data['hosts']['job-radar.wiki-power.com'].update(status='no-observations', edgeVisits=None, htmlResponses=None, sampleIntervalMax=None)
-        data['hosts']['inkbook.wiki-power.com'].update(status='observed', edgeVisits=0, htmlResponses=98765, sampleIntervalMax=1.01)
-        path.write_text(json.dumps(data))
+        path.write_text(json.dumps(success('edge')))
         home = self.build()
         table = home.split('class="compact edge-table"', 1)[1].split('</table>', 1)[0]
         self.assertIn('colspan="2">暂无观测', table)
         self.assertIn('<td>≈0</td><td>≈98765</td>', table)
-        failed = dict(data, status='unavailable', windowStart=None, windowEnd=None, lastSuccessfulObservation=data,
-                      hosts={h:dict(status='unavailable',edgeVisits=None,htmlResponses=None,sampleIntervalMax=None) for h in data['hosts']})
-        path.write_text(json.dumps(failed))
-        home = self.build()
-        self.assertIn('读取不可用，上次成功', home)
-        self.assertIn('colspan="2">不可用', home)
-        self.assertNotIn('98765', home.split('class="stale-observation"',1)[0])
-        self.assertIn('98765', home.split('class="stale-observation"',1)[1])
-        detail=(self.public/'projects/inkbook/index.html').read_text()
-        self.assertIn('历史数据 · 非当前', detail)
-        self.assertIn('98765', detail.split('class="stale-observation"',1)[1])
 
     def test_edge_rejects_unexpected_exports_before_build(self):
         path = self.root/'data/edge-traffic.json'
-        data = self.edge_success_fixture(path)
+        data = success('edge')
         host = 'inkbook.wiki-power.com'
         row = data['hosts'][host]
         for invalid in [dict(data, windowStart=data['windowEnd']), dict(data, source='invalid'),
@@ -266,8 +354,7 @@ class BuildTests(unittest.TestCase):
 
     def test_rum_partial_days_and_gaps(self):
         path = self.root/'data/traffic.json'
-        data = json.loads(path.read_text())
-        data.update(status='ok', windowStart='2026-12-22T00:00:00Z',windowEnd='2026-12-29T16:53:00Z')
+        data = success('rum')
         row = data['hosts']['inkbook.wiki-power.com']
         row.update(status='observed',visits=3,pageviews=3,referrals=dict(direct=3,search=0,ai=0,social=0,internal=0,other=0),
                    daily=[dict(date='2026-12-29',visits=3,pageviews=3)],history=[])

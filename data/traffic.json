@@ -1,16 +1,16 @@
 {
-  "schemaVersion": 1,
   "source": "https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/",
-  "observedAt": "2026-12-30T06:54:26Z",
-  "windowStart": "2026-12-23T00:00:00Z",
-  "windowEnd": "2026-12-30T06:54:00Z",
+  "scope": "RUM page loads and visits; adaptive sampling may estimate counts and miss rare observations. Not unique humans; owner and QA may be included",
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
-  "scope": "RUM page loads and visits; adaptive sampling may estimate counts and miss rare observations. Not unique humans; owner and QA may be included",
+  "schemaVersion": 1,
+  "observedAt": "2026-12-30T07:14:14Z",
+  "windowStart": "2026-12-23T00:00:00Z",
+  "windowEnd": "2026-12-30T07:13:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 29,
+      "pageviews": 31,
       "visits": 28,
       "referrals": {
         "direct": 28,
@@ -29,7 +29,7 @@
         },
         {
           "date": "2026-12-30",
-          "pageviews": 10,
+          "pageviews": 12,
           "visits": 9,
           "sampleIntervalMax": 1
         }
@@ -118,14 +118,14 @@
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
-      "pageviews": 11,
-      "visits": 9,
+      "pageviews": 16,
+      "visits": 10,
       "referrals": {
         "direct": 8,
         "search": 0,
         "ai": 0,
         "social": 0,
-        "internal": 1,
+        "internal": 2,
         "other": 0
       },
       "daily": [
@@ -137,8 +137,8 @@
         },
         {
           "date": "2026-12-30",
-          "pageviews": 1,
-          "visits": 1,
+          "pageviews": 6,
+          "visits": 2,
           "sampleIntervalMax": 1
         }
       ],

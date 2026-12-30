@@ -2,13 +2,17 @@
 import io
 import json
 import sys
+import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import refresh_edge
+import refresh_traffic
 from cloudflare_read import AnalyticsReader, ReadFailure, diagnose
 
 def response(data):
@@ -55,3 +59,95 @@ class ReadTests(unittest.TestCase):
         r=self.reader(io.BytesIO(b'not json'))
         with self.assertRaisesRegex(ReadFailure,'invalid-data'):r.read('graphql')
         self.assertEqual(r.opener.open.call_count,1)
+
+
+class CollectorTests(unittest.TestCase):
+    """Run collectors on temporary synthetic files with the provider boundary replaced."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root / 'data').mkdir()
+        (self.root / 'data/projects.json').write_text('[]')
+
+    def collect(self, module, at, responses):
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(module, 'ROOT', self.root))
+            stack.enter_context(patch.object(sys, 'argv', ['refresh', '--account-id', 'test']))
+            stack.enter_context(patch.dict(module.os.environ, CLOUDFLARE_API_TOKEN='test'))
+            stack.enter_context(patch.object(module, 'timestamp', return_value=at))
+            clock = stack.enter_context(patch.object(module, 'datetime'))
+            clock.now.return_value = datetime.fromisoformat(at[:-1]).replace(tzinfo=timezone.utc)
+            read = stack.enter_context(patch.object(module, 'AnalyticsReader')).return_value.read
+            read.side_effect = responses
+            stack.enter_context(redirect_stdout(io.StringIO()))
+            stack.enter_context(redirect_stderr(io.StringIO()))
+            code = module.main()
+            self.assertEqual(read.call_count, len(responses))
+            return code
+
+    def test_conflicting_completed_day_history_never_survives_recovery(self):
+        host = 'ai-lab.wiki-power.com'
+        day = '2026-12-28'
+        row = {'count': 8, 'sum': {'visits': 3}, 'avg': {'sampleInterval': 1},
+               'dimensions': {'date': day, 'requestHost': host, 'refererHost': ''}}
+        def reply(rows):
+            return {'data': {'viewer': {'accounts': [{'rumPageloadEventsAdaptiveGroups': rows}]}}}
+        path = self.root / 'data/traffic.json'
+        observed = '2026-12-30T01:00:01Z'
+        self.assertEqual(self.collect(refresh_traffic, observed, [reply([row])]), 0)
+        valid = json.loads(path.read_text())
+        self.assertEqual(valid['hosts'][host]['history'], valid['hosts'][host]['daily'])
+        for key, value in [('visits', 7), ('pageviews', 42), ('sampleIntervalMax', 3)]:
+            with self.subTest(key=key):
+                bad = json.loads(json.dumps(valid))
+                bad['hosts'][host]['history'][0][key] = value
+                path.write_text(json.dumps(bad))
+                self.assertEqual(self.collect(refresh_traffic, '2026-12-30T01:00:02Z',
+                                              [ReadFailure('timeout')]), 1)
+                failed = json.loads(path.read_text())
+                self.assertNotIn('lastSuccessfulObservation', failed)
+                self.assertEqual(self.collect(refresh_traffic, '2026-12-30T01:00:03Z',
+                                              [reply([])]), 0)
+                recovered = json.loads(path.read_text())
+                self.assertEqual(recovered['hosts'][host]['history'], [])
+
+    def test_repeat_failures_only_retain_verified_earlier_success(self):
+        host = 'ai-lab.wiki-power.com'
+        zone = {'id': 'z', 'name': 'wiki-power.com', 'account': {'id': 'test'}}
+        edge = {'count': 5, 'sum': {'visits': 2}, 'avg': {'sampleInterval': 1.1},
+                'dimensions': {'clientRequestHTTPHost': host, 'edgeResponseContentTypeName': 'html'}}
+        edge_reads = [{'success': True, 'result': [zone]},
+                      {'data': {'viewer': {'zones': [{'httpRequestsAdaptiveGroups': [edge]}]}}}]
+
+        def rum_read(day, sample):
+            row = {'count': 3, 'sum': {'visits': 1}, 'avg': {'sampleInterval': sample},
+                   'dimensions': {'date': day, 'requestHost': host, 'refererHost': ''}}
+            return {'data': {'viewer': {'accounts': [{'rumPageloadEventsAdaptiveGroups': [row]}]}}}
+
+        for module, filename, reads, failure in [
+            (refresh_edge, 'edge-traffic', edge_reads, ReadFailure('timeout')),
+            (refresh_traffic, 'traffic', [rum_read('2026-02-27', 1)], rum_read('2026-02-30', 10)),
+        ]:
+            with self.subTest(source=filename):
+                path = self.root / f'data/{filename}.json'
+                success_at = '2026-03-01T01:00:01Z'
+                self.assertEqual(self.collect(module, success_at, reads), 0)
+                success = json.loads(path.read_text())
+                for at in ['2026-03-01T01:00:02Z', '2026-03-01T01:00:03Z']:
+                    self.assertEqual(self.collect(module, at, [failure]), 1)
+                    failed = json.loads(path.read_text())
+                    self.assertEqual(failed['status'], 'unavailable')
+                    self.assertEqual(failed['lastSuccessfulObservation'], success)
+                    self.assertEqual(failed['observedAt'], at)
+                    self.assertIsNone(failed['windowEnd'])
+                failed['lastSuccessfulObservation']['scope'] = 'wrong scope'
+                for invalid in [json.dumps(failed), json.dumps(dict(success, source='wrong source')),
+                                json.dumps(dict(success, observedAt=at)), '[]', 'not json']:
+                    path.write_text(invalid)
+                    self.assertEqual(self.collect(module, at, [failure]), 1)
+                    result = json.loads(path.read_text())
+                    self.assertEqual(result['status'], 'unavailable')
+                    self.assertNotIn('lastSuccessfulObservation', result)
+                    self.assertEqual(result['hosts'][host]['status'], 'unavailable')

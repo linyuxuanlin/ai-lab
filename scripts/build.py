@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Prerender a public static site solely from curated facts and public observations."""
 from pathlib import Path
-import json, shutil, html, math, re
-from refresh_edge import SOURCE as EDGE_SOURCE, SCOPE as EDGE_SCOPE
+import json, shutil, html, re
+from traffic_snapshot import EDGE, load_snapshot, unavailable
 from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 from refresh import validate_projects, COUNTERS, SH
@@ -41,15 +41,6 @@ def check():
         if m['latestAttempt']['status']=='ok':
             assert dates and m['observations'][-1]['observedAt']==m['latestAttempt']['observedAt']
 check()
-traffic=json.loads((ROOT/'data/traffic.json').read_text()) if (ROOT/'data/traffic.json').exists() else {'status':'unavailable','hosts':{}}
-assert traffic['status'] in ('ok','unavailable')
-for h,r in traffic['hosts'].items():
-    assert h.endswith('.wiki-power.com') and r['status'] in ('observed','no-observations','unavailable')
-    if r['status']=='observed':
-        assert all(type(r[k]) is int and r[k]>=0 for k in ('visits','pageviews'))
-        assert sum(r['referrals'].values())==r['visits']
-    else: assert r['visits'] is None and r['pageviews'] is None
-
 search=json.loads((ROOT/'data/search.json').read_text()) if (ROOT/'data/search.json').exists() else {'schemaVersion':1,'observations':[]}
 assert search['schemaVersion']==1 and isinstance(search['observations'],list)
 product_hosts={urlsplit(p['site']).hostname for p in projects}
@@ -64,42 +55,9 @@ for obs in search['observations']:
     assert len({(r['kind'],r['window']) for r in obs['reports']})==len(obs['reports'])
 other_sites=[('AI Lab','ai-lab.wiki-power.com'),('机会库','opportunity.wiki-power.com')]
 public_hosts=product_hosts | {h for _,h in other_sites}
-assert set(traffic['hosts']) <= public_hosts
-
-def validate_edge(snapshot, previous=False):
-    """Only the aggregate fields written by refresh_edge may enter the public export."""
-    fields={'schemaVersion','source','scope','status','observedAt','windowStart','windowEnd','hosts'}
-    if not previous and snapshot['status']=='unavailable' and 'lastSuccessfulObservation' in snapshot:
-        fields.add('lastSuccessfulObservation')
-        validate_edge(snapshot['lastSuccessfulObservation'], previous=True)
-    if (set(snapshot)!=fields or type(snapshot['schemaVersion']) is not int or snapshot['schemaVersion']!=1
-            or snapshot['source']!=EDGE_SOURCE or snapshot['scope']!=EDGE_SCOPE
-            or snapshot['status'] not in ('ok','unavailable') or (previous and snapshot['status']!='ok')
-            or not isinstance(snapshot['hosts'],dict) or not set(snapshot['hosts'])<=public_hosts):
-        raise ValueError('Unexpected edge snapshot')
-    def instant(value):
-        return datetime.strptime(value,'%Y-%m-%dT%H:%M:%SZ')
-    at=instant(snapshot['observedAt'])
-    ok=snapshot['status']=='ok'
-    if ok:
-        start,end=instant(snapshot['windowStart']),instant(snapshot['windowEnd'])
-        if end-start!=timedelta(hours=24) or end>at:
-            raise ValueError('Invalid edge time window')
-    elif snapshot['windowStart'] is not None or snapshot['windowEnd'] is not None:
-        raise ValueError('Failed edge read with time window')
-    for row in snapshot['hosts'].values():
-        if set(row)!={'status','htmlResponses','edgeVisits','sampleIntervalMax'}:
-            raise ValueError('Unexpected edge fields')
-        visits,count,sample=row['edgeVisits'],row['htmlResponses'],row['sampleIntervalMax']
-        if ok and row['status']=='observed':
-            if (type(count) is not int or type(visits) is not int or not 0<=visits<=count
-                    or type(sample) not in (int,float) or not math.isfinite(sample) or sample<1):
-                raise ValueError('Invalid edge counters')
-        elif row['status']!=('no-observations' if ok else 'unavailable') or (visits,count,sample)!=(None,None,None):
-            raise ValueError('Invalid missing edge values')
-
-edge=json.loads((ROOT/'data/edge-traffic.json').read_text())
-validate_edge(edge)
+traffic_path=ROOT/'data/traffic.json'
+traffic=load_snapshot(traffic_path,'rum',public_hosts) if traffic_path.exists() else unavailable('rum',public_hosts,None)
+edge=load_snapshot(ROOT/'data/edge-traffic.json','edge',public_hosts)
 
 def search_section():
     title='<h2>Google 搜索表现</h2>'
@@ -373,23 +331,9 @@ def stale_table(source,items,kind):
     # Last successful numbers are never used in current totals or current tables.
     if source.get('status')=='ok':return ''
     old=source.get('lastSuccessfulObservation')
-    if not isinstance(old,dict) or old.get('status')!='ok':return ''
-    # Fail closed rather than rendering incomplete fallback metrics as data.
-    try:
-        start=stamp(old['windowStart']);end=stamp(old['windowEnd']);at=stamp(old['observedAt'])
-        rows=old['hosts']
-        if not isinstance(rows,dict):return ''
-        for _,host in items:
-            row=rows.get(host)
-            if row is None:continue
-            if row.get('status') not in ('observed','no-observations'):return ''
-            if row['status']=='observed':
-                fields=('visits','pageviews') if kind=='rum' else ('edgeVisits','htmlResponses')
-                if any(type(row.get(k)) is not int or row[k]<0 for k in fields):return ''
-                if kind=='rum' and any(type(row.get('referrals',{}).get(k)) is not int or row['referrals'][k]<0 for k in ('search','ai')):return ''
-        table=site_table(old,items,'上次成功快照（非当前数据）',kind=kind)
-    except (KeyError,TypeError,ValueError,AttributeError,AssertionError):
-        return ''
+    if not old:return ''
+    start=stamp(old['windowStart']);end=stamp(old['windowEnd']);at=stamp(old['observedAt'])
+    table=site_table(old,items,'上次成功快照（非当前数据）',kind=kind)
     return f"""<aside class="stale-observation" aria-label="上次成功快照">
       <div class="heading"><h4>上次成功快照</h4><small>历史数据 · 非当前</small></div>
       <p class="window">北京时间 {at} 读取 · 区间 {start} 至 {end}</p>
@@ -634,7 +578,7 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
     <div>
       <p>每次从 GitHub API 读取数据时都会核对仓库的公开状态。最近检查时间为 {stamp(metrics['lastAttemptAt'])}（北京时间）。</p>
       <div class="links"><a class="text-link" href="https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/">Cloudflare RUM ↗</a>
-        <a class="text-link" href="{EDGE_SOURCE}">Cloudflare 边缘统计 ↗</a>
+        <a class="text-link" href="{EDGE["source"]}">Cloudflare 边缘统计 ↗</a>
         <a class="text-link" href="https://developers.cloudflare.com/analytics/faq/graphql-api-inconsistent-results/">自适应采样 ↗</a>
         <a class="text-link" href="https://support.google.com/webmasters/answer/7576553">Search Console ↗</a></div>
       <div class="links"><a class="button primary" href="/data.json">公开数据 JSON</a><a class="text-link" href="https://docs.github.com/en/rest/repos/repos#get-a-repository">GitHub API 文档 <span aria-hidden="true">↗</span></a></div>
