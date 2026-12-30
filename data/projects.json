@@ -215,12 +215,12 @@
     "english": "Evidence-first local SEO and GEO technical readiness audits.",
     "capabilities": [
       "中英文本地审计工作台，来源文件不上传",
-      "CLI 与 MCP 可安全审计公开 HTTPS 网站",
+      "CLI 与 MCP 区分显式离线材料及实时 HTTPS 审计；拒绝不完整输入",
       "可筛选证据、记录真实模型观察、导出 JSON/Markdown"
     ],
     "limits": [
       "技术检查不是搜索排名、索引或 AI 引用证明。",
-      "浏览器只审计用户提供文件，实时抓取通过本地 CLI。",
+      "浏览器只审计用户提供材料；实时抓取需本地 CLI/MCP 显式选择。",
       "不递归爬取站点、不运行页面 JavaScript、不接入付费模型。"
     ],
     "links": [
@@ -259,7 +259,7 @@
     "english": "Local-first ATE failure triage, STDF subset and reversible evidence context.",
     "capabilities": [
       "STDF 大小端、PIR/PRR/PTR、FTR 前缀及明确日志字段；保留原始索引",
-      "测试项与 site 对比、失效迹象及字节/行证据定位",
+      "测试项与 site 对比、原始证据定位；覆盖或结果不完整时保守抑制误导性差值",
       "浏览器本地 Worker、CLI 和 MCP，导出 JSON/Markdown 与受控上下文"
     ],
     "limits": [
@@ -304,12 +304,13 @@
     "capabilities": [
       "曝光、冷暖、色偏、对比、饱和度与旋转裁切",
       "分割/并排/原图/预览、底片选择、参考图与可重复配方",
-      "ZIP 副本、JSON/CSV、SHA-256、重复文件核验及明确上次导出；CLI/MCP"
+      "ZIP 副本、JSON/CSV、SHA-256、明确成功/部分/失败及重复文件核验；CLI/MCP"
     ],
     "limits": [
       "仅支持已渲染 JPEG/PNG/WebP，不是 RAW 显影、色彩校准或自动匹配。",
       "不重绘、不上传；不能恢复原片剪切；需审核成片。",
-      "浏览器保留新旧交付包合计 ≤200 MB；混合本机照片时默认样片不输出。"
+      "浏览器保留新旧交付包合计 ≤200 MB；混合本机照片时默认样片不输出。",
+      "CLI/MCP 批处理要求自有私有稳定本地目录，不能保证敌对并发或系统崩溃安全。"
     ],
     "links": [
       {
