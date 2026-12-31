@@ -116,7 +116,7 @@
     "description": "硬件打样、元器件样品和研发福利索引，按资格、费用与核验状态筛选并查看官方规则。支持本地 CLI / MCP 只读查询、快照校验与对比。",
     "english": "An evidence-first directory of hardware prototyping benefits, samples, and research sponsorships, with offline CLI and MCP snapshot queries.",
     "capabilities": [
-      "23 项官方来源记录：19 项规则可查、3 项待核验、1 项已结束（2026-12-30）",
+      "25 项官方来源记录：21 项规则可查、3 项待核验、1 项已结束（2026-12-31）",
       "个人、企业、教育等身份与工艺、费用、领取周期筛选",
       "本地关注、静态详情和开放 JSON；可安装 CLI / MCP 只读查询",
       "逐条官方依据、核验日期与真实限制",
