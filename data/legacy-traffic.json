@@ -1,0 +1,215 @@
+{
+  "source": "https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/",
+  "scope": "RUM page loads and visits; adaptive sampling may estimate counts and miss rare observations. Not unique humans; owner and QA may be included",
+  "dailyTimeZone": "UTC",
+  "botFilter": "Cloudflare bot=0",
+  "schemaVersion": 1,
+  "observedAt": "2026-12-31T01:01:00Z",
+  "windowStart": "2026-12-24T00:00:00Z",
+  "windowEnd": "2026-12-31T01:00:00Z",
+  "hosts": {
+    "curio.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    },
+    "eyewear-guide.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    },
+    "flashapi.wiki-power.com": {
+      "status": "observed",
+      "pageviews": 16,
+      "visits": 16,
+      "referrals": {
+        "direct": 16,
+        "search": 0,
+        "ai": 0,
+        "social": 0,
+        "internal": 0,
+        "other": 0
+      },
+      "daily": [
+        {
+          "date": "2026-12-24",
+          "pageviews": 5,
+          "visits": 5,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-27",
+          "pageviews": 1,
+          "visits": 1,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-28",
+          "pageviews": 10,
+          "visits": 10,
+          "sampleIntervalMax": 1
+        }
+      ],
+      "sampleIntervalMax": 1,
+      "history": [
+        {
+          "date": "2026-12-24",
+          "pageviews": 5,
+          "visits": 5,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-27",
+          "pageviews": 1,
+          "visits": 1,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-28",
+          "pageviews": 10,
+          "visits": 10,
+          "sampleIntervalMax": 1
+        }
+      ]
+    },
+    "gallery.wiki-power.com": {
+      "status": "observed",
+      "pageviews": 7,
+      "visits": 5,
+      "referrals": {
+        "direct": 5,
+        "search": 0,
+        "ai": 0,
+        "social": 0,
+        "internal": 0,
+        "other": 0
+      },
+      "daily": [
+        {
+          "date": "2026-12-24",
+          "pageviews": 2,
+          "visits": 1,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-28",
+          "pageviews": 5,
+          "visits": 4,
+          "sampleIntervalMax": 1
+        }
+      ],
+      "sampleIntervalMax": 1,
+      "history": [
+        {
+          "date": "2026-12-24",
+          "pageviews": 2,
+          "visits": 1,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-28",
+          "pageviews": 5,
+          "visits": 4,
+          "sampleIntervalMax": 1
+        }
+      ]
+    },
+    "serial.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    },
+    "sparklog.wiki-power.com": {
+      "status": "observed",
+      "pageviews": 23,
+      "visits": 23,
+      "referrals": {
+        "direct": 23,
+        "search": 0,
+        "ai": 0,
+        "social": 0,
+        "internal": 0,
+        "other": 0
+      },
+      "daily": [
+        {
+          "date": "2026-12-28",
+          "pageviews": 3,
+          "visits": 3,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 20,
+          "visits": 20,
+          "sampleIntervalMax": 10
+        }
+      ],
+      "sampleIntervalMax": 10,
+      "history": [
+        {
+          "date": "2026-12-28",
+          "pageviews": 3,
+          "visits": 3,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 20,
+          "visits": 20,
+          "sampleIntervalMax": 10
+        }
+      ]
+    },
+    "time.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    },
+    "traffic-cameras.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    },
+    "trends.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    },
+    "viewer.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    },
+    "zhifou.wiki-power.com": {
+      "status": "no-observations",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": [],
+      "history": []
+    }
+  },
+  "status": "ok"
+}

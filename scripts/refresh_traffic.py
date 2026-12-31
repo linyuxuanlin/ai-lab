@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 from refresh import atomic_write, validate_projects, timestamp
+from legacy_catalog import site_hosts
 from traffic_snapshot import (CATEGORIES, HISTORY_DAYS, RUM, check_counts, check_sample,
                               previous_success, rum_day, rum_start, unavailable, utc_window)
 ROOT=Path(__file__).resolve().parents[1]
@@ -85,15 +86,15 @@ def fetch_with_precision(account,token,hosts,start,end):
     return daily
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--account-id',default=os.environ.get('CLOUDFLARE_ACCOUNT_ID'));ap.add_argument('--wrangler-oauth',action='store_true',help='Use existing local Wrangler login without copying credentials');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--account-id',default=os.environ.get('CLOUDFLARE_ACCOUNT_ID'));ap.add_argument('--wrangler-oauth',action='store_true',help='Use existing local Wrangler login without copying credentials');ap.add_argument('--legacy',action='store_true',help='Historical public sites only; separate sampling window');args=ap.parse_args()
     if not args.account_id:raise SystemExit('Cloudflare account required')
     projects=validate_projects(json.loads((ROOT/'data/projects.json').read_text()))
-    hosts=sorted(set([urlsplit(p['site']).hostname for p in projects]+['ai-lab.wiki-power.com','opportunity.wiki-power.com']))
+    hosts=sorted(site_hosts(ROOT) if args.legacy else set([urlsplit(p['site']).hostname for p in projects]+['ai-lab.wiki-power.com','opportunity.wiki-power.com']))
     if any(not re.fullmatch(r'[a-z0-9-]+\.wiki-power\.com',h) for h in hosts):raise SystemExit('Unexpected hostname')
     now=datetime.now(timezone.utc).replace(second=0,microsecond=0);start=rum_start(now)
     # Retain chronological observations as returned; no extrapolation or fabricated zero for missing hosts.
     ts=lambda x:x.isoformat(timespec='seconds').replace('+00:00','Z')
-    path=ROOT/'data/traffic.json'
+    path=ROOT/('data/legacy-traffic.json' if args.legacy else 'data/traffic.json')
     try:
         token=read_token(args.wrangler_oauth)
         result=normalize(fetch_with_precision(args.account_id,token,hosts,ts(start),ts(now)),hosts,ts(start),ts(now),timestamp());result['status']='ok'

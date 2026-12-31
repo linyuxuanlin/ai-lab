@@ -111,6 +111,7 @@ class CollectorTests(unittest.TestCase):
         self.root = Path(temp.name)
         (self.root / 'data').mkdir()
         (self.root / 'data/projects.json').write_text('[]')
+        (self.root / 'data/legacy-projects.json').write_text('[]')
 
     def collect(self, module, at, responses):
         with ExitStack() as stack:

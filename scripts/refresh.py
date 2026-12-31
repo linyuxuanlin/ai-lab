@@ -111,6 +111,14 @@ def main():
     result,errors=update(projects,old,lambda path:request(path,args.transport),timestamp())
     atomic_write(METRICS,result)
     for key,value in result["projects"].items():print(key,value["latestAttempt"]["status"])
+    # Historical public repos use a distinct baseline and never inflate current experiments.
+    from legacy_catalog import repo_projects
+    legacy_path=ROOT/"data/legacy-metrics.json"
+    legacy_old=json.loads(legacy_path.read_text()) if legacy_path.exists() else {}
+    legacy,legacy_errors=update(repo_projects(ROOT),legacy_old,lambda path:request(path,args.transport),timestamp())
+    atomic_write(legacy_path,legacy)
+    for key,value in legacy["projects"].items():print("legacy",key,value["latestAttempt"]["status"])
+    errors+=legacy_errors
     # Persist stale state and exit nonzero on incomplete collection; operator can build/deploy fresh or explicitly stale state.
     return 1 if errors else 0
 if __name__=="__main__":raise SystemExit(main())

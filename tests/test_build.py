@@ -88,6 +88,22 @@ class BuildTests(unittest.TestCase):
         if archive['coverage']['status'] == 'ok':
             self.assertIn(f'<strong>{archive["coverage"]["recordCount"]}</strong>', home)
 
+    def test_historical_projects_separate_from_experiment_count(self):
+        home=self.build()
+        data=json.loads((self.public/'data.json').read_text())
+        historical=data['legacyProjects']
+        self.assertIn('id="legacy"', home)
+        self.assertEqual(home.count('class="legacy-card"'),len(historical))
+        for row in historical:
+            self.assertIn('data-legacy="'+row['id']+'"',home)
+            self.assertIn('href="'+(row['site'] or row['repository'])+'"',home)
+        self.assertIn('早期访问 · API 尚未上线',home)
+        self.assertEqual(len(data['projects']),len(self.metrics['projects']))
+        self.assertEqual(set(data['legacyMetrics']['projects']),{p['id'] for p in historical if p['repository']})
+        self.assertEqual(len(json.loads((self.public/'tool-catalog.json').read_text())['tools']),len(data['projects']))
+        self.assertEqual(len(json.loads((self.public/'release-catalog.json').read_text())['tools']),len(data['projects']))
+        self.assertNotIn('flashapi.wiki-power.com',home.split('id="legacy"')[0])
+
     def test_newest_projects_first(self):
         path=self.root/'data/projects.json'
         items=json.loads(path.read_text())
@@ -108,7 +124,7 @@ class BuildTests(unittest.TestCase):
         catalog = json.loads(original)
         llms = (self.public / 'llms.txt').read_text()
         growth = json.loads((self.public / 'data.json').read_text())
-        self.assertEqual(set(growth), {'projects', 'directories', 'metrics', 'traffic', 'edgeTraffic', 'search'})
+        self.assertEqual(set(growth), {'projects', 'directories', 'metrics', 'traffic', 'edgeTraffic', 'search', 'legacyProjects', 'legacyMetrics', 'legacyTraffic', 'legacyEdgeTraffic'})
         self.assertEqual(growth['metrics'], self.metrics)
         self.assertEqual([t['id'] for t in catalog['tools']], [p['id'] for p in growth['projects']])
         self.assertIn(f']({DOMAIN}/tool-catalog.json)', llms)

@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from refresh import validate_projects, COUNTERS, SH
 from tool_catalog import DOMAIN, GUIDES, build_catalog, href
 from release_catalog import build_release_catalog, load_release_evidence
+from legacy_catalog import load_legacy, site_hosts, repo_projects
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'public'
 E=lambda s:html.escape(str(s),quote=True)
@@ -60,7 +61,23 @@ for obs in search['observations']:
         assert r['startDate']<=r['endDate']
     assert len({(r['kind'],r['window']) for r in obs['reports']})==len(obs['reports'])
 other_sites=[('AI Lab','ai-lab.wiki-power.com'),('机会库','opportunity.wiki-power.com')]
+legacy=load_legacy()
+legacy_hosts=site_hosts()
+assert not legacy_hosts.intersection(product_hosts | {h for _,h in other_sites})
+assert not {r['id'] for r in legacy}.intersection(p['id'] for p in projects)
+legacy_metrics=json.loads((ROOT/'data/legacy-metrics.json').read_text())
+assert legacy_metrics['schemaVersion']==1 and set(legacy_metrics['projects'])=={p['id'] for p in repo_projects()}
+for p in repo_projects():
+    m=legacy_metrics['projects'][p['id']]
+    assert m['source']=='https://api.github.com/repos/'+p['repo'] and m['latestAttempt']['status'] in ('ok','unavailable')
+    assert m['adoption']=={'status':'not-collected','visits':None,'users':None,'revenue':None}
+    assert all(all(type(o[k]) is int and o[k]>=0 for k in COUNTERS) for o in m['observations'])
+    dates=[o['date'] for o in m['observations']]
+    assert dates==sorted(set(dates))
+    if m['latestAttempt']['status']=='ok': assert dates and m['observations'][-1]['observedAt']==m['latestAttempt']['observedAt']
 public_hosts=product_hosts | {h for _,h in other_sites}
+legacy_traffic=load_snapshot(ROOT/'data/legacy-traffic.json','rum',legacy_hosts)
+legacy_edge=load_snapshot(ROOT/'data/legacy-edge-traffic.json','edge',legacy_hosts)
 traffic_path=ROOT/'data/traffic.json'
 traffic=load_snapshot(traffic_path,'rum',public_hosts) if traffic_path.exists() else unavailable('rum',public_hosts,None)
 edge=load_snapshot(ROOT/'data/edge-traffic.json','edge',public_hosts)
@@ -172,7 +189,7 @@ def layout(title,desc,path,body,schema=None):
 <a class="skip" href="#main">跳到主要内容</a>
 <header class="top"><div class="nav shell">
   <a class="brand" href="/" aria-label="Power AI Lab 首页">{icon()}<span lang="en"><span class="brand-sub">Power </span>AI Lab</span></a>
-  <nav aria-label="主导航"><a href="/#experiments">实验</a><a href="/#growth">增长</a><a href="/#research">研究</a><a href="/methodology/"{' aria-current="page"' if path=='/methodology/' else ''}>数据说明</a></nav>
+  <nav aria-label="主导航"><a href="/#experiments">实验</a><a href="/#growth">增长</a><a href="/#legacy">历史</a><a href="/#research">研究</a><a href="/methodology/"{' aria-current="page"' if path=='/methodology/' else ''}>数据说明</a></nav>
 </div></header>
 <main id="main" class="shell" tabindex="-1">{body}</main>
 <footer class="shell footer"><a class="brand" href="/">{icon()}Power AI Lab</a><div class="footlinks"><a href="/methodology/">数据说明</a><a href="/data.json">公开 JSON</a></div></footer></body></html>'''
@@ -330,7 +347,7 @@ def growth_intro():
     ticks=''.join(f'<i class="{reading(traffic,h)["status"]}"></i>' for _,h in product_sites)
     return f'''<div class="heading growth-title"><h2>增长观测</h2>
       <div class="links"><a href="/data.json" class="text-link">公开 JSON</a><a href="/methodology/" class="text-link">指标口径 →</a></div></div>
-    <div class="observation"><p>仅汇总有浏览器记录的工具，不含 AI Lab 和机会库</p><small>RUM · 北京时间 {window_label(traffic)}</small></div>
+    <div class="observation"><p>仅汇总有浏览器记录的新实验工具，不含历史项目、AI Lab 和机会库</p><small>RUM · 北京时间 {window_label(traffic)}</small></div>
     <dl class="score">
       <div><dt>RUM 覆盖</dt><dd>{coverage(traffic)}<span aria-hidden="true" class="ticks">{ticks}</span></dd></div>
       <div><dt>访问次数</dt><dd>{rum_total('visits')}</dd></div>
@@ -510,12 +527,45 @@ def project_traffic(p):
 def write(path,content):
     full=OUT/path; full.parent.mkdir(parents=True,exist_ok=True);full.write_text(content,encoding='utf-8')
 
+def legacy_section():
+    statuses={'public-entry':'公开入口已核验','early-access':'早期访问 · API 尚未上线','source-only':'公开源码 · 部署未核验'}
+    cards=[]
+    for p in legacy:
+        links=[]
+        if p['site']:links.append(f'<a class="legacy-primary" href="{E(p["site"])}">打开项目 <span aria-hidden="true">↗</span></a>')
+        if p['repository']:links.append(f'<a href="{E(p["repository"])}">GitHub <span aria-hidden="true">↗</span></a>')
+        links.extend(f'<a href="{E(r["url"])}">{E(r["label"])} <span aria-hidden="true">↗</span></a>' for r in p['links'])
+        site_metrics=''
+        if p['site']:
+            host=urlsplit(p['site']).hostname
+            for source,number,label in [(legacy_traffic,'visits','RUM 访问'),(legacy_traffic,'pageviews','浏览'),(legacy_edge,'edgeVisits','24h 边缘访问'),(legacy_edge,'htmlResponses','HTML')]:
+                row=reading(source,host)
+                value=measured(row,row[number]) if row['status']=='observed' else ('暂无观测' if row['status']=='no-observations' else '不可用')
+                site_metrics+=f'<span>{label} <strong>{value}</strong></span>'
+        if p['repository']:
+            m=legacy_metrics['projects'][p['id']]
+            for key,label in [('stars','Stars'),('forks','Forks')]:
+                value=str(m['observations'][-1][key]) if m['latestAttempt']['status']=='ok' else '不可用'
+                site_metrics+=f'<span>{label} <strong>{value}</strong></span>'
+        cards.append(f"""<article class="legacy-card" data-legacy="{E(p['id'])}">
+          <div class="legacy-meta"><small>{p['year']} · {E(p['category'])}</small><span class="legacy-state {E(p['status'])}">{statuses[p['status']]}</span></div>
+          <h3>{E(p['name'])}</h3><p>{E(p['summary'])}</p><p class="quiet">{E(p['limitations'])}</p>
+          <div class="legacy-links">{''.join(links)}</div><div class="legacy-metrics" aria-label="公开观测">{site_metrics}</div>
+        </article>""")
+    return f"""<section id="legacy" class="section">
+      <div class="heading"><h2>历史应用 <span class="count">{len(legacy)} 个项目</span></h2><small>已公开作品 · 独立基线</small></div>
+      <p class="legacy-intro">此前开发的工具、实验与公开作品。仅收录已核验的公开入口或源码，按年代展示，不计入上方的新实验及发行目录。早期访问不代表产品已可用。</p>
+      <div class="legacy-grid">{''.join(cards)}</div>
+      <div class="legacy-observation"><p class="quiet">RUM 区间：{window_label(legacy_traffic)}；边缘区间：{window_label(legacy_edge)}。GitHub 核查：{stamp(legacy_metrics['lastAttemptAt'])}（北京时间）。现有累计值仅作历史基线，不代表新用户增长；访问非独立用户、可能含维护者和机器人。现有 Google 组合报告仅覆盖新实验域名。<a href="/methodology/">指标口径 →</a></p></div>
+    </section>"""
+
 homepage=f'''<section class="intro">
   <h1 lang="en">AI Lab</h1>
   <p>用 AI 开发独立工具，公开源码与增长记录。</p>
   <div class="links">
     <a class="button primary" href="#experiments">浏览实验 <span aria-hidden="true">↓</span></a>
     <a class="button" href="#growth">查看增长 <span aria-hidden="true">↓</span></a>
+    <a class="button" href="#legacy">历史应用 <span aria-hidden="true">↓</span></a>
   </div>
 </section>
 <section id="experiments" class="section">
@@ -529,6 +579,7 @@ homepage=f'''<section class="intro">
   <section class="search-panel" id="search">{search_section()}</section>
   {github_section()}
 </section>
+{legacy_section()}
 <section id="research" class="section">
   <div class="heading"><h2>研究目录</h2><small>独立收录，不计入实验统计</small></div>
   {''.join(directory_card(d) for d in directories)}
@@ -655,6 +706,7 @@ def experiment_link(p):
             f'[Live tool]({tool["site"]}), [source]({tool["repository"]}), '
             f'[documentation]({tool["documentation"]}). {descriptor}. {release}.\n')
 
+legacy_llms=''.join(f'- [{p["name"]}]({p["site"] or p["repository"]}): {p["summary"]} Status: {p["status"]}; {p["limitations"]}'+chr(10) for p in legacy)
 write(Path('llms.txt'),f'''# Power AI Lab
 
 Public AI-assisted product experiments. Verified repository metrics are distinct from adoption.
@@ -666,6 +718,8 @@ Public AI-assisted product experiments. Verified repository metrics are distinct
 
 ## Experiments
 {''.join(experiment_link(p) for p in projects)}
+## Historical public projects (separate from verified experiments)
+{legacy_llms}
 ## Research directories
 {''.join(f'- [{d["name"]}]({d["site"]}): public research archive, distinct from product experiments.' for d in directories)}
 
@@ -675,7 +729,7 @@ Public AI-assisted product experiments. Verified repository metrics are distinct
 - [Raw snapshots]({DOMAIN}/data.json)
 Independent 24-hour edge visits and HTTP 200 HTML responses may include crawlers. Do not combine with browser counts. Google reports cover only the listed host group and do not establish AI citations. Traffic snapshots contain aggregate Cloudflare RUM visits and page loads (adaptive sampling may estimate totals and miss rare traffic; not unique users, may include owner/QA). Verified tool completions and revenue are unmeasured.
 ''')
-write(Path('data.json'),json.dumps({'projects':projects,'directories':directories,'metrics':metrics,'traffic':traffic,'edgeTraffic':edge,'search':search},ensure_ascii=False,indent=2)+'\n')
+write(Path('data.json'),json.dumps({'projects':projects,'directories':directories,'metrics':metrics,'traffic':traffic,'edgeTraffic':edge,'search':search,'legacyProjects':legacy,'legacyMetrics':legacy_metrics,'legacyTraffic':legacy_traffic,'legacyEdgeTraffic':legacy_edge},ensure_ascii=False,indent=2)+'\n')
 write(Path('icon.svg'),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#ffcc00"/><g transform="translate(4 4)">'+icon().split('>')[1].split('</svg')[0]+'</g></svg>' if False else '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#fc0"/><path fill="#201c18" d="M8 8h9v9H8zm15 0h9v9h-9zM8 23h9v9H8zm15 0h9v9h-9z"/><path stroke="#201c18" stroke-width="2" d="M20 12v16M12 20h16"/></svg>')
 shutil.copyfile(ROOT/'src/style.css',OUT/'style.css')
 shutil.copytree(ROOT/'src/assets',OUT/'assets',dirs_exist_ok=True)

@@ -1,0 +1,211 @@
+[
+  {
+    "id": "trend-radar",
+    "name": "趋势雷达 · Trend Radar",
+    "category": "研究与发现",
+    "year": 2026,
+    "status": "public-entry",
+    "site": "https://trends.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/trend-radar",
+    "summary": "从搜索、开发者社区和社交讨论发现值得验证的 AI 产品需求与趋势。",
+    "limitations": "公开网页可访问；趋势信号不等于付费需求。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": [
+      {
+        "label": "早期版本",
+        "url": "https://radar.wiki-power.com/"
+      }
+    ]
+  },
+  {
+    "id": "zhifou",
+    "name": "知否",
+    "category": "知识与阅读",
+    "year": 2026,
+    "status": "public-entry",
+    "site": "https://zhifou.wiki-power.com/",
+    "repository": null,
+    "summary": "从评论讨论中整理可阅读的知识与观点索引。",
+    "limitations": "仅链接已公开的原站；不转载评论原文或宣称来源观点已核实。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "flashapi",
+    "name": "FlashAPI",
+    "category": "AI 基础设施",
+    "year": 2026,
+    "status": "early-access",
+    "site": "https://flashapi.wiki-power.com/",
+    "repository": null,
+    "summary": "面向东南亚语言和工作负载的统一模型 API 构想，已有公开价格参考、成本计算器和选型指南。",
+    "limitations": "官网明确为早期访问；供应商尚未接通，统一 API、实际价格和延迟尚未上线验证。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": [
+      {
+        "label": "成本计算器",
+        "url": "https://flashapi.wiki-power.com/calculator/"
+      },
+      {
+        "label": "选型指南",
+        "url": "https://flashapi.wiki-power.com/guides/low-cost-ai-models-southeast-asia/"
+      }
+    ]
+  },
+  {
+    "id": "eyewear-guide",
+    "name": "配镜有方",
+    "category": "消费与决策",
+    "year": 2026,
+    "status": "public-entry",
+    "site": "https://eyewear-guide.wiki-power.com/",
+    "repository": null,
+    "summary": "六步整理线下验光、镜架挑选、线上镜片比价、询价、寄框加工和验收。",
+    "limitations": "仅作选购流程参考；正式验光、处方、适配与加工由专业人员确认。个人处方不进入 AI Lab。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "curio",
+    "name": "Curio · 趣闻",
+    "category": "知识与阅读",
+    "year": 2026,
+    "status": "public-entry",
+    "site": "https://curio.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/curio",
+    "summary": "以卡片式阅读体验发现有趣的事物，GitHub 驱动内容。",
+    "limitations": "网站入口及公开源码可查，不保证每张卡片来源长期在线。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "traffic-cameras",
+    "name": "交通探头地图",
+    "category": "公共信息",
+    "year": 2026,
+    "status": "public-entry",
+    "site": "https://traffic-cameras.wiki-power.com/",
+    "repository": null,
+    "summary": "基于公开政府与公安资料整理交通技术监控设备信息的地图。",
+    "limitations": "信息仅供了解公开资料；不能代替实时官方道路规则或驾驶安全判断。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "sparklog",
+    "name": "SparkLog",
+    "category": "知识与效率",
+    "year": 2025,
+    "status": "public-entry",
+    "site": "https://sparklog.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/sparklog",
+    "summary": "免独立服务器的想法记录工具，使用 GitHub 仓库储存笔记。",
+    "limitations": "当前仅确认公开入口；需使用者自行配置自己的 GitHub 仓库，不收集个人笔记。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "flowminder",
+    "name": "FlowMinder",
+    "category": "项目管理",
+    "year": 2025,
+    "status": "source-only",
+    "site": null,
+    "repository": "https://github.com/linyuxuanlin/FlowMinder",
+    "summary": "基于 Mermaid 和 Git 理念的项目管理 Web 应用。",
+    "limitations": "公开源码可查；没有核验独立在线部署。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "gallery-portfolio",
+    "name": "Gallery Portfolio",
+    "category": "摄影与创作",
+    "year": 2024,
+    "status": "public-entry",
+    "site": "https://gallery.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/Gallery-Portfolio",
+    "summary": "瀑布流摄影作品站，图片使用 Cloudflare R2 存储。",
+    "limitations": "不将摄影作品浏览量等同软件用户；这里只链接原站，不复制图片。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "md-taskboard",
+    "name": "Markdown Taskboard",
+    "category": "开发者工具",
+    "year": 2024,
+    "status": "source-only",
+    "site": null,
+    "repository": "https://github.com/linyuxuanlin/vscode-md-taskboard",
+    "summary": "以 Markdown 文件为基础的 VS Code 看板扩展。",
+    "limitations": "公开源码可查，未核验当前扩展商店安装兼容性。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "tinypng-docker",
+    "name": "TinyPNG Docker",
+    "category": "开发者工具",
+    "year": 2024,
+    "status": "source-only",
+    "site": null,
+    "repository": "https://github.com/linyuxuanlin/tinypng-docker",
+    "summary": "将 TinyPNG 工具封装为可部署的 Docker 软件。",
+    "limitations": "公开源码可查，镜像版本和当前第三方服务兼容性未复验。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "auto-i18n",
+    "name": "Auto-i18n",
+    "category": "开发者工具",
+    "year": 2023,
+    "status": "source-only",
+    "site": null,
+    "repository": "https://github.com/linyuxuanlin/Auto-i18n",
+    "summary": "使用 ChatGPT 批量将 Markdown 文件翻译到多语言。",
+    "limitations": "公开源码可查；运行涉及模型服务，模型权限、当前接口和费用需自行确认。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "abstract-time",
+    "name": "Abstract Painting About Time",
+    "category": "数字艺术",
+    "year": 2023,
+    "status": "public-entry",
+    "site": "https://time.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/abstract-painting-about-time",
+    "summary": "随时间更新的抽象画实验，以视觉表达时间。",
+    "limitations": "公开页面可访问；非生产力工具。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "serial-web",
+    "name": "Serial on Web",
+    "category": "硬件与开发",
+    "year": 2022,
+    "status": "public-entry",
+    "site": "https://serial.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/Serial_on_Web",
+    "summary": "网页版串口助手，支持串口通信和日志导出。",
+    "limitations": "需要支持 Web Serial 的浏览器与用户授权的设备；未连接硬件实测。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  },
+  {
+    "id": "hardware-viewer",
+    "name": "硬件项目在线查看器",
+    "category": "硬件与开发",
+    "year": 2022,
+    "status": "public-entry",
+    "site": "https://viewer.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/Online_Viewer_for_Hardware_Project",
+    "summary": "面向硬件项目展示的在线查看器。",
+    "limitations": "入口 HTTP 可访问；尚未复验具体硬件文件的渲染功能。",
+    "verifiedAt": "2026-12-31T00:58:26Z",
+    "links": []
+  }
+]
