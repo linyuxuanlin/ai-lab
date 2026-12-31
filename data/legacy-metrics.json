@@ -1,18 +1,29 @@
 {
   "schemaVersion": 1,
-  "lastAttemptAt": "2026-12-31T15:55:20Z",
+  "lastAttemptAt": "2026-12-31T16:55:05Z",
   "timeZone": "Asia/Shanghai",
   "projects": {
     "trend-radar": {
       "source": "https://api.github.com/repos/linyuxuanlin/trend-radar",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:54:40Z"
+        "observedAt": "2026-12-31T16:54:24Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:54:40Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 0,
+          "repoCreatedAt": "2026-12-05T14:15:18Z",
+          "pushedAt": "2026-12-31T14:45:22Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:54:24Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -33,12 +44,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/curio",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:54:44Z"
+        "observedAt": "2026-12-31T16:54:29Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:54:44Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 0,
+          "repoCreatedAt": "2026-09-12T12:11:07Z",
+          "pushedAt": "2026-10-26T14:27:29Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:54:29Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -59,12 +81,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/sparklog",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:54:49Z"
+        "observedAt": "2026-12-31T16:54:33Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:54:49Z",
+          "stars": 4,
+          "forks": 0,
+          "openIssuesAndPullRequests": 1,
+          "watchers": 0,
+          "releases": 0,
+          "repoCreatedAt": "2025-07-29T09:52:41Z",
+          "pushedAt": "2025-09-17T07:47:11Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:54:33Z",
           "stars": 4,
           "forks": 0,
           "openIssuesAndPullRequests": 1,
@@ -85,12 +118,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/FlowMinder",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:54:52Z"
+        "observedAt": "2026-12-31T16:54:37Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:54:52Z",
+          "stars": 0,
+          "forks": 1,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 1,
+          "releases": 0,
+          "repoCreatedAt": "2025-03-01T09:10:14Z",
+          "pushedAt": "2025-04-02T15:00:46Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:54:37Z",
           "stars": 0,
           "forks": 1,
           "openIssuesAndPullRequests": 0,
@@ -111,12 +155,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Gallery-Portfolio",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:54:56Z"
+        "observedAt": "2026-12-31T16:54:40Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:54:56Z",
+          "stars": 358,
+          "forks": 96,
+          "openIssuesAndPullRequests": 3,
+          "watchers": 2,
+          "releases": 0,
+          "repoCreatedAt": "2024-04-25T07:52:47Z",
+          "pushedAt": "2026-12-30T12:44:14Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:54:40Z",
           "stars": 358,
           "forks": 96,
           "openIssuesAndPullRequests": 3,
@@ -137,12 +192,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/vscode-md-taskboard",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:54:59Z"
+        "observedAt": "2026-12-31T16:54:44Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:54:59Z",
+          "stars": 1,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 1,
+          "releases": 0,
+          "repoCreatedAt": "2024-03-24T15:23:41Z",
+          "pushedAt": "2024-03-24T15:48:36Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:54:44Z",
           "stars": 1,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -163,12 +229,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/tinypng-docker",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:55:03Z"
+        "observedAt": "2026-12-31T16:54:47Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:55:03Z",
+          "stars": 1,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 1,
+          "releases": 0,
+          "repoCreatedAt": "2024-04-10T14:15:02Z",
+          "pushedAt": "2024-04-10T14:15:06Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:54:47Z",
           "stars": 1,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -189,12 +266,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Auto-i18n",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:55:05Z"
+        "observedAt": "2026-12-31T16:54:53Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:55:05Z",
+          "stars": 368,
+          "forks": 32,
+          "openIssuesAndPullRequests": 2,
+          "watchers": 1,
+          "releases": 0,
+          "repoCreatedAt": "2023-10-15T03:46:21Z",
+          "pushedAt": "2024-07-16T01:58:01Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:54:53Z",
           "stars": 368,
           "forks": 32,
           "openIssuesAndPullRequests": 2,
@@ -215,12 +303,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/abstract-painting-about-time",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:55:11Z"
+        "observedAt": "2026-12-31T16:54:57Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:55:11Z",
+          "stars": 1,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 1,
+          "releases": 0,
+          "repoCreatedAt": "2023-10-17T03:41:14Z",
+          "pushedAt": "2023-10-17T05:12:05Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:54:57Z",
           "stars": 1,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -241,12 +340,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Serial_on_Web",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:55:16Z"
+        "observedAt": "2026-12-31T16:55:00Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:55:16Z",
+          "stars": 4,
+          "forks": 2,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 1,
+          "releases": 0,
+          "repoCreatedAt": "2022-03-01T15:18:43Z",
+          "pushedAt": "2022-03-18T13:34:35Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:55:00Z",
           "stars": 4,
           "forks": 2,
           "openIssuesAndPullRequests": 0,
@@ -267,12 +377,23 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Online_Viewer_for_Hardware_Project",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T15:55:20Z"
+        "observedAt": "2026-12-31T16:55:05Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
           "observedAt": "2026-12-31T15:55:20Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 1,
+          "releases": 0,
+          "repoCreatedAt": "2022-03-10T09:33:32Z",
+          "pushedAt": "2022-06-21T01:30:10Z"
+        },
+        {
+          "date": "2027-01-01",
+          "observedAt": "2026-12-31T16:55:05Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
