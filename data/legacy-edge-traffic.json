@@ -3,9 +3,9 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2026-12-31T01:01:07Z",
-  "windowStart": "2026-12-30T01:01:00Z",
-  "windowEnd": "2026-12-31T01:01:00Z",
+  "observedAt": "2026-12-31T01:55:13Z",
+  "windowStart": "2026-12-30T01:55:00Z",
+  "windowEnd": "2026-12-31T01:55:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
@@ -21,15 +21,15 @@
     },
     "flashapi.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 195,
-      "edgeVisits": 144,
-      "sampleIntervalMax": 1.0372340425531914
+      "htmlResponses": 174,
+      "edgeVisits": 122,
+      "sampleIntervalMax": 1.0419161676646707
     },
     "gallery.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 737,
-      "edgeVisits": 719,
-      "sampleIntervalMax": 1.133846153846154
+      "htmlResponses": 725,
+      "edgeVisits": 708,
+      "sampleIntervalMax": 1.1363636363636365
     },
     "serial.wiki-power.com": {
       "status": "observed",
@@ -39,15 +39,15 @@
     },
     "sparklog.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 586,
-      "edgeVisits": 557,
-      "sampleIntervalMax": 1.155818540433925
+      "htmlResponses": 858,
+      "edgeVisits": 829,
+      "sampleIntervalMax": 1.271111111111111
     },
     "time.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 649,
-      "edgeVisits": 647,
-      "sampleIntervalMax": 1.0727272727272728
+      "htmlResponses": 645,
+      "edgeVisits": 644,
+      "sampleIntervalMax": 1.0732113144758735
     },
     "traffic-cameras.wiki-power.com": {
       "status": "observed",
@@ -63,14 +63,14 @@
     },
     "viewer.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 713,
+      "htmlResponses": 712,
       "edgeVisits": 690,
-      "sampleIntervalMax": 1.0562962962962963
+      "sampleIntervalMax": 1.056379821958457
     },
     "zhifou.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 3,
-      "edgeVisits": 3,
+      "htmlResponses": 4,
+      "edgeVisits": 4,
       "sampleIntervalMax": 1
     }
   }
