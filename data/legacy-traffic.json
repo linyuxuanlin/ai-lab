@@ -4,9 +4,9 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2026-12-31T17:55:18Z",
+  "observedAt": "2026-12-31T18:54:50Z",
   "windowStart": "2026-12-24T00:00:00Z",
-  "windowEnd": "2026-12-31T17:55:00Z",
+  "windowEnd": "2026-12-31T18:54:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
