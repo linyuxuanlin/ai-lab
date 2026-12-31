@@ -3,68 +3,68 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2026-12-31T04:55:10Z",
-  "windowStart": "2026-12-30T04:55:00Z",
-  "windowEnd": "2026-12-31T04:55:00Z",
+  "observedAt": "2026-12-31T05:55:23Z",
+  "windowStart": "2026-12-30T05:55:00Z",
+  "windowEnd": "2026-12-31T05:55:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 91,
-      "edgeVisits": 79,
+      "htmlResponses": 87,
+      "edgeVisits": 75,
       "sampleIntervalMax": 1
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 117,
-      "edgeVisits": 117,
+      "htmlResponses": 114,
+      "edgeVisits": 114,
       "sampleIntervalMax": 1
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 101,
-      "edgeVisits": 99,
+      "htmlResponses": 97,
+      "edgeVisits": 95,
       "sampleIntervalMax": 1
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 31,
-      "edgeVisits": 27,
+      "htmlResponses": 26,
+      "edgeVisits": 22,
       "sampleIntervalMax": 1
     },
     "job-radar.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 35,
-      "edgeVisits": 35,
+      "htmlResponses": 36,
+      "edgeVisits": 36,
       "sampleIntervalMax": 1
     },
     "opportunity.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 23,
-      "edgeVisits": 23,
-      "sampleIntervalMax": 1.0454545454545454
+      "htmlResponses": 28,
+      "edgeVisits": 28,
+      "sampleIntervalMax": 1.037037037037037
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 45,
-      "edgeVisits": 45,
+      "htmlResponses": 47,
+      "edgeVisits": 47,
       "sampleIntervalMax": 1
     },
     "photo-workbench.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 37,
-      "edgeVisits": 37,
-      "sampleIntervalMax": 1.088235294117647
+      "htmlResponses": 32,
+      "edgeVisits": 32,
+      "sampleIntervalMax": 1.103448275862069
     },
     "resale-kit.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 44,
-      "edgeVisits": 43,
+      "htmlResponses": 49,
+      "edgeVisits": 48,
       "sampleIntervalMax": 1
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 103,
-      "edgeVisits": 103,
+      "htmlResponses": 100,
+      "edgeVisits": 100,
       "sampleIntervalMax": 1
     }
   }
