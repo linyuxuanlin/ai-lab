@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "lastAttemptAt": "2026-12-31T10:54:09Z",
+  "lastAttemptAt": "2026-12-31T11:54:09Z",
   "timeZone": "Asia/Shanghai",
   "projects": {
     "inkbook": {
       "source": "https://api.github.com/repos/linyuxuanlin/inkbook",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T10:53:48Z"
+        "observedAt": "2026-12-31T11:53:45Z"
       },
       "observations": [
         {
@@ -34,7 +34,7 @@
         },
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T10:53:48Z",
+          "observedAt": "2026-12-31T11:53:45Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -55,7 +55,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/pcbart-reference",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T10:53:51Z"
+        "observedAt": "2026-12-31T11:53:47Z"
       },
       "observations": [
         {
@@ -82,7 +82,7 @@
         },
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T10:53:51Z",
+          "observedAt": "2026-12-31T11:53:47Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -103,7 +103,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/cyberegg-directory",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T10:53:55Z"
+        "observedAt": "2026-12-31T11:53:52Z"
       },
       "observations": [
         {
@@ -130,7 +130,7 @@
         },
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T10:53:55Z",
+          "observedAt": "2026-12-31T11:53:52Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -151,7 +151,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/resale-kit",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T10:53:58Z"
+        "observedAt": "2026-12-31T11:53:55Z"
       },
       "observations": [
         {
@@ -178,7 +178,7 @@
         },
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T10:53:58Z",
+          "observedAt": "2026-12-31T11:53:55Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -199,7 +199,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/geo-inspector",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T10:54:01Z"
+        "observedAt": "2026-12-31T11:53:58Z"
       },
       "observations": [
         {
@@ -226,7 +226,7 @@
         },
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T10:54:01Z",
+          "observedAt": "2026-12-31T11:53:58Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -247,7 +247,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/testtrace",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T10:54:04Z"
+        "observedAt": "2026-12-31T11:54:02Z"
       },
       "observations": [
         {
@@ -274,7 +274,7 @@
         },
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T10:54:04Z",
+          "observedAt": "2026-12-31T11:54:02Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -295,7 +295,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/photo-workbench",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T10:54:06Z"
+        "observedAt": "2026-12-31T11:54:05Z"
       },
       "observations": [
         {
@@ -322,7 +322,7 @@
         },
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T10:54:06Z",
+          "observedAt": "2026-12-31T11:54:05Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -343,7 +343,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/job-radar",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T10:54:09Z"
+        "observedAt": "2026-12-31T11:54:09Z"
       },
       "observations": [
         {
@@ -370,7 +370,7 @@
         },
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T10:54:09Z",
+          "observedAt": "2026-12-31T11:54:09Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
