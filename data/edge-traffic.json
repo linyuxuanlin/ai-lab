@@ -3,26 +3,26 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2026-12-31T21:55:01Z",
-  "windowStart": "2026-12-30T21:54:00Z",
-  "windowEnd": "2026-12-31T21:54:00Z",
+  "observedAt": "2026-12-31T22:55:19Z",
+  "windowStart": "2026-12-30T22:55:00Z",
+  "windowEnd": "2026-12-31T22:55:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 63,
-      "edgeVisits": 57,
-      "sampleIntervalMax": 1.0161290322580645
+      "htmlResponses": 62,
+      "edgeVisits": 56,
+      "sampleIntervalMax": 1.0163934426229508
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 91,
-      "edgeVisits": 89,
+      "htmlResponses": 87,
+      "edgeVisits": 85,
       "sampleIntervalMax": 1
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 54,
-      "edgeVisits": 54,
+      "htmlResponses": 48,
+      "edgeVisits": 48,
       "sampleIntervalMax": 1
     },
     "inkbook.wiki-power.com": {
@@ -33,14 +33,14 @@
     },
     "job-radar.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 28,
-      "edgeVisits": 28,
+      "htmlResponses": 27,
+      "edgeVisits": 27,
       "sampleIntervalMax": 1
     },
     "opportunity.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 26,
-      "edgeVisits": 26,
+      "htmlResponses": 20,
+      "edgeVisits": 20,
       "sampleIntervalMax": 1
     },
     "pcbart.wiki-power.com": {
@@ -57,14 +57,14 @@
     },
     "resale-kit.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 38,
-      "edgeVisits": 38,
+      "htmlResponses": 36,
+      "edgeVisits": 36,
       "sampleIntervalMax": 1
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 38,
-      "edgeVisits": 38,
+      "htmlResponses": 37,
+      "edgeVisits": 37,
       "sampleIntervalMax": 1
     }
   }
