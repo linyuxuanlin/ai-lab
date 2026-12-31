@@ -5,8 +5,8 @@ import json, shutil, html, re
 from traffic_snapshot import EDGE, load_snapshot, unavailable
 from datetime import datetime, timedelta
 from urllib.parse import urlsplit
-from refresh import load_metrics, validate_projects, SH
-from public_data import strict_json
+from refresh import load_metrics, SH
+from build_inputs import load_projects, load_directories, load_search
 from tool_catalog import DOMAIN, GUIDES, build_catalog, href
 from release_catalog import build_release_catalog, load_release_evidence
 from legacy_catalog import load_legacy, repo_projects
@@ -16,7 +16,7 @@ E=lambda s:html.escape(str(s),quote=True)
 # Newest first, preserving stable project numbers as the same-day launch sequence.
 # Do not use source push time: maintenance of an existing project must not reorder it.
 projects=sorted(
-    validate_projects(strict_json((ROOT/'data/projects.json').read_text())),
+    load_projects(ROOT/'data/projects.json'),
     key=lambda p: (datetime.fromisoformat(p['launch']), int(p['index'])),
     reverse=True,
 )
@@ -25,27 +25,9 @@ tools={t['id']:t for t in catalog['tools']}
 releases=build_release_catalog(projects,load_release_evidence((ROOT/'data/release-evidence.json').read_text()))
 artifacts={t['id']:t['artifact'] for t in releases['tools']}
 metrics=load_metrics(ROOT/'data/metrics.json',projects)
-directories=strict_json((ROOT/'data/directories.json').read_text())
-assert len({d['id'] for d in directories})==len(directories)
-for d in directories:
-    assert d['type']=='research-directory' and d['status']=='live'
-    assert d['siteIndexing']=='noindex'
-    assert d['id']=='opportunity' and d['site']=='https://opportunity.wiki-power.com/' and d['source']==d['site']+'data.json'
-    assert d['adoption']=={'status':'not-collected','visits':None,'users':None,'revenue':None}
-    assert d['coverage']['status'] in ('ok','unavailable')
-    if d['coverage']['status']=='ok': assert type(d['coverage']['recordCount']) is int and d['coverage']['recordCount']>=0
-search=strict_json((ROOT/'data/search.json').read_text()) if (ROOT/'data/search.json').exists() else {'schemaVersion':1,'observations':[]}
-assert search['schemaVersion']==1 and isinstance(search['observations'],list)
+directories=load_directories(ROOT/'data/directories.json')
 product_hosts={urlsplit(p['site']).hostname for p in projects}
-allowed_hosts=product_hosts|{'ai-lab.wiki-power.com'}
-for obs in search['observations']:
-    assert obs['status'] in ('reported','unavailable') and set(obs['scope'])<=allowed_hosts
-    assert len(obs['scope'])==len(set(obs['scope'])) and obs['scope']
-    for r in obs['reports']:
-        assert r['kind'] in ('web','ai') and r['window'] in ('7d','24h')
-        assert all(type(r[k]) is int and r[k]>=0 for k in ('clicks','impressions'))
-        assert r['startDate']<=r['endDate']
-    assert len({(r['kind'],r['window']) for r in obs['reports']})==len(obs['reports'])
+search=load_search(ROOT/'data/search.json',product_hosts|{'ai-lab.wiki-power.com'})
 other_sites=[('AI Lab','ai-lab.wiki-power.com'),('机会库','opportunity.wiki-power.com')]
 legacy=load_legacy()
 legacy_hosts={urlsplit(r['site']).hostname for r in legacy if r['site']}

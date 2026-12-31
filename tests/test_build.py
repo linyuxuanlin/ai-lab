@@ -580,6 +580,107 @@ class BuildTests(unittest.TestCase):
         finally:
             path.write_bytes(original)
 
+    def test_experiment_fields_before_output(self):
+        path = self.root / 'data/projects.json'
+        project, *others = json.loads(path.read_text())
+        extra = {'privateNote': 'synthetic'}
+        link = project['links'][0]
+        changes = [dict(visitorId='synthetic'), dict(description=extra), dict(english=[extra]),
+                   dict(index=1), dict(imageWidth=True), dict(imageHeight='300'), dict(imageCaption=extra),
+                   dict(links=extra), dict(links=[dict(link, unknownField=True)]),
+                   dict(links=[dict(link, label=extra)]), dict(links=[dict(link, url=extra)])]
+        for key in ('capabilities', 'limits', 'themes'):
+            changes.extend([{key: 'text'}, {key: ['text', extra]}])
+        for change in changes:
+            with self.subTest(change=change):
+                self.assert_rejected_before_output(path, json.dumps([dict(project, **change), *others]))
+
+    def test_directory_fields_before_output(self):
+        path = self.root / 'data/directories.json'
+        row = self.directories[0]
+        ok = dict(status='ok', observedAt=FAILED_AT, recordCount=0)
+        failed = dict(ok, status='unavailable', lastAttemptAt='2027-01-01T00:00:00Z')
+        invalid = [dict(ok, privateNote='synthetic'), dict(ok, recordCount=True), dict(ok, observedAt=[]),
+                   dict(failed, recordCount=-1), dict(failed, visitorId='synthetic'), dict(failed, lastAttemptAt={}),
+                   dict(status='ok'), dict(status='unavailable', recordCount=1), []]
+        changes = [dict(unknownField=1), dict(description={'privateNote': 'synthetic'}), dict(siteIndexing='index'),
+                   dict(adoption=dict(row['adoption'], visitorId='synthetic'))]
+        for change in changes + [dict(coverage=value) for value in invalid]:
+            with self.subTest(change=change):
+                self.assert_rejected_before_output(path, json.dumps([dict(row, **change)]))
+        self.assert_rejected_before_output(path, json.dumps([row, row]))
+
+    def test_search_fields_and_page_scope_before_output(self):
+        path = self.root / 'data/search.json'
+        search = json.loads(path.read_text())
+        first, *later = search['observations']
+        page = dict(url=f'https://{HOST}/guide', clicks=0, impressions=1)
+        report = dict(first['reports'][0], pageRows='one', publicPageRows=[page], impressions=1)
+        obs = dict(first, reports=[report], scope=[HOST])
+        extra = {'privateNote': 'synthetic'}
+        # A globally approved host in a later observation is outside this report.
+        urls = [DOMAIN + '/', f'http://{HOST}/', f'https://{HOST}.example/', f'https://user@{HOST}/',
+                f'https://{HOST}:443/', f'https://{HOST}/?visitorId=synthetic', f'https://{HOST}/#x', extra]
+        pages = [dict(page, url=url) for url in urls] + [
+            dict(page, visitorId='synthetic'), dict(page, clicks=False), dict(page, impressions=-1)]
+        reports = [dict(report, unknownField=True), dict(report, clicks=True), dict(report, impressions=0.5),
+                   dict(report, startDate='2026-02-30'), dict(report, pageRows=extra), dict(report, timezone=[]),
+                   dict(report, averagePosition=True), dict(report, averagePosition=extra),
+                   dict(report, publicPageRows=page), dict(report, publicPageRows=[extra])]
+        reports.extend(dict(report, publicPageRows=[bad]) for bad in pages)
+        observations = [dict(obs, visitorId='synthetic'), dict(obs, reportLag=extra), dict(obs, collection=[extra]),
+                        dict(obs, scope=[HOST, HOST]), dict(obs, scope=[extra]), dict(obs, scope=['example.org']),
+                        dict(obs, reports={}), dict(obs, reports=[report, report])]
+        observations.extend(dict(obs, reports=[bad]) for bad in reports)
+        cases = [dict(search, privateNote='synthetic'), dict(search, schemaVersion=True),
+                 dict(search, observations={}), dict(search, source=extra)]
+        cases.extend(dict(search, observations=[bad, *later]) for bad in observations)
+        for index, case in enumerate(cases):
+            with self.subTest(case=index):
+                self.assert_rejected_before_output(path, json.dumps(case))
+
+    def test_duplicate_curated_fields_before_output(self):
+        for name, key, escaped in [('projects', 'label', r'l\u0061bel'),
+                                   ('directories', 'status', r'st\u0061tus'),
+                                   ('search', 'clicks', r'cl\u0069cks')]:
+            with self.subTest(name=name):
+                path = self.root / f'data/{name}.json'
+                field = f'"{key}":'
+                raw = path.read_text()
+                self.assertIn(field, raw)
+                self.assert_rejected_before_output(path, raw.replace(field, f'"{escaped}":null,' + field, 1))
+
+    def test_scope_history_and_unavailable_round_trip(self):
+        path = self.root / 'data/search.json'
+        search = json.loads(path.read_text())
+        first = search['observations'][0]
+        page = dict(url=f'https://{HOST}/guide', clicks=0, impressions=2)
+        report = dict(first['reports'][0], pageRows='one', publicPageRows=[page], impressions=2,
+                      averagePosition=3.5)
+        seven = dict(first, scope=first['scope'][:7], observedAt='2026-12-28T08:00:00Z', reports=[report])
+        search['observations'].insert(0, seven)
+        latest = search['observations'][-1]
+        search['observations'].append(dict(observedAt='2027-01-01T00:00:00Z', status='unavailable',
+                                           scope=latest['scope'], reports=[]))
+        path.write_text(json.dumps(search))
+        failure = dict(status='unavailable', lastAttemptAt='2027-01-01T00:00:00Z')
+        for coverage in (failure, dict(failure, observedAt=FAILED_AT, recordCount=0)):
+            self.directories[0]['coverage'] = coverage
+            home = self.build()
+            self.assertIn('报告不可用', home)
+            self.assertIn('收录数不可用', home)
+            exported = json.loads((self.public / 'data.json').read_text())
+            self.assertEqual(exported['search'], search)
+            self.assertEqual(exported['directories'], self.directories)
+        empty = dict(schemaVersion=1, observations=[])
+        for present in (True, False):
+            if present:
+                path.write_text(json.dumps(empty))
+            else:
+                path.unlink()
+            self.build()
+            self.assertEqual(json.loads((self.public / 'data.json').read_text())['search'], empty)
+
     def test_nested_legacy_injections_stop_before_public_output(self):
         path = self.root / 'data/legacy-metrics.json'
         raw = path.read_text()
