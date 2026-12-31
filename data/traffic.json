@@ -4,13 +4,13 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2026-12-31T00:34:50Z",
+  "observedAt": "2026-12-31T00:55:03Z",
   "windowStart": "2026-12-24T00:00:00Z",
-  "windowEnd": "2026-12-31T00:34:00Z",
+  "windowEnd": "2026-12-31T00:54:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 34,
+      "pageviews": 35,
       "visits": 28,
       "referrals": {
         "direct": 28,
@@ -31,6 +31,12 @@
           "date": "2026-12-30",
           "pageviews": 15,
           "visits": 9,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-31",
+          "pageviews": 1,
+          "visits": 0,
           "sampleIntervalMax": 1
         }
       ],

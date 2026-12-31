@@ -118,6 +118,73 @@
       ],
       "reportLag": "Google UI showed last updated 3.5 hours earlier; date ranges may include time before launch; page filters may omit results.",
       "collection": "Manual verified Search Console reports, restricted by anchored page regex to nine listed public hostnames; all four charts and page rows checked. No unrelated-property or query data."
+    },
+    {
+      "observedAt": "2026-12-31T00:54:25Z",
+      "scope": [
+        "ai-lab.wiki-power.com",
+        "inkbook.wiki-power.com",
+        "pcbart.wiki-power.com",
+        "cyberegg.wiki-power.com",
+        "resale-kit.wiki-power.com",
+        "geo-inspector.wiki-power.com",
+        "testtrace.wiki-power.com",
+        "photo-workbench.wiki-power.com",
+        "job-radar.wiki-power.com"
+      ],
+      "status": "reported",
+      "reports": [
+        {
+          "kind": "web",
+          "window": "7d",
+          "startDate": "2026-12-23",
+          "endDate": "2026-12-29",
+          "clicks": 0,
+          "impressions": 0,
+          "pageRows": "none",
+          "timezone": "Google report day"
+        },
+        {
+          "kind": "ai",
+          "window": "7d",
+          "startDate": "2026-12-23",
+          "endDate": "2026-12-29",
+          "clicks": 0,
+          "impressions": 0,
+          "pageRows": "none",
+          "timezone": "Google report day"
+        },
+        {
+          "kind": "web",
+          "window": "24h",
+          "startDate": "2026-12-30",
+          "endDate": "2026-12-31",
+          "clicks": 0,
+          "impressions": 1,
+          "pageRows": "one",
+          "timezone": "Asia/Shanghai",
+          "publicPageRows": [
+            {
+              "url": "https://geo-inspector.wiki-power.com/",
+              "clicks": 0,
+              "impressions": 1
+            }
+          ],
+          "averagePosition": 6
+        },
+        {
+          "kind": "ai",
+          "window": "24h",
+          "startDate": "2026-12-30",
+          "endDate": "2026-12-31",
+          "clicks": 0,
+          "impressions": 0,
+          "pageRows": "none",
+          "timezone": "Asia/Shanghai"
+        }
+      ],
+      "reportLag": "Google UI showed last updated 3 hours earlier; date ranges may include time before launch; page filters may omit results. 24-hour counts may not be finalized.",
+      "collection": "Manual verified Search Console reports, restricted by anchored page regex to nine listed public hostnames; all four charts and page rows checked. No unrelated-property or query data."
     }
   ]
 }
