@@ -2,153 +2,76 @@
   "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
-  "status": "unavailable",
-  "observedAt": "2026-12-31T03:55:04Z",
-  "windowStart": null,
-  "windowEnd": null,
+  "status": "ok",
+  "observedAt": "2026-12-31T04:55:16Z",
+  "windowStart": "2026-12-30T04:55:00Z",
+  "windowEnd": "2026-12-31T04:55:00Z",
   "hosts": {
     "curio.wiki-power.com": {
-      "status": "unavailable",
+      "status": "no-observations",
       "htmlResponses": null,
       "edgeVisits": null,
       "sampleIntervalMax": null
     },
     "eyewear-guide.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 3,
+      "edgeVisits": 3,
+      "sampleIntervalMax": 1
     },
     "flashapi.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 169,
+      "edgeVisits": 117,
+      "sampleIntervalMax": 1.0432098765432098
     },
     "gallery.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 717,
+      "edgeVisits": 709,
+      "sampleIntervalMax": 1.138095238095238
     },
     "serial.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 13,
+      "edgeVisits": 13,
+      "sampleIntervalMax": 1
     },
     "sparklog.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 581,
+      "edgeVisits": 558,
+      "sampleIntervalMax": 1.2853982300884956
     },
     "time.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 577,
+      "edgeVisits": 576,
+      "sampleIntervalMax": 1.0377697841726619
     },
     "traffic-cameras.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 8,
+      "edgeVisits": 8,
+      "sampleIntervalMax": 1
     },
     "trends.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 5,
+      "edgeVisits": 5,
+      "sampleIntervalMax": 1
     },
     "viewer.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 704,
+      "edgeVisits": 689,
+      "sampleIntervalMax": 1.057057057057057
     },
     "zhifou.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
-    }
-  },
-  "lastSuccessfulObservation": {
-    "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
-    "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
-    "schemaVersion": 1,
-    "status": "ok",
-    "observedAt": "2026-12-31T01:55:13Z",
-    "windowStart": "2026-12-30T01:55:00Z",
-    "windowEnd": "2026-12-31T01:55:00Z",
-    "hosts": {
-      "curio.wiki-power.com": {
-        "status": "no-observations",
-        "htmlResponses": null,
-        "edgeVisits": null,
-        "sampleIntervalMax": null
-      },
-      "eyewear-guide.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 3,
-        "edgeVisits": 3,
-        "sampleIntervalMax": 1
-      },
-      "flashapi.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 174,
-        "edgeVisits": 122,
-        "sampleIntervalMax": 1.0419161676646707
-      },
-      "gallery.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 725,
-        "edgeVisits": 708,
-        "sampleIntervalMax": 1.1363636363636365
-      },
-      "serial.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 12,
-        "edgeVisits": 12,
-        "sampleIntervalMax": 1
-      },
-      "sparklog.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 858,
-        "edgeVisits": 829,
-        "sampleIntervalMax": 1.271111111111111
-      },
-      "time.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 645,
-        "edgeVisits": 644,
-        "sampleIntervalMax": 1.0732113144758735
-      },
-      "traffic-cameras.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 8,
-        "edgeVisits": 8,
-        "sampleIntervalMax": 1
-      },
-      "trends.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 7,
-        "edgeVisits": 7,
-        "sampleIntervalMax": 1
-      },
-      "viewer.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 712,
-        "edgeVisits": 690,
-        "sampleIntervalMax": 1.056379821958457
-      },
-      "zhifou.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 4,
-        "edgeVisits": 4,
-        "sampleIntervalMax": 1
-      }
+      "status": "observed",
+      "htmlResponses": 3,
+      "edgeVisits": 3,
+      "sampleIntervalMax": 1
     }
   }
 }
