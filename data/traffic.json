@@ -4,9 +4,9 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2026-12-31T08:55:18Z",
+  "observedAt": "2026-12-31T09:54:53Z",
   "windowStart": "2026-12-24T00:00:00Z",
-  "windowEnd": "2026-12-31T08:54:00Z",
+  "windowEnd": "2026-12-31T09:54:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
@@ -198,10 +198,10 @@
     },
     "opportunity.wiki-power.com": {
       "status": "observed",
-      "pageviews": 7,
-      "visits": 7,
+      "pageviews": 8,
+      "visits": 8,
       "referrals": {
-        "direct": 7,
+        "direct": 8,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -213,6 +213,12 @@
           "date": "2026-12-28",
           "pageviews": 7,
           "visits": 7,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-31",
+          "pageviews": 1,
+          "visits": 1,
           "sampleIntervalMax": 1
         }
       ],
