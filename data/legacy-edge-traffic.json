@@ -3,9 +3,9 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2026-12-31T07:55:31Z",
-  "windowStart": "2026-12-30T07:55:00Z",
-  "windowEnd": "2026-12-31T07:55:00Z",
+  "observedAt": "2026-12-31T08:55:36Z",
+  "windowStart": "2026-12-30T08:55:00Z",
+  "windowEnd": "2026-12-31T08:55:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
@@ -21,56 +21,56 @@
     },
     "flashapi.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 163,
-      "edgeVisits": 109,
-      "sampleIntervalMax": 1.0794701986754967
+      "htmlResponses": 159,
+      "edgeVisits": 105,
+      "sampleIntervalMax": 1.0816326530612246
     },
     "gallery.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 476,
-      "edgeVisits": 445,
-      "sampleIntervalMax": 1.2173913043478262
+      "htmlResponses": 481,
+      "edgeVisits": 450,
+      "sampleIntervalMax": 1.2146464646464648
     },
     "serial.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 10,
-      "edgeVisits": 10,
+      "htmlResponses": 12,
+      "edgeVisits": 11,
       "sampleIntervalMax": 1
     },
     "sparklog.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 601,
-      "edgeVisits": 578,
-      "sampleIntervalMax": 1.2733050847457628
+      "htmlResponses": 603,
+      "edgeVisits": 580,
+      "sampleIntervalMax": 1.2721518987341771
     },
     "time.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 596,
-      "edgeVisits": 592,
-      "sampleIntervalMax": 1.0365217391304349
+      "htmlResponses": 597,
+      "edgeVisits": 593,
+      "sampleIntervalMax": 1.0364583333333333
     },
     "traffic-cameras.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 8,
-      "edgeVisits": 8,
+      "htmlResponses": 9,
+      "edgeVisits": 9,
       "sampleIntervalMax": 1
     },
     "trends.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 5,
-      "edgeVisits": 5,
+      "htmlResponses": 4,
+      "edgeVisits": 4,
       "sampleIntervalMax": 1
     },
     "viewer.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 415,
-      "edgeVisits": 412,
-      "sampleIntervalMax": 1.047979797979798
+      "htmlResponses": 414,
+      "edgeVisits": 411,
+      "sampleIntervalMax": 1.0481012658227848
     },
     "zhifou.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 4,
-      "edgeVisits": 4,
+      "htmlResponses": 6,
+      "edgeVisits": 6,
       "sampleIntervalMax": 1
     }
   }
