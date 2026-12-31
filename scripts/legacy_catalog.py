@@ -1,35 +1,87 @@
 """Curated already-public historical projects, isolated from new experiment counts."""
-import json,re
-from pathlib import Path
+import re
 from datetime import datetime
+from pathlib import Path
 from urllib.parse import urlsplit
-ROOT=Path(__file__).resolve().parents[1]
-FIELDS={'id','name','category','year','status','site','repository','summary','limitations','verifiedAt','links'}
-def public_web(value):
-    if not isinstance(value,str):return False
-    x=urlsplit(value)
-    return (x.scheme=='https' and re.fullmatch(r'[a-z0-9-]+\.wiki-power\.com',x.netloc)
-            and not x.query and not x.fragment and x.path.startswith('/') and not any(p in ('.','..') for p in x.path.split('/')))
+
+from public_data import instant, strict_json
+
+ROOT = Path(__file__).resolve().parents[1]
+FIELDS = {'id', 'name', 'category', 'year', 'status', 'site', 'repository',
+          'summary', 'limitations', 'verifiedAt', 'links'}
+
+# Reviewed public identity, including case-sensitive repo spelling. Only the
+# primary subdomain can enter a traffic query. Supplemental links never do.
+# id: (name, status, primary subdomain, repository under linyuxuanlin)
+APPROVED = {
+    'trend-radar': ('趋势雷达 · Trend Radar', 'public-entry', 'trends', 'trend-radar'),
+    'zhifou': ('知否', 'public-entry', 'zhifou', None),
+    'flashapi': ('FlashAPI', 'early-access', 'flashapi', None),
+    'eyewear-guide': ('配镜有方', 'public-entry', 'eyewear-guide', None),
+    'curio': ('Curio · 趣闻', 'public-entry', 'curio', 'curio'),
+    'traffic-cameras': ('交通探头地图', 'public-entry', 'traffic-cameras', None),
+    'sparklog': ('SparkLog', 'public-entry', 'sparklog', 'sparklog'),
+    'flowminder': ('FlowMinder', 'source-only', None, 'FlowMinder'),
+    'gallery-portfolio': ('Gallery Portfolio', 'public-entry', 'gallery', 'Gallery-Portfolio'),
+    'md-taskboard': ('Markdown Taskboard', 'source-only', None, 'vscode-md-taskboard'),
+    'tinypng-docker': ('TinyPNG Docker', 'source-only', None, 'tinypng-docker'),
+    'auto-i18n': ('Auto-i18n', 'source-only', None, 'Auto-i18n'),
+    'abstract-time': ('Abstract Painting About Time', 'public-entry', 'time', 'abstract-painting-about-time'),
+    'serial-web': ('Serial on Web', 'public-entry', 'serial', 'Serial_on_Web'),
+    'hardware-viewer': ('硬件项目在线查看器', 'public-entry', 'viewer', 'Online_Viewer_for_Hardware_Project'),
+}
+SUPPLEMENTS = {
+    'trend-radar': [{'label': '早期版本', 'url': 'https://radar.wiki-power.com/'}],
+    'flashapi': [
+        {'label': '成本计算器', 'url': 'https://flashapi.wiki-power.com/calculator/'},
+        {'label': '选型指南', 'url': 'https://flashapi.wiki-power.com/guides/low-cost-ai-models-southeast-asia/'},
+    ],
+}
+
+
 def load_legacy(root=ROOT):
-    rows=json.loads((root/'data/legacy-projects.json').read_text())
-    ids=set(); sites=set()
-    for r in rows:
-        if not isinstance(r,dict) or set(r)!=FIELDS:raise ValueError('legacy fields')
-        if not re.fullmatch(r'[a-z0-9-]+',r['id']) or r['id'] in ids:raise ValueError('legacy id')
-        ids.add(r['id'])
-        if r['status'] not in ('public-entry','early-access','source-only'):raise ValueError('legacy status')
-        if type(r['year']) is not int or not 2000<=r['year']<=datetime.now().year:raise ValueError('legacy year')
-        if r['status']=='source-only':
-            if r['site'] is not None or r['repository'] is None:raise ValueError('source-only link')
-        elif not public_web(r['site']) or r['site'] in sites:raise ValueError('legacy public site')
-        if r['site']:sites.add(r['site'])
-        if r['repository'] is not None and not re.fullmatch(r'https://github\.com/linyuxuanlin/[\w.-]+',r['repository']):raise ValueError('legacy repository')
-        if not all(isinstance(r[k],str) and 0<len(r[k])<=500 for k in ('name','category','summary','limitations')):raise ValueError('legacy text')
-        if not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ',r['verifiedAt']):raise ValueError('legacy timestamp')
-        datetime.fromisoformat(r["verifiedAt"].replace("Z","+00:00"))
-        if not isinstance(r['links'],list) or any(not isinstance(x,dict) or set(x)!={'label','url'} or not isinstance(x['label'],str) or not public_web(x['url']) for x in r['links']):raise ValueError('legacy links')
+    rows = strict_json((root / 'data/legacy-projects.json').read_text())
+    if not isinstance(rows, list) or len(rows) != len(APPROVED):
+        raise ValueError('Incomplete or extended legacy registry')
+    ids, hosts, repos = set(), set(), set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != FIELDS:
+            raise ValueError('Unexpected legacy fields')
+        key = row['id']
+        if not isinstance(key, str) or key not in APPROVED or key in ids:
+            raise ValueError('Unexpected or duplicate legacy ID')
+        ids.add(key)
+        name, status, subdomain, slug = APPROVED[key]
+        site = f'https://{subdomain}.wiki-power.com/' if subdomain else None
+        repo = f'https://github.com/linyuxuanlin/{slug}' if slug else None
+        if (row['name'] != name or row['status'] != status or row['site'] != site
+                or row['repository'] != repo or row['links'] != SUPPLEMENTS.get(key, [])):
+            raise ValueError('Unapproved legacy identity or link')
+        if site:
+            host = urlsplit(site).hostname
+            if host in hosts:
+                raise ValueError('Duplicate legacy host')
+            hosts.add(host)
+        if repo:
+            if repo.lower() in repos:
+                raise ValueError('Duplicate legacy repository')
+            repos.add(repo.lower())
+        if type(row['year']) is not int or not 2000 <= row['year'] <= datetime.now().year:
+            raise ValueError('Invalid legacy year')
+        # These fields also appear as plain copy in llms.txt.
+        for field in ('category', 'summary', 'limitations'):
+            text = row[field]
+            if (not isinstance(text, str) or not 0 < len(text) <= 500
+                    or re.search(r'[\x00-\x1f]|://|//|\]\(|<|>', text)):
+                raise ValueError('Invalid legacy text')
+        instant(row['verifiedAt'])
     return rows
+
+
 def site_hosts(root=ROOT):
     return {urlsplit(r['site']).hostname for r in load_legacy(root) if r['site']}
+
+
 def repo_projects(root=ROOT):
-    return [{'id':r['id'],'repo':r['repository'].removeprefix('https://github.com/'),'repository':r['repository']} for r in load_legacy(root) if r['repository']]
+    return [{'id': r['id'], 'repo': r['repository'].removeprefix('https://github.com/'),
+             'repository': r['repository']} for r in load_legacy(root) if r['repository']]

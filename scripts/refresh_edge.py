@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Read aggregate HTML request counts for the permitted public zone+hosts. No client IDs/paths."""
-import argparse, json, os, re
+import argparse, os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
 from cloudflare_read import AnalyticsReader, ReadFailure, diagnose, read_token
-from refresh import atomic_write, validate_projects, timestamp
-from legacy_catalog import site_hosts
-from traffic_snapshot import EDGE, check_counts, check_sample, previous_success, unavailable
+from refresh import atomic_write, timestamp
+from traffic_snapshot import EDGE, check_counts, check_sample, collector_hosts, previous_success, unavailable
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE, SCOPE = EDGE['source'], EDGE['scope']
 ZONE='wiki-power.com'
@@ -38,12 +36,12 @@ def collect(token, account, hosts, start,end):
     return zones[0]['httpRequestsAdaptiveGroups']
 def main():
     p=argparse.ArgumentParser();p.add_argument('--account-id',default=os.environ.get('CLOUDFLARE_ACCOUNT_ID'));p.add_argument('--wrangler-oauth',action='store_true');p.add_argument('--legacy',action='store_true',help='Historical public sites only; separate sampling window');args=p.parse_args()
-    if not args.account_id:raise SystemExit('Cloudflare account required')
-    hosts=sorted(site_hosts(ROOT) if args.legacy else {urlsplit(x['site']).hostname for x in validate_projects(json.loads((ROOT/'data/projects.json').read_text()))}|{'ai-lab.wiki-power.com','opportunity.wiki-power.com'})
-    if any(not re.fullmatch(r'[a-z0-9-]+\.wiki-power\.com',h) for h in hosts):raise SystemExit('Unexpected hostname')
+    hosts=collector_hosts(ROOT,args.legacy)
     finish=datetime.now(timezone.utc).replace(second=0,microsecond=0);begin=finish-timedelta(days=1)
     ts=lambda x:x.isoformat(timespec='seconds').replace('+00:00','Z');path=ROOT/('data/legacy-edge-traffic.json' if args.legacy else 'data/edge-traffic.json')
     try:
+        if not args.account_id or not args.account_id.strip():
+            raise ReadFailure('account-unavailable')
         token=read_token(args.wrangler_oauth)
         result=normalize(collect(token,args.account_id,hosts,ts(begin),ts(finish)),hosts,ts(begin),ts(finish),timestamp())
     except (ReadFailure,ValueError,KeyError,TypeError,AttributeError,OverflowError) as exc:

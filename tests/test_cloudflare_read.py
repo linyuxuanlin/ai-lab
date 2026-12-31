@@ -7,6 +7,7 @@ import unittest
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
@@ -56,9 +57,10 @@ class ReadTests(unittest.TestCase):
         with redirect_stderr(io.StringIO()),patch('cloudflare_read.time.sleep'):
             self.assertEqual(r.read('graphql'),{'data':{}})
         self.assertEqual(r.opener.open.call_count,2)
-        r=self.reader(io.BytesIO(b'not json'))
-        with self.assertRaisesRegex(ReadFailure,'invalid-data'):r.read('graphql')
-        self.assertEqual(r.opener.open.call_count,1)
+        for raw in (b'not json', br'{"d\u0061ta":null,"data":{}}', b'{"data":{"count":1e999}}'):
+            r=self.reader(io.BytesIO(raw))
+            with self.assertRaisesRegex(ReadFailure,'invalid-data'):r.read('graphql')
+            self.assertEqual(r.opener.open.call_count,1)
 
 
 class TokenTests(unittest.TestCase):
@@ -110,8 +112,9 @@ class CollectorTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         (self.root / 'data').mkdir()
-        (self.root / 'data/projects.json').write_text('[]')
-        (self.root / 'data/legacy-projects.json').write_text('[]')
+        source = Path(__file__).resolve().parents[1] / 'data'
+        for name in ('projects.json', 'legacy-projects.json'):
+            (self.root / 'data' / name).write_bytes((source / name).read_bytes())
 
     def collect(self, module, at, responses):
         with ExitStack() as stack:
@@ -193,3 +196,101 @@ class CollectorTests(unittest.TestCase):
                     self.assertEqual(result['status'], 'unavailable')
                     self.assertNotIn('lastSuccessfulObservation', result)
                     self.assertEqual(result['hosts'][host]['status'], 'unavailable')
+
+    def test_invalid_experiment_registry_preserves_full_snapshot_before_auth(self):
+        from traffic_snapshot import collector_hosts, load_snapshot, unavailable
+        registry = self.root / 'data/projects.json'
+        projects = json.loads(registry.read_text())
+        hosts = collector_hosts(self.root, False)
+        expected = {urlsplit(p['site']).hostname for p in projects}
+        self.assertEqual(set(hosts), expected | {'ai-lab.wiki-power.com', 'opportunity.wiki-power.com'})
+        self.assertEqual(len(hosts), 10)
+        self.assertTrue(set(hosts).isdisjoint(collector_hosts(self.root, True)))
+        unknown = dict(projects[-1], id='unknown')
+        bad_lists = [[], projects[:-1], projects + [unknown], projects[:-1] + [unknown],
+                     projects[:-1] + [projects[0]], projects[:-1] + [dict(projects[-1], site=projects[0]['site'])]]
+        end = '2026-12-31T01:00:00Z'
+        for kind, module, filename, start in [
+            ('rum', refresh_traffic, 'traffic.json', '2026-12-24T00:00:00Z'),
+            ('edge', refresh_edge, 'edge-traffic.json', '2026-12-30T01:00:00Z'),
+        ]:
+            path = self.root / 'data' / filename
+            success = dict(module.normalize([], hosts, start, end, end), status='ok')
+            failed = unavailable(kind, hosts, '2026-12-31T02:00:00Z')
+            failed['lastSuccessfulObservation'] = success
+            for prior in (success, failed):
+                raw = (json.dumps(prior, indent=3) + '\n').encode()
+                path.write_bytes(raw)
+                self.assertEqual(load_snapshot(path, kind, hosts), prior)
+                for items in bad_lists:
+                    registry.write_text(json.dumps(items))
+                    for args in ([], ['--account-id', 'test', '--wrangler-oauth']):
+                        with self.subTest(kind=kind, size=len(items), args=args), ExitStack() as stack:
+                            stack.enter_context(patch.object(module, 'ROOT', self.root))
+                            stack.enter_context(patch.dict(module.os.environ, {}, clear=True))
+                            stack.enter_context(patch.object(sys, 'argv', ['refresh', *args]))
+                            token = stack.enter_context(patch.object(module, 'read_token'))
+                            reader = stack.enter_context(patch.object(module, 'AnalyticsReader'))
+                            with self.assertRaises(ValueError):
+                                module.main()
+                            token.assert_not_called()
+                            reader.assert_not_called()
+                            self.assertEqual(path.read_bytes(), raw)
+
+    def test_no_account_records_failure_without_auth_or_network_in_both_scopes(self):
+        from traffic_snapshot import unavailable
+        from legacy_catalog import site_hosts
+        at = '2027-01-01T01:00:00Z'
+        end = '2026-12-31T01:00:00Z'
+        for legacy in (False, True):
+            prefix = 'legacy-' if legacy else ''
+            host = 'trends.wiki-power.com' if legacy else 'inkbook.wiki-power.com'
+            for kind, module, file in [('edge', refresh_edge, 'edge-traffic'), ('rum', refresh_traffic, 'traffic')]:
+                path = self.root / f'data/{prefix}{file}.json'
+                if kind == 'edge':
+                    row = dict(count=7, sum=dict(visits=2), avg=dict(sampleInterval=1.25),
+                               dimensions=dict(clientRequestHTTPHost=host, edgeResponseContentTypeName='html'))
+                    success = module.normalize([row], [host], '2026-12-30T01:00:00Z', end, end)
+                else:
+                    row = dict(count=7, sum=dict(visits=2), avg=dict(sampleInterval=1.25),
+                               dimensions=dict(date='2026-12-30', requestHost=host, refererHost=''))
+                    success = module.normalize([row], [host], '2026-12-24T00:00:00Z', end, end)
+                    success['status'] = 'ok'
+                failed = unavailable(kind, [host], '2026-12-31T02:00:00Z')
+                failed['lastSuccessfulObservation'] = success
+                duplicate = json.dumps(failed).replace('"sampleIntervalMax": 1.25',
+                                                      r'"sampleInterval\u004dax":0,"sampleIntervalMax":1.25', 1)
+                self.assertNotEqual(duplicate, json.dumps(failed))
+                for case, prior, retain in [
+                    ('missing', None, False), ('first failure', json.dumps(success), True),
+                    ('repeated', json.dumps(failed), True), ('duplicate', duplicate, False),
+                    ('damaged', '{', False), ('invalid', json.dumps(dict(success, visitorId='private')), False)
+                ]:
+                    with self.subTest(kind=kind, legacy=legacy, case=case), ExitStack() as stack:
+                        if prior is not None:
+                            path.write_text(prior)
+                        args = ['refresh', '--wrangler-oauth'] + (['--legacy'] if legacy else [])
+                        if case == 'repeated':
+                            args.extend(['--account-id', '   '])
+                        stack.enter_context(patch.object(module, 'ROOT', self.root))
+                        stack.enter_context(patch.dict(module.os.environ, {}, clear=True))
+                        stack.enter_context(patch.object(sys, 'argv', args))
+                        stack.enter_context(patch.object(module, 'timestamp', return_value=at))
+                        token = stack.enter_context(patch.object(module, 'read_token'))
+                        reader = stack.enter_context(patch.object(module, 'AnalyticsReader'))
+                        stack.enter_context(redirect_stdout(io.StringIO()))
+                        log = stack.enter_context(redirect_stderr(io.StringIO()))
+                        self.assertEqual(module.main(), 1)
+                        token.assert_not_called()
+                        reader.assert_not_called()
+                        self.assertIn('account-unavailable', log.getvalue())
+                        result = json.loads(path.read_text())
+                        hosts = set(result['hosts'])
+                        self.assertIn(host, hosts)
+                        self.assertEqual(len(hosts), 11 if legacy else 10)
+                        if legacy:
+                            self.assertEqual(hosts, site_hosts(self.root))
+                        expected = unavailable(kind, hosts, at)
+                        if retain:
+                            expected['lastSuccessfulObservation'] = success
+                        self.assertEqual(result, expected)

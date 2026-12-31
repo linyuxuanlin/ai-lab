@@ -12,6 +12,8 @@ from http.client import IncompleteRead, RemoteDisconnected
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+from public_data import strict_json
+
 
 class NoRedirect(HTTPRedirectHandler):
     # Never forward the bearer header or silently issue another request.
@@ -103,7 +105,7 @@ class AnalyticsReader:
         while True:
             try:
                 with self.opener.open(Request(url, data=data, headers=self.headers), timeout=25) as response:
-                    result = json.load(response)
+                    result = strict_json(response.read())
                 break
             except Exception as error:
                 category, transient = classify(error)

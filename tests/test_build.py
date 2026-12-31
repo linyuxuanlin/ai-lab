@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
@@ -14,10 +15,28 @@ ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = 'https://ai-lab.wiki-power.com'
 sys.path.insert(0, str(ROOT / 'scripts'))
 from traffic_snapshot import RUM, EDGE, unavailable
+from legacy_catalog import repo_projects
 
 HOST = 'inkbook.wiki-power.com'
 FAILED_AT = '2026-12-30T02:00:00Z'
 FILES = {'rum': 'traffic', 'edge': 'edge-traffic'}
+
+
+def shanghai_day(at):
+    return datetime.fromisoformat(at.replace('Z', '+00:00')).astimezone(
+        timezone(timedelta(hours=8))).date().isoformat()
+
+
+def github_success(projects, at):
+    return dict(schemaVersion=1, lastAttemptAt=at, timeZone='Asia/Shanghai',
+                projects={p['id']: dict(
+                    source='https://api.github.com/repos/' + p['repo'],
+                    latestAttempt=dict(status='ok', observedAt=at),
+                    observations=[dict(date=shanghai_day(at), observedAt=at, stars=2, forks=1,
+                                       openIssuesAndPullRequests=0, watchers=1, releases=0,
+                                       repoCreatedAt='2026-10-01T12:00:00Z', pushedAt='2026-12-29T00:00:00Z')],
+                    adoption=dict(status='not-collected', users=None, revenue=None, visits=None))
+                    for p in projects})
 
 
 def success(kind):
@@ -42,9 +61,14 @@ class BuildTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         for name in ('data', 'src', 'scripts'):
-            shutil.copytree(ROOT / name, self.root / name, ignore=shutil.ignore_patterns('__pycache__'))
+            shutil.copytree(ROOT / name, self.root / name,
+                            ignore=shutil.ignore_patterns('__pycache__', 'metrics.json', 'legacy-metrics.json'))
         self.public = self.root / 'public'
-        self.metrics = json.loads((self.root / 'data/metrics.json').read_text())
+        projects = json.loads((self.root / 'data/projects.json').read_text())
+        self.metrics = github_success(projects, '2026-12-30T16:00:00Z')
+        legacy = github_success(repo_projects(self.root), '2026-12-30T16:02:00Z')
+        (self.root / 'data/metrics.json').write_text(json.dumps(self.metrics))
+        (self.root / 'data/legacy-metrics.json').write_text(json.dumps(legacy))
         self.directories = json.loads((self.root / 'data/directories.json').read_text())
         self.first = self.metrics['projects']['inkbook']
 
@@ -246,10 +270,8 @@ class BuildTests(unittest.TestCase):
 
     def test_zero_counts_and_missing_comparisons(self):
         for project in self.metrics['projects'].values():
-            point = project['observations'][0]
+            point = project['observations'][-1]
             point.update(stars=0, forks=0, openIssuesAndPullRequests=3, releases=4, watchers=5)
-            project['observations'] = [point]
-            project['latestAttempt'] = {'status': 'ok', 'observedAt': point['observedAt']}
         home = self.build()
         self.assertIn('Stars 合计</dt><dd>0</dd>', home)
         self.assertIn('Forks 合计</dt><dd>0</dd>', home)
@@ -264,9 +286,40 @@ class BuildTests(unittest.TestCase):
             self.assertIn(f'{n} 日 Stars 净变化</dt><dd>基线不足</dd>', detail)
         self.assertIn('Watchers</span>5</td>', detail)
 
+    def advance_attempt(self, at, failed=None):
+        """Keep all synthetic project attempts in one collector run."""
+        self.metrics['lastAttemptAt'] = at
+        for project in self.metrics['projects'].values():
+            if project is failed:
+                project['latestAttempt'] = dict(status='unavailable', observedAt=at, reason='GitHub API unavailable')
+                continue
+            project['latestAttempt'] = dict(status='ok', observedAt=at)
+            project['observations'][-1].update(date=shanghai_day(at), observedAt=at)
+
+    def test_later_success_then_auth_failure_keeps_both_histories(self):
+        path = self.root / 'data/legacy-metrics.json'
+        legacy = json.loads(path.read_text())
+        snapshots = {'metrics': self.metrics, 'legacyMetrics': legacy}
+        for status, at in [('ok', '2027-01-01T01:00:00Z'), ('unavailable', '2027-01-01T16:00:00Z')]:
+            for snapshot in snapshots.values():
+                snapshot['lastAttemptAt'] = at
+                for row in snapshot['projects'].values():
+                    row['latestAttempt'] = dict(status=status, observedAt=at)
+                    if status == 'ok':
+                        row['observations'].append(dict(row['observations'][0], observedAt=at,
+                                                       date=shanghai_day(at), stars=719))
+                    else:
+                        row['latestAttempt']['reason'] = 'GitHub API HTTP 403'
+            path.write_text(json.dumps(legacy))
+            home = self.build()
+            data = json.loads((self.public / 'data.json').read_text())
+            for key, snapshot in snapshots.items():
+                self.assertEqual(data[key], snapshot)
+            self.assertEqual('>719<' in home, status == 'ok')
+
     def test_unavailable_never_displays_stale_counts_as_current(self):
         self.first['observations'][-1]['stars'] = 719
-        self.first['latestAttempt'] = {'status': 'unavailable', 'observedAt': '2026-12-30T00:00:00Z'}
+        self.advance_attempt('2027-01-01T00:00:00Z', failed=self.first)
         self.directories[0]['coverage'].update(status='unavailable', recordCount=812)
         home = self.build()
         self.assertNotIn('>719<', home)
@@ -305,8 +358,8 @@ class BuildTests(unittest.TestCase):
             return dict(self.first['observations'][0], date=day, observedAt=day+'T01:00:00Z', stars=stars)
         history = [observation('2027-01-01', 2), observation('2027-01-24', 6),
                    observation('2027-01-25', 10), observation('2027-01-31', 4)]
+        self.advance_attempt(history[-1]['observedAt'])
         self.first['observations'] = history
-        self.first['latestAttempt'] = {'status': 'ok', 'observedAt': history[-1]['observedAt']}
         home = self.build()
         self.assertIn('7 日 Stars 净变化</span>-2</td>', home)
         self.assertIn('30 日 Stars 净变化</span>+2</td>', home)
@@ -507,9 +560,94 @@ class BuildTests(unittest.TestCase):
         path.write_text(json.dumps(data))
         home = self.build()
         self.assertIn('未含 Job Radar',home)
+        self.assertIn('现有 Google 组合报告覆盖 7 个新实验域名和 AI Lab，不含历史应用。',home)
         for report in obs['reports']:
             for key in ('startDate','endDate'):
                 self.assertIn(f'<time datetime="{report[key]}">',home)
         obs['scope'].append(host)
         path.write_text(json.dumps(data))
         self.assertNotIn('未含 Job Radar',self.build())
+
+    def assert_rejected_before_output(self, path, raw):
+        original = path.read_bytes()
+        try:
+            path.write_text(raw)
+            # The publication boundary must survive Python's assertion removal.
+            result = subprocess.run([sys.executable, '-O', 'scripts/build.py'], cwd=self.root, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertRegex(result.stderr, rb'(ValueError|DuplicateKey):')
+            self.assertFalse(self.public.exists())
+        finally:
+            path.write_bytes(original)
+
+    def test_nested_legacy_injections_stop_before_public_output(self):
+        path = self.root / 'data/legacy-metrics.json'
+        raw = path.read_text()
+        for field, extra in [('stars', '"visitorId":"injected"'), ('status', '"private":"injected"'),
+                             ('stars', r'"st\u0061rs":-1'), ('latestAttempt', '"latestAttempt":null')]:
+            key = f'"{field}":'
+            with self.subTest(field=field, extra=extra):
+                self.assert_rejected_before_output(path, raw.replace(key, extra + ',' + key, 1))
+        bad = json.loads(raw)
+        bad['projects']['trend-radar']['observations'][0]['pushedAt'] = '2026-04-31T00:00:00Z'
+        self.assert_rejected_before_output(path, json.dumps(bad))
+        current = self.root / 'data/metrics.json'
+        self.assert_rejected_before_output(current, current.read_text().replace(
+            '"stars":', '"visitorId":"injected","stars":', 1))
+        registry = self.root / 'data/legacy-projects.json'
+        self.assert_rejected_before_output(registry, registry.read_text().replace(
+            '"site":', r'"s\u0069te":"https://unapproved.wiki-power.com/","site":', 1))
+
+    def test_duplicate_hosts_stop_current_and_historical_traffic_exports(self):
+        for prefix, host in [('', HOST), ('legacy-', 'trends.wiki-power.com')]:
+            for kind, name in FILES.items():
+                path = self.root / f'data/{prefix}{name}.json'
+                current = success(kind)
+                current['hosts'] = {host: current['hosts'][HOST]}
+                failed = unavailable(kind, [host], FAILED_AT)
+                failed['lastSuccessfulObservation'] = current
+                for data in (current, failed):
+                    with self.subTest(file=path.name, status=data['status']):
+                        key = json.dumps(host) + ':'
+                        escaped = key.replace('.', r'\u002e', 1)
+                        # The valid second occurrence used to hide the malformed first one.
+                        head, tail = json.dumps(data).rsplit(key, 1)
+                        self.assert_rejected_before_output(path, head + escaped + 'null,' + key + tail)
+
+    def test_legacy_actions_and_per_source_availability(self):
+        host = 'trends.wiki-power.com'
+        missing = 'zhifou.wiki-power.com'
+        for kind, file in FILES.items():
+            old = success(kind)
+            old['hosts'] = {host: old['hosts'][HOST]}
+            failed = unavailable(kind, [host], FAILED_AT)
+            failed['lastSuccessfulObservation'] = old
+            (self.root / f'data/legacy-{file}.json').write_text(json.dumps(failed))
+        home = self.build()
+        archive = home.split('id="legacy"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('现有 Google 组合报告覆盖 8 个新实验域名和 AI Lab，不含历史应用。', archive)
+        self.assertNotIn('34567', archive)
+        self.assertNotIn('98765', archive)
+        self.assertEqual(archive.count('上次成功'), 2)
+        for row in json.loads((self.public / 'data.json').read_text())['legacyProjects']:
+            card = archive.split(f'data-legacy="{row["id"]}"', 1)[1].split('</article>', 1)[0]
+            self.assertEqual(card.count('RUM 不可用'), int(bool(row['site'])))
+            self.assertEqual(card.count('24h Edge 不可用'), int(bool(row['site'])))
+            labels = [link['label'] for link in row['links']]
+            if row['site']:
+                labels.append('打开项目')
+            if row['repository']:
+                labels.append('GitHub')
+                self.assertRegex(card, r'<span>Stars <strong>\d+</strong> Forks <strong>\d+</strong></span>')
+            for label in labels:
+                self.assertIn(f'aria-label="{label} · {row["name"]}"', card)
+
+        # No group, an omitted host and a sampled zero have different meanings.
+        fresh = success('edge')
+        fresh['hosts'] = {host: fresh['hosts'][HOST], missing: fresh['hosts']['job-radar.wiki-power.com']}
+        (self.root / 'data/legacy-edge-traffic.json').write_text(json.dumps(fresh))
+        archive = self.build().split('id="legacy"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('24h Edge 访问 <strong>≈0</strong> HTML <strong>≈98765</strong>', archive)
+        self.assertEqual(archive.count('24h Edge 暂无观测'), 1)
+        self.assertEqual(archive.count('24h Edge 未知'), 9)
+        self.assertEqual(archive.count('RUM 不可用'), 11)

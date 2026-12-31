@@ -468,19 +468,32 @@ summary:focus-visible { outline: 2px solid; outline-offset: 2px }
 
 /* Historical register: a compact archive, rather than duplicating hero cards. */
 .legacy-intro { color:var(--body); max-width:75ch; margin:12px 0 24px; }
-.legacy-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--border); background:var(--paper); gap:1px; background:var(--border); }
-.legacy-card { display:flex; flex-direction:column; gap:10px; padding:20px; background:var(--paper); min-width:0; }
+.legacy-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--border); gap:1px; background:var(--border); }
+.legacy-card, .legacy-copy { display:flex; flex-direction:column; gap:10px; }
+.legacy-card { padding:20px; background:var(--paper); min-width:0; }
 .legacy-meta { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 12px; justify-content:space-between; }
-.legacy-state { font-size:11px; font-weight:600; color:var(--muted); padding:2px 6px; border:1px solid var(--border); }
+.legacy-state { font-size:12px; font-weight:600; color:var(--muted); padding:2px 6px; border:1px solid var(--border); }
 .legacy-state.early-access { background:var(--well); color:var(--ink); }
 .legacy-card h3 { font-size:20px; line-height:1.25; letter-spacing:-.015em; }
 .legacy-card p:not(.quiet) { font-size:14px; color:var(--body); line-height:1.65; }
 .legacy-card .quiet { line-height:1.6; }
-.legacy-links { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:13px; margin-top:auto; padding-top:5px; align-items:center; }
-.legacy-links a { text-decoration:underline; text-decoration-color:var(--border); }
+.legacy-links { display:flex; flex-wrap:wrap; gap:0 14px; font-size:13px; margin-top:auto; align-items:center; }
+.legacy-links a { display:inline-flex; align-items:center; min-height:44px; gap:4px; text-decoration:underline; text-decoration-color:var(--border); }
 .legacy-links .legacy-primary { font-weight:650; text-decoration-color:var(--yellow); text-decoration-thickness:3px; }
-.legacy-metrics { display:flex; flex-wrap:wrap; gap:5px 12px; border-top:1px solid var(--border); padding-top:9px; color:var(--muted); font-size:11px; }
+.legacy-metrics { display:flex; flex-wrap:wrap; align-content:flex-start; gap:4px 14px; border-top:1px solid var(--border); padding-top:9px; color:var(--muted); font-size:13px; }
+.legacy-metrics span { max-width:100%; overflow-wrap:anywhere; }
 .legacy-metrics strong { color:var(--ink); font-family:var(--mono); font-weight:550; }
 .legacy-observation { padding:14px 0 0; }
+/* Align actions across each row even when one card wraps its metrics. */
+@supports (grid-template-rows:subgrid) {
+  @media(min-width:541px) {
+    .legacy-card { display:grid; grid-row:span 3; grid-template-rows:subgrid; grid-template-columns:minmax(0,1fr); }
+  }
+}
 @media(max-width:880px){.legacy-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:540px){.legacy-grid{grid-template-columns:minmax(0,1fr)}.legacy-card{padding:18px}.legacy-meta{gap:5px}.legacy-card h3{font-size:19px}}
+@media(max-width:359px) {
+  .legacy-card { padding:14px; }
+  .legacy-links, .legacy-metrics { column-gap:10px; }
+  .legacy-meta { align-items:flex-start; flex-direction:column; }
+}

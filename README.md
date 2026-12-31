@@ -50,4 +50,6 @@ Deploy only ai-lab-portfolio and ai-lab.wiki-power.com. The public site includes
 
 ### Historical projects
 
-`data/legacy-projects.json` is a separate, manually verified registry of previously public tools, early-access sites, and public-source-only projects. `legacyMetrics` uses a separate GitHub baseline; Run the RUM and edge collectors separately with `--legacy` to use an isolated historical host allowlist and sampling window; new experiment totals and original queries stay unchanged. No private repository links, credentials, personal documents, private deployments, inquiry records or unverified live API claims. Existing Google reports remain specifically scoped to the new experiments.
+`data/legacy-projects.json` contains 15 previously verified public projects. The build and collectors check their identities, statuses and exact links against `scripts/legacy_catalog.py`. Only primary websites enter the historical traffic allowlist. `legacyMetrics` uses a separate GitHub baseline. The current Google report covers the eight experiment domains and AI Lab, excluding historical projects.
+
+Run the RUM and Edge collectors separately with `--legacy` for the historical sampling window. A missing account records an unavailable attempt without reading a token or sending a request. Only a validated earlier success can be retained as `lastSuccessfulObservation`. Keep private deployments, private repository links, credentials, personal documents, inquiry records and unverified API claims out of the registry.

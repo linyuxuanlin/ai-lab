@@ -1,9 +1,12 @@
 """Shared contract for aggregate Cloudflare data retained and published by the site."""
-import json
 import math
-from datetime import date, datetime, timedelta, timezone
+import re
+from urllib.parse import urlsplit
+from datetime import date, timedelta
 
-from refresh import SH
+from legacy_catalog import site_hosts
+from public_data import DuplicateKey, instant, strict_json
+from refresh import SH, validate_projects
 
 RUM = {
     'source': 'https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/',
@@ -19,14 +22,17 @@ HISTORY_DAYS = 90
 CATEGORIES = ('direct', 'search', 'ai', 'social', 'internal', 'other')
 
 
-def instant(value):
-    """Require the collector's exact UTC seconds format, including a real calendar date."""
-    if not isinstance(value, str) or not value.endswith('Z'):
-        raise ValueError('Expected UTC timestamp')
-    parsed = datetime.fromisoformat(value[:-1])
-    if parsed.isoformat(timespec='seconds') + 'Z' != value or parsed.tzinfo is not None:
-        raise ValueError('Invalid UTC timestamp')
-    return parsed.replace(tzinfo=timezone.utc)
+def collector_hosts(root, legacy):
+    """Both collectors use the same reviewed primary sites in each scope."""
+    if legacy:
+        hosts = site_hosts(root)
+    else:
+        projects = validate_projects(strict_json((root / 'data/projects.json').read_text()))
+        hosts = {urlsplit(p['site']).hostname for p in projects}
+        hosts.update(('ai-lab.wiki-power.com', 'opportunity.wiki-power.com'))
+    if any(not re.fullmatch(r'[a-z0-9-]+\.wiki-power\.com', h) for h in hosts):
+        raise ValueError('Unexpected hostname')
+    return sorted(hosts)
 
 
 def utc_window(start, end):
@@ -170,7 +176,10 @@ INVALID = (KeyError, TypeError, ValueError, OverflowError, RecursionError)
 def load_snapshot(path, kind, hosts):
     """Reject invalid current successes. Discard invalid history before any export or time label."""
     try:
-        data = json.loads(path.read_text())
+        data = strict_json(path.read_text())
+    except DuplicateKey:
+        # Ambiguous snapshots block a build. previous_success discards them on refresh.
+        raise
     except (ValueError, RecursionError):
         # A damaged file may not even have a readable attempt time.
         return unavailable(kind, hosts, None)
