@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "lastAttemptAt": "2026-12-31T13:55:08Z",
+  "lastAttemptAt": "2026-12-31T14:54:57Z",
   "timeZone": "Asia/Shanghai",
   "projects": {
     "trend-radar": {
       "source": "https://api.github.com/repos/linyuxuanlin/trend-radar",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:54:29Z"
+        "observedAt": "2026-12-31T14:54:18Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:54:29Z",
+          "observedAt": "2026-12-31T14:54:18Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
           "watchers": 0,
           "releases": 0,
           "repoCreatedAt": "2026-12-05T14:15:18Z",
-          "pushedAt": "2026-12-31T06:07:38Z"
+          "pushedAt": "2026-12-31T14:45:22Z"
         }
       ],
       "adoption": {
@@ -33,12 +33,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/curio",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:54:31Z"
+        "observedAt": "2026-12-31T14:54:24Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:54:31Z",
+          "observedAt": "2026-12-31T14:54:24Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -59,12 +59,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/sparklog",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:54:36Z"
+        "observedAt": "2026-12-31T14:54:27Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:54:36Z",
+          "observedAt": "2026-12-31T14:54:27Z",
           "stars": 4,
           "forks": 0,
           "openIssuesAndPullRequests": 1,
@@ -85,12 +85,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/FlowMinder",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:54:40Z"
+        "observedAt": "2026-12-31T14:54:31Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:54:40Z",
+          "observedAt": "2026-12-31T14:54:31Z",
           "stars": 0,
           "forks": 1,
           "openIssuesAndPullRequests": 0,
@@ -111,12 +111,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Gallery-Portfolio",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:54:43Z"
+        "observedAt": "2026-12-31T14:54:34Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:54:43Z",
+          "observedAt": "2026-12-31T14:54:34Z",
           "stars": 358,
           "forks": 96,
           "openIssuesAndPullRequests": 3,
@@ -137,12 +137,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/vscode-md-taskboard",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:54:47Z"
+        "observedAt": "2026-12-31T14:54:40Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:54:47Z",
+          "observedAt": "2026-12-31T14:54:40Z",
           "stars": 1,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -163,12 +163,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/tinypng-docker",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:54:49Z"
+        "observedAt": "2026-12-31T14:54:45Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:54:49Z",
+          "observedAt": "2026-12-31T14:54:45Z",
           "stars": 1,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -189,12 +189,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Auto-i18n",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:54:54Z"
+        "observedAt": "2026-12-31T14:54:48Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:54:54Z",
+          "observedAt": "2026-12-31T14:54:48Z",
           "stars": 368,
           "forks": 32,
           "openIssuesAndPullRequests": 2,
@@ -215,12 +215,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/abstract-painting-about-time",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:54:59Z"
+        "observedAt": "2026-12-31T14:54:51Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:54:59Z",
+          "observedAt": "2026-12-31T14:54:51Z",
           "stars": 1,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -241,12 +241,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Serial_on_Web",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:55:03Z"
+        "observedAt": "2026-12-31T14:54:54Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:55:03Z",
+          "observedAt": "2026-12-31T14:54:54Z",
           "stars": 4,
           "forks": 2,
           "openIssuesAndPullRequests": 0,
@@ -267,12 +267,12 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Online_Viewer_for_Hardware_Project",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T13:55:08Z"
+        "observedAt": "2026-12-31T14:54:57Z"
       },
       "observations": [
         {
           "date": "2026-12-31",
-          "observedAt": "2026-12-31T13:55:08Z",
+          "observedAt": "2026-12-31T14:54:57Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
