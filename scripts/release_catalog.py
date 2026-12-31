@@ -17,8 +17,21 @@ REVIEWED = {
                       '0e00ddff51cbe0cc636ebed0ab9ac55cf7f5f64c5936173b61f0f41b20843236'),
     'testtrace': ('0.2.0', 28090, '2026-12-31',
                   '91f76c323069c875a670fa20108fd1dcf9832cb03b28007ec4b3e4b41848b6ca'),
+    'job-radar': ('1.0.1', 50543, '2026-12-31',
+                  'fcb6eeef7a43840e5d532903e2008c40bd2fe83759bc2b0028b0e65930b2785c'),
 }
-SNAPSHOT = {'snapshotDate': '2026-12-30', 'snapshotRecords': 23}
+SNAPSHOTS = {
+    'cyberegg': (
+        {'snapshotDate': '2026-12-30', 'snapshotRecords': 23},
+        'Fixed, read-only snapshot. No live availability checks or redemption. '
+        'Confirm terms and eligibility with providers. Comparison requires a previous snapshot.'),
+    'job-radar': (
+        {'snapshotDate': '2026-12-30', 'snapshotRecords': 736, 'snapshotBoards': 8,
+         'snapshotSha256': 'e201e0021fb9de4da9457c24ff10675814a4725c51e5df4db5945b0498326ad8'},
+        'Fixed job snapshot (UTC). Listings may be stale. Verify openings with employers. '
+        'No automatic network access or applications. Explicit CLI refresh writes to the private '
+        'installation. MCP refresh updates memory only.'),
+}
 
 
 def load_release_evidence(text):
@@ -45,17 +58,16 @@ def reviewed_artifacts(records):
         key = row.get('id') if isinstance(row, dict) else None
         if not isinstance(key, str) or key not in REVIEWED or key in artifacts:
             raise ValueError('Unexpected or duplicate release identity')
-        snapshot = SNAPSHOT if key == 'cyberegg' else {}
+        snapshot, limitations = SNAPSHOTS.get(key, ({}, None))
         version, size, date, digest = REVIEWED[key]
         slug = 'cyberegg-directory' if key == 'cyberegg' else key
-        package = 'inkbook-reflow' if key == 'inkbook' else slug
+        package = {'inkbook': 'inkbook-reflow', 'job-radar': 'job-radar-public'}.get(key, slug)
         archive = f'{package}-{version}.tgz'
         checksum = 'SHA256SUMS' if key == 'inkbook' else archive + '.sha256'
         expected = dict(id=key, repo=slug, version=version, archive=archive, checksum=checksum,
                         bytes=size, verifiedDate=date, sha256=digest, **snapshot)
         # JSON floats and booleans can compare equal to integers in Python.
-        if (row != expected or type(row['bytes']) is not int
-                or (snapshot and type(row['snapshotRecords']) is not int)
+        if (row != expected or any(type(row[k]) is not type(v) for k, v in expected.items())
                 or not re.fullmatch('[0-9a-f]{64}', row['sha256'])):
             raise ValueError(f'Unreviewed release evidence for {key}')
 
@@ -70,9 +82,7 @@ def reviewed_artifacts(records):
             'sha256': row['sha256'], 'bytes': row['bytes'], 'verifiedDate': row['verifiedDate'],
         }
         if snapshot:
-            artifacts[key].update(snapshot, limitations=(
-                'Fixed, read-only snapshot. No live availability checks or redemption. '
-                'Confirm terms and eligibility with providers. Comparison requires a previous snapshot.'))
+            artifacts[key].update(snapshot, limitations=limitations)
     if artifacts.keys() != REVIEWED.keys():
         raise ValueError('Missing reviewed release')
     return artifacts

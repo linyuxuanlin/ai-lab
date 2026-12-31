@@ -153,13 +153,18 @@ def project_links(p):
 catalog_link='<a class="text-link" href="/tool-catalog.json" type="application/json">AI 工具目录 JSON</a>'
 release_link='<a class="text-link" href="/release-catalog.json" type="application/json">离线发布目录 JSON</a>'
 
-def release_section(asset):
+def release_section(key):
+    asset=artifacts[key]
     if not asset:
         return ''
     snapshot=''
-    if 'snapshotDate' in asset:
+    if key=='cyberegg':
         date=asset['snapshotDate']
         snapshot=f'''<p>内含 <time datetime="{date}">{date_label(date)}</time> 固定快照（{asset['snapshotRecords']} 条）。仅供只读查询，比较需另备旧快照。资格与库存请向提供方确认。</p>'''
+    elif key=='job-radar':
+        date=asset['snapshotDate']
+        snapshot=f'''<p>职位快照 · <time datetime="{date}">{date_label(date)}</time> UTC · {asset['snapshotBoards']} 个招聘板，共 {asset['snapshotRecords']} 条记录。包内数据固定，职位可能已过期，请向雇主核实。</p>
+        <p>离线包不会自动联网或投递。手动刷新时，CLI 将数据写入私有安装目录，MCP 仅更新内存。</p>'''
     verified=asset['verifiedDate']
     return f'''<section class="offline" id="offline" aria-labelledby="offline-title">
       <div>
@@ -626,7 +631,7 @@ for p in projects:
         <div class="links">{catalog_link}{release_link}</div>
       </div>
     </section>
-    {release_section(asset)}
+    {release_section(p['id'])}
     {project_example(p)}
     {project_traffic(p)}
     <section class="section">
@@ -701,6 +706,9 @@ def experiment_link(p):
     tool=tools[p['id']]
     asset=artifacts[p['id']]
     release=f'[Offline release {asset["tag"]}]({asset["releaseUrl"]})' if asset else 'No verified offline artifact'
+    if p['id']=='job-radar':
+        release+=(f'. Fixed job snapshot ({asset["snapshotDate"]} UTC), {asset["snapshotRecords"]} records '
+                  f'from {asset["snapshotBoards"]} boards. Verify openings with employers')
     descriptor=f'[Tool descriptor]({tool["descriptor"]})' if tool['descriptor'] else 'Documentation only, no verified descriptor'
     return (f'- [{p["name"]}]({tool["projectPage"]}): {p["english"]} '
             f'[Live tool]({tool["site"]}), [source]({tool["repository"]}), '

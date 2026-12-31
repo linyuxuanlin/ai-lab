@@ -35,6 +35,7 @@ async function check(page) {
     await page.goBack();
   }
   for (const width of [1440, 768, 390, 320]) {
+    let releaseLinks = 0;
     await page.setViewportSize({width, height: 900});
     await page.goto(origin);
     await geometry();
@@ -56,12 +57,17 @@ async function check(page) {
       if (artifact) {
         assert.ok((await section.boundingBox()).y < 900);
         assert.equal(await section.locator('.digest code').textContent(), artifact.sha256);
+        if (id === 'job-radar') {
+          assert.match(await section.innerText(), /职位快照 · 2026\.12\.30 UTC · 8 个招聘板，共 736 条记录/);
+          assert.equal(await section.locator('time[datetime="2026-12-31"]').count(), 1);
+        }
         await section.screenshot({path: path.join(out, id + '-offline-' + width + '.png')});
         for (const target of [artifact.archiveUrl, artifact.checksumUrl, artifact.releaseUrl]) {
           const link = section.locator('a[href="' + target + '"]');
           assert.ok((await link.boundingBox()).height >= 44);
           await Promise.all([page.waitForRequest(target), link.click()]);
           assert.deepEqual(external.splice(0), [target]);
+          releaseLinks++;
         }
       } else {
         assert.match(await section.innerText(), /暂无已核验的离线安装包/);
@@ -72,7 +78,8 @@ async function check(page) {
       await page.waitForURL(origin + '/#experiments');
     }
     assert.deepEqual(external, []);
-    console.log('PASS', width, 'px, JS disabled, 8 projects, 9 catalog links, 15 intercepted release links');
+    assert.equal(releaseLinks, 18);
+    console.log('PASS', width, 'px, JS disabled, 8 projects, 9 catalog links, 18 intercepted release links');
   }
 }
 

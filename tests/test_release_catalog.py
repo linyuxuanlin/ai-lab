@@ -1,4 +1,4 @@
-"""Independent expectations for the five public asset checks. No network or downloads."""
+"""Independent expectations for the six public asset checks. No network or downloads."""
 import json
 import sys
 import unittest
@@ -30,6 +30,10 @@ EXPECTED = {
         'https://github.com/linyuxuanlin/testtrace/releases/tag/v0.2.0',
         'testtrace-0.2.0.tgz', 'testtrace-0.2.0.tgz.sha256', 28090, '2026-12-31',
         '91f76c323069c875a670fa20108fd1dcf9832cb03b28007ec4b3e4b41848b6ca'),
+    'job-radar': (
+        'https://github.com/linyuxuanlin/job-radar/releases/tag/v1.0.1',
+        'job-radar-public-1.0.1.tgz', 'job-radar-public-1.0.1.tgz.sha256', 50543, '2026-12-31',
+        'fcb6eeef7a43840e5d532903e2008c40bd2fe83759bc2b0028b0e65930b2785c'),
 }
 
 
@@ -50,7 +54,7 @@ class ReleaseTests(unittest.TestCase):
         for phrase in ('live site', 'integrity', 'cannot authenticate', 'permissions', 'manually'):
             self.assertIn(phrase, result['guidance'])
         tools = {tool['id']: tool for tool in result['tools']}
-        missing = {'job-radar', 'photo-workbench', 'resale-kit'}
+        missing = {'photo-workbench', 'resale-kit'}
         self.assertEqual(tools.keys(), missing | EXPECTED.keys())
         for key, tool in tools.items():
             self.assertEqual(set(tool), {'id', 'name', 'projectPage', 'status', 'artifact'})
@@ -70,6 +74,20 @@ class ReleaseTests(unittest.TestCase):
                 limits = asset.pop('limitations')
                 for phrase in ('Fixed', 'read-only', 'No live', 'eligibility', 'previous snapshot'):
                     self.assertIn(phrase, limits)
+            elif key == 'job-radar':
+                self.assertEqual(tool['name'], 'Job Radar')
+                self.assertEqual(asset.pop('snapshotDate'), '2026-12-30')
+                self.assertEqual(asset.pop('snapshotRecords'), 736)
+                self.assertEqual(asset.pop('snapshotBoards'), 8)
+                self.assertEqual(asset.pop('snapshotSha256'),
+                                 'e201e0021fb9de4da9457c24ff10675814a4725c51e5df4db5945b0498326ad8')
+                limits = asset.pop('limitations')
+                for phrase in ('Fixed job snapshot (UTC)', 'stale', 'Verify openings with employers',
+                               'No automatic network access or applications',
+                               'Explicit CLI refresh writes to the private installation',
+                               'MCP refresh updates memory only'):
+                    self.assertIn(phrase, limits)
+                self.assertNotRegex(limits, r'read-only|eligibility|inventory|redemption|previous snapshot')
             self.assertEqual(asset, dict(repository=repository, tag=tag, version=tag[1:], releaseUrl=url,
                                          archive=archive, archiveUrl=base + archive,
                                          checksum=checksum, checksumUrl=base + checksum,
@@ -106,9 +124,31 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_release_catalog(self.projects, bad)
 
+    def test_reject_job_radar_pin_and_snapshot_changes(self):
+        job = next(r for r in self.records if r['id'] == 'job-radar')
+        others = [r for r in self.records if r != job]
+        for field in job:
+            incomplete = job.copy()
+            del incomplete[field]
+            with self.subTest(missing=field), self.assertRaises(ValueError):
+                build_release_catalog(self.projects, [*others, incomplete])
+        for change in [
+            dict(id='photo-workbench'), dict(repo='job-radar-public'), dict(version='1.0.0'),
+            dict(archive='job-radar-1.0.1.tgz'), dict(checksum='SHA256SUMS'),
+            dict(sha256=job['snapshotSha256']), dict(bytes=50544), dict(bytes=50543.0),
+            dict(verifiedDate='2026-12-30'), dict(snapshotDate='2026-12-31'),
+            dict(snapshotRecords=23), dict(snapshotRecords=736.0), dict(snapshotBoards=7),
+            dict(snapshotBoards=8.0), dict(snapshotBoards='8'), dict(snapshotBoards=True),
+            dict(snapshotSha256=job['sha256']), dict(snapshotSha256='a'*64),
+            dict(snapshotDate='</time><script>'), dict(limitations='override'),
+            dict(archiveUrl='https://example.invalid/archive'),
+        ]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                build_release_catalog(self.projects, [*others, dict(job, **change)])
+
     def test_reject_duplicate_and_nonstandard_raw_json(self):
-        for key in ('id', 'bytes', 'archive', 'verifiedDate', 'sha256'):
-            row = self.records[0]
+        row = next(r for r in self.records if r['id'] == 'job-radar')
+        for key in row:
             pair = json.dumps(key) + ':' + json.dumps(row[key])
             good = json.dumps(row)
             # Both same-value and adversarial duplicates, in either order.

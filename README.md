@@ -24,7 +24,9 @@ Maintain the reviewed routes and task summaries in `scripts/tool_catalog.py`. Ch
 
 ## Offline releases
 
-`/release-catalog.json` lists the same tools in launch order. Match by `id`. A verified `artifact` records a specific GitHub tag, archive, checksum file, size in bytes, SHA-256 and verification date. `no-verified-artifact` has a null artifact. Check the fixed Cyber Egg snapshot date and scope before relying on its contents.
+`/release-catalog.json` lists the same tools in launch order. Match by `id`. A verified `artifact` records a specific GitHub tag, archive, checksum file, size in bytes, SHA-256 and verification date. `no-verified-artifact` has a null artifact. Check the fixed snapshot dates and limitations for Cyber Egg and Job Radar.
+
+Job Radar v1.0.1 includes 736 records from 8 employer boards as of 2026-12-30 UTC. `snapshotSha256` identifies the bundled data and `sha256` identifies the archive. Listings can expire. Confirm openings with employers. The package never connects or applies automatically. An explicit CLI refresh writes to the private installation. MCP refresh updates memory only.
 
 These checks cover file integrity only. Confirm publisher identity and permissions before manual installation. GitHub releases do not establish live deployment or descriptor status. AI Lab never dispatches a tool.
 

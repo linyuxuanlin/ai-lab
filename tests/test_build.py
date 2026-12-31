@@ -185,6 +185,24 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(release_path.read_bytes(), releases)
         self.assertEqual((self.public / 'llms.txt').read_text(), llms)
 
+    def test_job_radar_bundled_data_and_refresh_scope(self):
+        home = self.build()
+        self.assertIn('aria-label="Job Radar 离线包 v1.0.1"', home)
+        page = (self.public / 'projects/job-radar/index.html').read_text()
+        self.assertNotIn('暂无已核验的离线安装包', page)
+        section = page.split('id="offline"')[1].split('</section>')[0]
+        for phrase in ('datetime="2026-12-31">2026.12.31</time> 已核验',
+                       '职位快照 · <time datetime="2026-12-30">2026.12.30</time> UTC',
+                       '8 个招聘板，共 736 条记录', '职位可能已过期，请向雇主核实',
+                       '不会自动联网或投递', '手动刷新', 'CLI 将数据写入私有安装目录',
+                       'MCP 仅更新内存', 'GitHub 发布版本可能与线上版本不同'):
+            self.assertIn(phrase, section)
+        self.assertNotRegex(section, r'只读|库存|资格|旧快照|23 条')
+        llms = (self.public / 'llms.txt').read_text()
+        entry = next(line for line in llms.splitlines() if line.startswith('- [Job Radar]'))
+        self.assertIn('Fixed job snapshot (2026-12-30 UTC), 736 records from 8 boards', entry)
+        self.assertIn('Verify openings with employers', entry)
+
     def test_reject_unreviewed_release_before_prerendering(self):
         path = self.root / 'data/release-evidence.json'
         rows = json.loads(path.read_text())

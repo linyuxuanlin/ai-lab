@@ -50,5 +50,19 @@
     "checksum": "testtrace-0.2.0.tgz.sha256",
     "sha256": "91f76c323069c875a670fa20108fd1dcf9832cb03b28007ec4b3e4b41848b6ca",
     "verifiedDate": "2026-12-31"
+  },
+  {
+    "id": "job-radar",
+    "repo": "job-radar",
+    "version": "1.0.1",
+    "archive": "job-radar-public-1.0.1.tgz",
+    "bytes": 50543,
+    "checksum": "job-radar-public-1.0.1.tgz.sha256",
+    "sha256": "fcb6eeef7a43840e5d532903e2008c40bd2fe83759bc2b0028b0e65930b2785c",
+    "verifiedDate": "2026-12-31",
+    "snapshotDate": "2026-12-30",
+    "snapshotRecords": 736,
+    "snapshotBoards": 8,
+    "snapshotSha256": "e201e0021fb9de4da9457c24ff10675814a4725c51e5df4db5945b0498326ad8"
   }
 ]
