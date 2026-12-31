@@ -2,9 +2,12 @@
 import errno
 import json
 import os
+import re
 import socket
 import sys
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 from http.client import IncompleteRead, RemoteDisconnected
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -18,6 +21,43 @@ class NoRedirect(HTTPRedirectHandler):
 
 class ReadFailure(RuntimeError):
     """Only locally chosen categories and numeric HTTP statuses reach stderr."""
+
+
+def read_token(use_wrangler, *, env=None, home=None, now=None):
+    """Select an existing unexpired Wrangler OAuth session; never copy it.
+
+    Wrangler may use ~/.wrangler or the macOS Preferences path. Select the
+    latest valid expiry, with the current home path preferred on a tie.
+    Do not fall back to another credential after a provider rejection.
+    """
+    env = os.environ if env is None else env
+    explicit = env.get('CLOUDFLARE_API_TOKEN')
+    if explicit:
+        return explicit
+    if not use_wrangler:
+        raise ReadFailure('authentication-unavailable')
+    home = Path.home() if home is None else Path(home)
+    now = datetime.now(timezone.utc) if now is None else now
+    paths = (home / '.wrangler/config/default.toml',
+             home / 'Library/Preferences/.wrangler/config/default.toml')
+    candidates = []
+    for path in paths:
+        try:
+            config = path.read_text(encoding='utf-8')
+            token = re.findall(r'^oauth_token\s*=\s*"([^"\r\n]+)"\s*$', config, re.M)
+            expiry = re.findall(r'^expiration_time\s*=\s*"([^"\r\n]+)"\s*$', config, re.M)
+            if len(token) != 1 or len(expiry) != 1:
+                continue
+            expiration = datetime.fromisoformat(expiry[0].replace('Z', '+00:00'))
+            if expiration.tzinfo is None or expiration <= now or any(c.isspace() for c in token[0]):
+                continue
+            candidates.append((expiration, token[0]))
+        except (OSError, UnicodeError, ValueError, OverflowError):
+            continue
+    if not candidates:
+        raise ReadFailure('authentication-unavailable')
+    # max is stable on equal keys; tokens are never compared, logged or written.
+    return max(candidates, key=lambda item: item[0])[1]
 
 
 def diagnose(metric, error):

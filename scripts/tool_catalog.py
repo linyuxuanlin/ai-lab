@@ -20,7 +20,7 @@ class Source(NamedTuple):
 SOURCES = {
     'inkbook': Source('Inkbook', 'https://inkbook.wiki-power.com/guide#batch',
                       'https://inkbook.wiki-power.com/ai-tool.json', 'stdio'),
-    'pcbart-reference': Source('PCB Art Reference', 'https://pcbart.wiki-power.com/developers/', None, 'stdio'),
+    'pcbart-reference': Source('PCB Art Reference', 'https://pcbart.wiki-power.com/developers/', 'https://pcbart.wiki-power.com/ai-tool.json', 'stdio'),
     'cyberegg': Source('Cyber Egg', 'https://github.com/linyuxuanlin/cyberegg-directory#local-cli-and-mcp',
                        'https://cyberegg.wiki-power.com/ai-tool.json', 'stdio'),
     'resale-kit': Source('Resale Kit', 'https://resale-kit.wiki-power.com/guide/',
@@ -63,7 +63,7 @@ GUIDES = {
          Task(LOCAL, 'Convert one or more authorized text PDFs to reflowable EPUB 3 books.', 'none', 'new-files',
               ('convert_pdf_to_epub', 'convert_pdf_to_epub_batch')))),
     'pcbart-reference': Guide(
-        '开发者文档明确提供本地只读 MCP 六个工具和 CLI。暂无已核验的工具描述文件（JSON）；SVG 预筛必须另行做 DRC。',
+        '开发者文档明确提供本地只读 MCP 六个工具和 CLI。提供已核验的工具描述文件（JSON）；SVG 预筛必须另行做 DRC。',
         'The developer guide documents catalog.json and rules.json as data resources. '
         'SVG and approximate geometry checks require CAD review before fabrication.',
         (Task(BROWSER, 'Explore PCB artwork and convert a bitmap to an SVG stencil for screening.',
@@ -133,7 +133,7 @@ def validate_source(project, source):
     if (project['status'] != 'live' or project['name'] != source.name or project['site'] != site
             or project['repo'] != repo or project['repository'] != 'https://github.com/' + repo):
         raise ValueError(f'Unverified catalog identity for {key}')
-    if source.descriptor != (None if key == 'pcbart-reference' else site + 'ai-tool.json'):
+    if source.descriptor != site + 'ai-tool.json':
         raise ValueError(f'Unexpected descriptor for {key}')
 
     if source.mcp_transport != 'stdio':
@@ -163,7 +163,7 @@ def validated_tasks(key, guide, descriptor):
                                        'local-files', 'optional-cli-report', 'unknown')):
             raise ValueError(f'Invalid task for {key}')
         if task.mcpTools is not None:
-            if ((not descriptor and key != 'pcbart-reference') or 'local-mcp' not in task.interfaces or not task.mcpTools
+            if (not descriptor or 'local-mcp' not in task.interfaces or not task.mcpTools
                     or any(not re.fullmatch(r'[a-z][a-z0-9_]*', name) for name in task.mcpTools)):
                 raise ValueError(f'Invalid local MCP tool names for {key}')
     return [task._asdict() for task in guide.tasks]

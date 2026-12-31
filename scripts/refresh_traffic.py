@@ -3,7 +3,7 @@
 Never store raw referrer hosts, visitors, credentials, URLs, or IPs in public data.
 """
 import argparse, json, os, re
-from cloudflare_read import AnalyticsReader, ReadFailure, diagnose
+from cloudflare_read import AnalyticsReader, ReadFailure, diagnose, read_token
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -86,11 +86,7 @@ def fetch_with_precision(account,token,hosts,start,end):
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--account-id',default=os.environ.get('CLOUDFLARE_ACCOUNT_ID'));ap.add_argument('--wrangler-oauth',action='store_true',help='Use existing local Wrangler login without copying credentials');args=ap.parse_args()
-    token=os.environ.get('CLOUDFLARE_API_TOKEN')
-    if args.wrangler_oauth and not token:
-        config=Path.home()/'Library/Preferences/.wrangler/config/default.toml'
-        match=re.search(r'^oauth_token\s*=\s*"([^"\n]+)"',config.read_text(),re.M);token=match.group(1) if match else None
-    if not token or not args.account_id:raise SystemExit('Cloudflare read authentication required')
+    if not args.account_id:raise SystemExit('Cloudflare account required')
     projects=validate_projects(json.loads((ROOT/'data/projects.json').read_text()))
     hosts=sorted(set([urlsplit(p['site']).hostname for p in projects]+['ai-lab.wiki-power.com','opportunity.wiki-power.com']))
     if any(not re.fullmatch(r'[a-z0-9-]+\.wiki-power\.com',h) for h in hosts):raise SystemExit('Unexpected hostname')
@@ -99,6 +95,7 @@ def main():
     ts=lambda x:x.isoformat(timespec='seconds').replace('+00:00','Z')
     path=ROOT/'data/traffic.json'
     try:
+        token=read_token(args.wrangler_oauth)
         result=normalize(fetch_with_precision(args.account_id,token,hosts,ts(start),ts(now)),hosts,ts(start),ts(now),timestamp());result['status']='ok'
         old=previous_success(path,'rum',hosts,result['observedAt']) or {}
         today=now.date().isoformat(); cutoff=(now.date()-timedelta(days=HISTORY_DAYS)).isoformat()

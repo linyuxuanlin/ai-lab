@@ -115,7 +115,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn(f']({DOMAIN}/release-catalog.json)', llms)
         self.assertIn('does not host remote MCP', llms)
         self.assertIn(f']({DOMAIN}/data.json)', llms)
-        self.assertNotIn('pcbart.wiki-power.com/ai-tool.json', llms)
+        self.assertIn('pcbart.wiki-power.com/ai-tool.json', llms)
         link = 'href="/tool-catalog.json" type="application/json">AI 工具目录 JSON</a>'
         self.assertIn(link, home.split('id="experiments"')[1].split('class="projects"')[0])
         release_link = 'href="/release-catalog.json" type="application/json"'

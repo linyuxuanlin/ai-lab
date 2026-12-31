@@ -4,13 +4,13 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2026-12-30T12:54:37Z",
-  "windowStart": "2026-12-23T00:00:00Z",
-  "windowEnd": "2026-12-30T12:54:00Z",
+  "observedAt": "2026-12-31T00:34:50Z",
+  "windowStart": "2026-12-24T00:00:00Z",
+  "windowEnd": "2026-12-31T00:34:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 33,
+      "pageviews": 34,
       "visits": 28,
       "referrals": {
         "direct": 28,
@@ -29,7 +29,7 @@
         },
         {
           "date": "2026-12-30",
-          "pageviews": 14,
+          "pageviews": 15,
           "visits": 9,
           "sampleIntervalMax": 1
         }
@@ -41,15 +41,21 @@
           "pageviews": 19,
           "visits": 19,
           "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 15,
+          "visits": 9,
+          "sampleIntervalMax": 1
         }
       ]
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "pageviews": 31,
-      "visits": 11,
+      "pageviews": 32,
+      "visits": 12,
       "referrals": {
-        "direct": 8,
+        "direct": 9,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -65,8 +71,8 @@
         },
         {
           "date": "2026-12-30",
-          "pageviews": 2,
-          "visits": 2,
+          "pageviews": 3,
+          "visits": 3,
           "sampleIntervalMax": 1
         }
       ],
@@ -77,6 +83,12 @@
           "pageviews": 29,
           "visits": 9,
           "sampleIntervalMax": 1.1111111111111112
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 3,
+          "visits": 3,
+          "sampleIntervalMax": 1
         }
       ]
     },
@@ -113,6 +125,12 @@
           "pageviews": 12,
           "visits": 10,
           "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 2,
+          "visits": 2,
+          "sampleIntervalMax": 1
         }
       ]
     },
@@ -148,6 +166,12 @@
           "date": "2026-12-29",
           "pageviews": 10,
           "visits": 8,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 6,
+          "visits": 2,
           "sampleIntervalMax": 1
         }
       ]
@@ -223,6 +247,12 @@
           "pageviews": 18,
           "visits": 9,
           "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 1,
+          "visits": 1,
+          "sampleIntervalMax": 1
         }
       ]
     },
@@ -244,10 +274,10 @@
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
-      "pageviews": 10,
-      "visits": 10,
+      "pageviews": 11,
+      "visits": 11,
       "referrals": {
-        "direct": 8,
+        "direct": 9,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -263,8 +293,8 @@
         },
         {
           "date": "2026-12-30",
-          "pageviews": 1,
-          "visits": 1,
+          "pageviews": 2,
+          "visits": 2,
           "sampleIntervalMax": 1
         }
       ],
@@ -274,6 +304,12 @@
           "date": "2026-12-29",
           "pageviews": 9,
           "visits": 9,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-30",
+          "pageviews": 2,
+          "visits": 2,
           "sampleIntervalMax": 1
         }
       ]

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "lastAttemptAt": "2026-12-30T12:53:40Z",
+  "lastAttemptAt": "2026-12-31T00:33:13Z",
   "timeZone": "Asia/Shanghai",
   "projects": {
     "inkbook": {
       "source": "https://api.github.com/repos/linyuxuanlin/inkbook",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-30T12:53:40Z"
+        "observedAt": "2026-12-31T00:33:13Z"
       },
       "observations": [
         {
@@ -23,7 +23,18 @@
         },
         {
           "date": "2026-12-30",
-          "observedAt": "2026-12-30T12:53:40Z",
+          "observedAt": "2026-12-30T15:54:31Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 1,
+          "repoCreatedAt": "2026-12-29T03:02:04Z",
+          "pushedAt": "2026-12-30T04:52:31Z"
+        },
+        {
+          "date": "2026-12-31",
+          "observedAt": "2026-12-31T00:33:13Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -44,7 +55,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/pcbart-reference",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-30T12:53:40Z"
+        "observedAt": "2026-12-31T00:33:13Z"
       },
       "observations": [
         {
@@ -60,7 +71,7 @@
         },
         {
           "date": "2026-12-30",
-          "observedAt": "2026-12-30T12:53:40Z",
+          "observedAt": "2026-12-30T15:54:31Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -68,6 +79,17 @@
           "releases": 0,
           "repoCreatedAt": "2026-12-29T03:05:04Z",
           "pushedAt": "2026-12-29T06:59:37Z"
+        },
+        {
+          "date": "2026-12-31",
+          "observedAt": "2026-12-31T00:33:13Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 1,
+          "repoCreatedAt": "2026-12-29T03:05:04Z",
+          "pushedAt": "2026-12-30T22:26:19Z"
         }
       ],
       "adoption": {
@@ -81,7 +103,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/cyberegg-directory",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-30T12:53:40Z"
+        "observedAt": "2026-12-31T00:33:13Z"
       },
       "observations": [
         {
@@ -97,7 +119,7 @@
         },
         {
           "date": "2026-12-30",
-          "observedAt": "2026-12-30T12:53:40Z",
+          "observedAt": "2026-12-30T15:54:31Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -105,6 +127,17 @@
           "releases": 0,
           "repoCreatedAt": "2026-12-29T06:59:04Z",
           "pushedAt": "2026-12-30T02:03:09Z"
+        },
+        {
+          "date": "2026-12-31",
+          "observedAt": "2026-12-31T00:33:13Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 1,
+          "repoCreatedAt": "2026-12-29T06:59:04Z",
+          "pushedAt": "2026-12-30T18:34:56Z"
         }
       ],
       "adoption": {
@@ -118,7 +151,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/resale-kit",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-30T12:53:40Z"
+        "observedAt": "2026-12-31T00:33:13Z"
       },
       "observations": [
         {
@@ -134,7 +167,7 @@
         },
         {
           "date": "2026-12-30",
-          "observedAt": "2026-12-30T12:53:40Z",
+          "observedAt": "2026-12-30T15:54:31Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -142,6 +175,17 @@
           "releases": 0,
           "repoCreatedAt": "2026-12-29T07:27:06Z",
           "pushedAt": "2026-12-29T12:11:51Z"
+        },
+        {
+          "date": "2026-12-31",
+          "observedAt": "2026-12-31T00:33:13Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 0,
+          "repoCreatedAt": "2026-12-29T07:27:06Z",
+          "pushedAt": "2026-12-30T17:10:02Z"
         }
       ],
       "adoption": {
@@ -155,7 +199,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/geo-inspector",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-30T12:53:40Z"
+        "observedAt": "2026-12-31T00:33:13Z"
       },
       "observations": [
         {
@@ -171,7 +215,7 @@
         },
         {
           "date": "2026-12-30",
-          "observedAt": "2026-12-30T12:53:40Z",
+          "observedAt": "2026-12-30T15:54:31Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -179,6 +223,17 @@
           "releases": 0,
           "repoCreatedAt": "2026-12-29T07:29:13Z",
           "pushedAt": "2026-12-30T12:01:42Z"
+        },
+        {
+          "date": "2026-12-31",
+          "observedAt": "2026-12-31T00:33:13Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 1,
+          "repoCreatedAt": "2026-12-29T07:29:13Z",
+          "pushedAt": "2026-12-30T22:45:22Z"
         }
       ],
       "adoption": {
@@ -192,7 +247,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/testtrace",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-30T12:53:40Z"
+        "observedAt": "2026-12-31T00:33:13Z"
       },
       "observations": [
         {
@@ -208,7 +263,7 @@
         },
         {
           "date": "2026-12-30",
-          "observedAt": "2026-12-30T12:53:40Z",
+          "observedAt": "2026-12-30T15:54:31Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -216,6 +271,17 @@
           "releases": 0,
           "repoCreatedAt": "2026-12-29T07:46:11Z",
           "pushedAt": "2026-12-30T12:04:40Z"
+        },
+        {
+          "date": "2026-12-31",
+          "observedAt": "2026-12-31T00:33:13Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 1,
+          "repoCreatedAt": "2026-12-29T07:46:11Z",
+          "pushedAt": "2026-12-30T18:15:55Z"
         }
       ],
       "adoption": {
@@ -229,7 +295,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/photo-workbench",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-30T12:53:40Z"
+        "observedAt": "2026-12-31T00:33:13Z"
       },
       "observations": [
         {
@@ -245,7 +311,7 @@
         },
         {
           "date": "2026-12-30",
-          "observedAt": "2026-12-30T12:53:40Z",
+          "observedAt": "2026-12-30T15:54:31Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -253,6 +319,17 @@
           "releases": 0,
           "repoCreatedAt": "2026-12-29T07:55:35Z",
           "pushedAt": "2026-12-30T12:00:51Z"
+        },
+        {
+          "date": "2026-12-31",
+          "observedAt": "2026-12-31T00:33:13Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 0,
+          "repoCreatedAt": "2026-12-29T07:55:35Z",
+          "pushedAt": "2026-12-30T17:20:16Z"
         }
       ],
       "adoption": {
@@ -266,7 +343,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/job-radar",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-30T12:53:40Z"
+        "observedAt": "2026-12-31T00:33:13Z"
       },
       "observations": [
         {
@@ -282,14 +359,25 @@
         },
         {
           "date": "2026-12-30",
-          "observedAt": "2026-12-30T12:53:40Z",
+          "observedAt": "2026-12-30T15:54:31Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
           "watchers": 0,
           "releases": 0,
           "repoCreatedAt": "2026-12-29T14:44:12Z",
-          "pushedAt": "2026-12-30T00:55:01Z"
+          "pushedAt": "2026-12-30T15:42:15Z"
+        },
+        {
+          "date": "2026-12-31",
+          "observedAt": "2026-12-31T00:33:13Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 1,
+          "repoCreatedAt": "2026-12-29T14:44:12Z",
+          "pushedAt": "2026-12-31T00:33:08Z"
         }
       ],
       "adoption": {

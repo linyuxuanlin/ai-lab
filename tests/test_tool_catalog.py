@@ -38,11 +38,11 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(tool['site'], f'https://{host}.wiki-power.com/')
             self.assertEqual(tool['repository'], f'https://github.com/linyuxuanlin/{repo}')
             self.assertEqual(tool['documentation'], DOCS[key])
-            self.assertEqual(tool['descriptor'], None if pcb else tool['site'] + 'ai-tool.json')
-            self.assertEqual(tool['descriptorStatus'], 'docs-only' if pcb else 'verified')
+            self.assertEqual(tool['descriptor'], tool['site'] + 'ai-tool.json')
+            self.assertEqual(tool['descriptorStatus'], 'verified')
             self.assertEqual(tool['mcpTransport'], 'stdio')
         pcb = self.tools['pcbart-reference']
-        self.assertNotIn('ai-tool.json', json.dumps(pcb))
+        self.assertEqual(pcb['descriptor'], 'https://pcbart.wiki-power.com/ai-tool.json')
         self.assertTrue(all(name in pcb['limitations'] for name in ('catalog.json', 'rules.json')))
         self.assertEqual({n for t in pcb['tasks'] for n in t['mcpTools'] or ()},
                          {'search_cases', 'get_case', 'get_rules', 'build_brief', 'trace_stencil', 'review_spec'})
@@ -119,7 +119,7 @@ class CatalogTests(unittest.TestCase):
                 build_catalog([dict(p, **change), *rest])
 
     def test_reject_invalid_sources_and_modes(self):
-        for key, change in [('pcbart-reference', dict(descriptor='https://pcbart.wiki-power.com/ai-tool.json')),
+        for key, change in [('pcbart-reference', dict(descriptor=None)),
                             ('inkbook', dict(descriptor=None)),
                             ('inkbook', dict(mcp_transport='https')),
                             ('inkbook', dict(descriptor=SOURCES['cyberegg'].descriptor)),

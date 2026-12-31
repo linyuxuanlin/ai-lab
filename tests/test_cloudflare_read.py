@@ -13,7 +13,7 @@ from urllib.error import HTTPError
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import refresh_edge
 import refresh_traffic
-from cloudflare_read import AnalyticsReader, ReadFailure, diagnose
+from cloudflare_read import AnalyticsReader, ReadFailure, diagnose, read_token
 
 def response(data):
     return io.BytesIO(json.dumps(data).encode())
@@ -59,6 +59,47 @@ class ReadTests(unittest.TestCase):
         r=self.reader(io.BytesIO(b'not json'))
         with self.assertRaisesRegex(ReadFailure,'invalid-data'):r.read('graphql')
         self.assertEqual(r.opener.open.call_count,1)
+
+
+class TokenTests(unittest.TestCase):
+    def test_newest_unexpired_local_oauth_and_explicit_priority(self):
+        now = datetime(2026, 12, 31, 0, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            current = home / '.wrangler/config/default.toml'
+            legacy = home / 'Library/Preferences/.wrangler/config/default.toml'
+            for p in (current, legacy): p.parent.mkdir(parents=True)
+            def write(p, token, expiry):
+                p.write_text(f'oauth_token = "{token}"\nexpiration_time = "{expiry}"\n')
+            write(legacy, 'old-synthetic', '2026-12-30T23:59:00Z')
+            write(current, 'new-synthetic', '2026-12-31T01:00:00Z')
+            kw = {'home': home, 'now': now, 'env': {}}
+            self.assertEqual(read_token(True, **kw), 'new-synthetic')
+            write(legacy, 'legacy-synthetic', '2026-12-31T02:00:00+00:00')
+            self.assertEqual(read_token(True, **kw), 'legacy-synthetic')
+            self.assertEqual(read_token(True, home=home, now=now,
+                                        env={'CLOUDFLARE_API_TOKEN':'explicit-synthetic'}), 'explicit-synthetic')
+            with self.assertRaisesRegex(ReadFailure, '^authentication-unavailable$'):
+                read_token(False, **kw)
+
+    def test_invalid_missing_expired_and_ambiguous_config(self):
+        now = datetime(2026, 12, 31, 0, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d); path = home / '.wrangler/config/default.toml'
+            path.parent.mkdir(parents=True)
+            cases = ('', 'oauth_token = "secret"\n',
+                     'oauth_token = "secret"\nexpiration_time = "invalid"\n',
+                     'oauth_token = "secret"\nexpiration_time = "2026-12-31T00:00:00Z"\n',
+                     'oauth_token = "secret"\nexpiration_time = "2026-12-31T01:00:00"\n',
+                     'oauth_token = "a"\noauth_token = "b"\nexpiration_time = "2026-12-31T01:00:00Z"\n',
+                     'oauth_token = "a b"\nexpiration_time = "2026-12-31T01:00:00Z"\n')
+            for case in cases:
+                path.write_text(case)
+                with self.assertRaisesRegex(ReadFailure, '^authentication-unavailable$'):
+                    read_token(True, env={}, home=home, now=now)
+            path.unlink()
+            with self.assertRaisesRegex(ReadFailure, '^authentication-unavailable$'):
+                read_token(True, env={}, home=home, now=now)
 
 
 class CollectorTests(unittest.TestCase):

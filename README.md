@@ -20,7 +20,7 @@ The offline build generates `/tool-catalog.json` in the same launch order as the
 
 Match `tasks[].fit` and `interfaces`, then review `network`, `writes` and the product's `limitations`. For example, GEO Inspector can inspect supplied files offline or send public HTTPS requests during a live audit. Effects describe processing after setup and page load. `no-upload` covers input transfers only. Treat `unknown` as requiring review. A null `mcpTools` supplies no operation names for that task. AI Lab provides discovery only, with no remote MCP service, installation or execution.
 
-Maintain the reviewed routes and task summaries in `scripts/tool_catalog.py`. Check the published product and descriptor before changing them. Repository changes can precede deployment. PCB Art Reference uses its developer guide with a null descriptor. Keep commands, client configuration, metrics and local paths out of the catalog. The build and tests require no descriptor downloads.
+Maintain the reviewed routes and task summaries in `scripts/tool_catalog.py`. Check the published product and descriptor before changing them. Repository changes can precede deployment. PCB Art Reference uses its developer guide and independently verified live descriptor. Keep commands, client configuration, metrics and local paths out of the catalog. The build and tests require no descriptor downloads.
 
 ## Offline releases
 
