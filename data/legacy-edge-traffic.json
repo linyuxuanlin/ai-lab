@@ -3,9 +3,9 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2027-01-01T00:54:44Z",
-  "windowStart": "2026-12-31T00:54:00Z",
-  "windowEnd": "2027-01-01T00:54:00Z",
+  "observedAt": "2027-01-01T01:54:54Z",
+  "windowStart": "2026-12-31T01:54:00Z",
+  "windowEnd": "2027-01-01T01:54:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
@@ -15,62 +15,62 @@
     },
     "eyewear-guide.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 12,
-      "edgeVisits": 12,
+      "htmlResponses": 9,
+      "edgeVisits": 9,
       "sampleIntervalMax": 1
     },
     "flashapi.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 140,
-      "edgeVisits": 132,
-      "sampleIntervalMax": 1.037037037037037
+      "htmlResponses": 135,
+      "edgeVisits": 128,
+      "sampleIntervalMax": 1.0384615384615385
     },
     "gallery.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 730,
-      "edgeVisits": 707,
-      "sampleIntervalMax": 1.5051546391752577
+      "htmlResponses": 748,
+      "edgeVisits": 725,
+      "sampleIntervalMax": 1.4870775347912524
     },
     "serial.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 23,
-      "edgeVisits": 20,
+      "htmlResponses": 22,
+      "edgeVisits": 19,
       "sampleIntervalMax": 1
     },
     "sparklog.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 341,
-      "edgeVisits": 318,
-      "sampleIntervalMax": 1.451063829787234
+      "htmlResponses": 67,
+      "edgeVisits": 44,
+      "sampleIntervalMax": 1.0307692307692307
     },
     "time.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 339,
-      "edgeVisits": 336,
+      "htmlResponses": 337,
+      "edgeVisits": 333,
       "sampleIntervalMax": 1
     },
     "traffic-cameras.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 12,
-      "edgeVisits": 12,
+      "htmlResponses": 11,
+      "edgeVisits": 11,
       "sampleIntervalMax": 1
     },
     "trends.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 7,
-      "edgeVisits": 7,
+      "htmlResponses": 6,
+      "edgeVisits": 6,
       "sampleIntervalMax": 1
     },
     "viewer.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 113,
-      "edgeVisits": 112,
-      "sampleIntervalMax": 1.018018018018018
+      "htmlResponses": 111,
+      "edgeVisits": 110,
+      "sampleIntervalMax": 1.018348623853211
     },
     "zhifou.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 13,
-      "edgeVisits": 13,
+      "htmlResponses": 11,
+      "edgeVisits": 11,
       "sampleIntervalMax": 1
     }
   }
