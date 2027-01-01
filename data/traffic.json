@@ -4,21 +4,21 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2027-01-01T13:59:14Z",
+  "observedAt": "2027-01-01T14:55:43Z",
   "windowStart": "2026-12-25T00:00:00Z",
-  "windowEnd": "2027-01-01T13:58:00Z",
+  "windowEnd": "2027-01-01T14:55:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 45,
-      "visits": 32,
+      "pageviews": 51,
+      "visits": 34,
       "referrals": {
         "direct": 31,
         "search": 0,
         "ai": 0,
         "social": 0,
         "internal": 0,
-        "other": 1
+        "other": 3
       },
       "daily": [
         {
@@ -41,8 +41,8 @@
         },
         {
           "date": "2027-01-01",
-          "pageviews": 3,
-          "visits": 3,
+          "pageviews": 9,
+          "visits": 5,
           "sampleIntervalMax": 1
         }
       ],
@@ -234,10 +234,10 @@
     },
     "opportunity.wiki-power.com": {
       "status": "observed",
-      "pageviews": 21,
-      "visits": 21,
+      "pageviews": 8,
+      "visits": 8,
       "referrals": {
-        "direct": 21,
+        "direct": 8,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -247,9 +247,9 @@
       "daily": [
         {
           "date": "2026-12-28",
-          "pageviews": 20,
-          "visits": 20,
-          "sampleIntervalMax": 10
+          "pageviews": 7,
+          "visits": 7,
+          "sampleIntervalMax": 1
         },
         {
           "date": "2026-12-31",
@@ -258,13 +258,13 @@
           "sampleIntervalMax": 1
         }
       ],
-      "sampleIntervalMax": 10,
+      "sampleIntervalMax": 1,
       "history": [
         {
           "date": "2026-12-28",
-          "pageviews": 20,
-          "visits": 20,
-          "sampleIntervalMax": 10
+          "pageviews": 7,
+          "visits": 7,
+          "sampleIntervalMax": 1
         },
         {
           "date": "2026-12-31",
@@ -340,14 +340,14 @@
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
-      "pageviews": 13,
-      "visits": 13,
+      "pageviews": 18,
+      "visits": 14,
       "referrals": {
         "direct": 11,
         "search": 0,
         "ai": 0,
         "social": 0,
-        "internal": 2,
+        "internal": 3,
         "other": 0
       },
       "daily": [
@@ -371,8 +371,8 @@
         },
         {
           "date": "2027-01-01",
-          "pageviews": 1,
-          "visits": 1,
+          "pageviews": 6,
+          "visits": 2,
           "sampleIntervalMax": 1
         }
       ],
