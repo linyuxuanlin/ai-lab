@@ -4,9 +4,9 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2027-01-01T16:55:30Z",
+  "observedAt": "2027-01-01T17:54:48Z",
   "windowStart": "2026-12-25T00:00:00Z",
-  "windowEnd": "2027-01-01T16:55:00Z",
+  "windowEnd": "2027-01-01T17:54:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
@@ -284,10 +284,10 @@
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "pageviews": 29,
-      "visits": 20,
+      "pageviews": 30,
+      "visits": 21,
       "referrals": {
-        "direct": 18,
+        "direct": 19,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -309,8 +309,8 @@
         },
         {
           "date": "2027-01-01",
-          "pageviews": 10,
-          "visits": 10,
+          "pageviews": 11,
+          "visits": 11,
           "sampleIntervalMax": 1
         }
       ],
