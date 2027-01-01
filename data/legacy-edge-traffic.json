@@ -3,9 +3,9 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2027-01-01T03:55:41Z",
-  "windowStart": "2026-12-31T03:55:00Z",
-  "windowEnd": "2027-01-01T03:55:00Z",
+  "observedAt": "2027-01-01T04:55:08Z",
+  "windowStart": "2026-12-31T04:55:00Z",
+  "windowEnd": "2027-01-01T04:55:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
@@ -21,32 +21,32 @@
     },
     "flashapi.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 155,
-      "edgeVisits": 148,
-      "sampleIntervalMax": 1.0333333333333334
+      "htmlResponses": 156,
+      "edgeVisits": 149,
+      "sampleIntervalMax": 1.033112582781457
     },
     "gallery.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 751,
-      "edgeVisits": 728,
-      "sampleIntervalMax": 1.4841897233201582
+      "htmlResponses": 752,
+      "edgeVisits": 729,
+      "sampleIntervalMax": 1.4832347140039448
     },
     "serial.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 23,
-      "edgeVisits": 20,
+      "htmlResponses": 25,
+      "edgeVisits": 22,
       "sampleIntervalMax": 1
     },
     "sparklog.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 45,
-      "edgeVisits": 45,
+      "htmlResponses": 79,
+      "edgeVisits": 73,
       "sampleIntervalMax": 1
     },
     "time.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 337,
-      "edgeVisits": 333,
+      "htmlResponses": 133,
+      "edgeVisits": 129,
       "sampleIntervalMax": 1
     },
     "traffic-cameras.wiki-power.com": {
@@ -69,8 +69,8 @@
     },
     "zhifou.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 12,
-      "edgeVisits": 12,
+      "htmlResponses": 14,
+      "edgeVisits": 14,
       "sampleIntervalMax": 1
     }
   }
