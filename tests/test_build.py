@@ -134,13 +134,13 @@ class BuildTests(unittest.TestCase):
         home = self.build()
         page = (self.public / 'en/index.html').read_text()
         data = json.loads((self.public / 'data.json').read_text())
-        english = {'creator-brief', 'job-radar', 'testtrace', 'geo-inspector', 'inkbook'}
-        chinese = {'photo-workbench', 'resale-kit', 'cyberegg', 'pcbart-reference'}
+        english = {'creator-brief', 'job-radar', 'testtrace', 'geo-inspector', 'inkbook', 'photo-workbench'}
+        chinese = {'resale-kit', 'cyberegg', 'pcbart-reference'}
         self.assertEqual({p['id'] for p in data['projects']}, english | chinese)
         self.assertIn(DOMAIN + '/en/', (self.public / 'llms.txt').read_text())
         self.assertEqual(page.count('class="launch"'), 9)
-        self.assertEqual(page.count('Opens in English'), 5)
-        self.assertEqual(page.count('Opens in Chinese'), 4)
+        self.assertEqual(page.count('Opens in English'), 6)
+        self.assertEqual(page.count('Opens in Chinese'), 3)
         self.assertIn('href="/#legacy" hreflang="zh-CN">15 historical projects (Chinese)', page)
         self.assertEqual(home.count('class="legacy-card"'), 15)
         directory = data['directories'][0]
@@ -149,7 +149,8 @@ class BuildTests(unittest.TestCase):
             key = project['id']
             card = page.split(f'data-project="{key}"')[1].split('</article>')[0]
             code = 'en' if key in english else 'zh-CN'
-            self.assertIn(f'href="{project["site"]}" hreflang="{code}"', card)
+            workspace = project['site'] + ('en/' if key == 'photo-workbench' else '')
+            self.assertIn(f'href="{workspace}" hreflang="{code}"', card)
             self.assertIn('Opens in English' if code == 'en' else 'Opens in Chinese', card)
             self.assertIn(f'href="{project["repository"]}"', card)
             self.assertIn(f'href="/projects/{key}/" hreflang="zh-CN"', card)
@@ -251,7 +252,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn('name="language" value="en"', page)
         rows = re.findall(r'<article id="([^"]+)"(.*?)</article>', page, re.S)
         self.assertCountEqual([key for key, row in rows], [t['id'] for t in catalog['tools']])
-        routes = {'inkbook': ['', 'zh'], 'pcbart-reference': ['stencilpro/'], 'geo-inspector': ['', 'zh'],
+        routes = {'photo-workbench': ['', 'en/'], 'inkbook': ['', 'zh'], 'pcbart-reference': ['stencilpro/'], 'geo-inspector': ['', 'zh'],
                   'testtrace': ['', 'zh'], 'job-radar': ['', 'zh/'], 'creator-brief': ['', 'zh/']}
         examples = {
             'inkbook': ('inkbook paper.pdf paper.epub', 'inkbook-mcp', 'convert_pdf_to_epub'),

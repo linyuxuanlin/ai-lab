@@ -21,7 +21,7 @@ ENTRIES = {
     'job-radar': Entry('en', 'research', 'Search jobs',
         'Filter selected employer boards by title and location. Save a shortlist locally without signing in. Verify openings with the employer.',
         'Employer listings alongside source dates and location evidence'),
-    'photo-workbench': Entry('zh-CN', 'create', 'Edit a batch',
+    'photo-workbench': Entry('en', 'create', 'Edit a batch',
         'Apply the same exposure and color settings to a batch of JPEG, PNG or WebP photos. Compare the results and download copies in a ZIP.',
         'Split preview of a synthetic test image with a filmstrip and color controls'),
     'testtrace': Entry('en', 'build', 'Inspect test logs',
@@ -54,6 +54,7 @@ def card(project):
     name = escape(project['name'])
     image = '/assets/' + escape(project['image'])
     language = 'English' if entry.language == 'en' else 'Chinese'
+    workspace = project['site'] + ('en/' if key == 'photo-workbench' else '')
     return f'''<article class="launch" data-project="{escape(key)}" data-group="{entry.group}">
       <a class="capture" href="{image}" aria-label="View full screenshot of {name}">
         <img src="{image}" alt="{escape(entry.preview)}" width="{project['imageWidth']}" height="{project['imageHeight']}">
@@ -63,7 +64,7 @@ def card(project):
       <h2>{name}</h2>
       <p>{escape(entry.outcome)}</p>
       <div class="launch-actions">
-        <a class="button primary" href="{escape(project['site'])}" hreflang="{entry.language}" aria-label="{escape(entry.action)} in {name} ({language})">{escape(entry.action)} <span aria-hidden="true">↗</span></a>
+        <a class="button primary" href="{escape(workspace)}" hreflang="{entry.language}" aria-label="{escape(entry.action)} in {name} ({language})">{escape(entry.action)} <span aria-hidden="true">↗</span></a>
         <a href="{escape(project['repository'])}" aria-label="{name} on GitHub">GitHub</a>
         <a href="{href(project)}" hreflang="zh-CN" aria-label="{name} details in Chinese">Details (中文)</a>
       </div>
