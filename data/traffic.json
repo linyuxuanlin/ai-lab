@@ -4,9 +4,9 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2027-01-01T11:55:28Z",
+  "observedAt": "2027-01-01T12:55:40Z",
   "windowStart": "2026-12-25T00:00:00Z",
-  "windowEnd": "2027-01-01T11:55:00Z",
+  "windowEnd": "2027-01-01T12:55:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
@@ -70,10 +70,10 @@
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "pageviews": 66,
-      "visits": 37,
+      "pageviews": 67,
+      "visits": 38,
       "referrals": {
-        "direct": 33,
+        "direct": 34,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -101,12 +101,12 @@
         },
         {
           "date": "2027-01-01",
-          "pageviews": 31,
-          "visits": 22,
-          "sampleIntervalMax": 1.75
+          "pageviews": 32,
+          "visits": 23,
+          "sampleIntervalMax": 1.6923076923076923
         }
       ],
-      "sampleIntervalMax": 1.75,
+      "sampleIntervalMax": 1.6923076923076923,
       "history": [
         {
           "date": "2026-12-29",
@@ -276,10 +276,10 @@
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "pageviews": 27,
-      "visits": 18,
+      "pageviews": 29,
+      "visits": 20,
       "referrals": {
-        "direct": 16,
+        "direct": 18,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -301,8 +301,8 @@
         },
         {
           "date": "2027-01-01",
-          "pageviews": 8,
-          "visits": 8,
+          "pageviews": 10,
+          "visits": 10,
           "sampleIntervalMax": 1
         }
       ],
