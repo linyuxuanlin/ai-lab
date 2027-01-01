@@ -5,7 +5,7 @@ const base=process.argv[2]||'http://127.0.0.1:18770/';
 let count=0, isolatedBeaconMessages=0;
 const data=await(await fetch(new URL('data.json',base))).json();
 assert.ok(data.projects.length>0);assert.ok(data.directories.length>0);
-const pages=[['home',''],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['method','methodology/']];
+const pages=[['home',''],['tools','tools/'],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['method','methodology/']];
 for(const w of [1440,768,390,320]){
  const page=await browser.newPage({viewport:{width:w,height:900},deviceScaleFactor:1});
  // Isolate the separately verified, zone-injected optional Cloudflare RUM script in CI; no effect on production.

@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 from refresh import load_metrics, SH
 from build_inputs import load_projects, load_directories, load_search
+from task_finder import finder
 from tool_catalog import DOMAIN, GUIDES, build_catalog, href
 from release_catalog import build_release_catalog, load_release_evidence
 from legacy_catalog import load_legacy, repo_projects
@@ -24,6 +25,7 @@ catalog=build_catalog(projects)
 tools={t['id']:t for t in catalog['tools']}
 releases=build_release_catalog(projects,load_release_evidence((ROOT/'data/release-evidence.json').read_text()))
 artifacts={t['id']:t['artifact'] for t in releases['tools']}
+task_page=finder(tools,artifacts)
 metrics=load_metrics(ROOT/'data/metrics.json',projects)
 directories=load_directories(ROOT/'data/directories.json')
 product_hosts={urlsplit(p['site']).hostname for p in projects}
@@ -567,6 +569,7 @@ homepage=f'''<section class="intro">
   <p>用 AI 开发独立工具，公开源码与增长记录。</p>
   <div class="links">
     <a class="button primary" href="#experiments">浏览实验 <span aria-hidden="true">↓</span></a>
+    <a class="button ink" href="/tools/">按任务找工具 <span aria-hidden="true">→</span></a>
     <a class="button" href="#growth">查看增长 <span aria-hidden="true">↓</span></a>
     <a class="button" href="#legacy">历史应用 <span aria-hidden="true">↓</span></a>
   </div>
@@ -589,6 +592,9 @@ homepage=f'''<section class="intro">
 </section>'''
 itemlist={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'item':{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication'}} for i,p in enumerate(projects)]}
 write(Path('index.html'),layout('AI 辅助产品实验','Power 的公开 AI Lab，汇总真实可用的独立工具、项目源码、流量、Google 搜索与 GitHub 观测数据。','/',homepage,itemlist))
+write(Path('tools/index.html'), layout('按任务找工具 · Find a tool',
+    '按任务选择工具，核对需要的文件、联网范围和限制，直接打开网页或查看本地 CLI 与 MCP 用法。',
+    '/tools/', task_page))
 for p in projects:
     m=metrics['projects'][p['id']]
     attempt=m['latestAttempt']
@@ -694,7 +700,7 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
   </section>
 </article>'''
 write(Path('methodology/index.html'),layout('增长数据口径','查看 AI Lab 的公开指标来源、定义、观测日期及缺失值规则。','/methodology/',method))
-paths=['/']+[href(p) for p in projects]+['/methodology/']
+paths=['/','/tools/']+[href(p) for p in projects]+['/methodology/']
 write(Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DOMAIN+x+'</loc></url>' for x in paths)+'</urlset>')
 write(Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n')
 write(Path('tool-catalog.json'),json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')
@@ -718,6 +724,7 @@ write(Path('llms.txt'),f'''# Power AI Lab
 Public AI-assisted product experiments. Verified repository metrics are distinct from adoption.
 
 ## Tool discovery
+- [Find a tool by task]({DOMAIN}/tools/): Human-readable Chinese and English starting points, input requirements, limitations and local setup examples.
 - [Task and tool catalog (JSON)]({DOMAIN}/tool-catalog.json): Match tasks to browser, local CLI or local MCP workflows. Check network access, writes and limitations before use.
 - [Offline release catalog (JSON)]({DOMAIN}/release-catalog.json): GitHub source releases, archives, checksums and verification dates. SHA-256 checks integrity only. Review permissions before manual installation. No automatic dispatch.
 - Discovery only. AI Lab does not host remote MCP, install tools or run them. Confirm details with each product's documentation and published descriptor where available. Source changes may precede deployment.

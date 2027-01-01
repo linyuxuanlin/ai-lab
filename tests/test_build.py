@@ -1,5 +1,6 @@
 """Offline checks of prerendered pages. Build fixtures only in a temporary repo subdirectory."""
 import json
+import html
 import re
 import shutil
 import subprocess
@@ -81,7 +82,7 @@ class BuildTests(unittest.TestCase):
     def test_routes_and_public_metadata(self):
         home = self.build()
         data = json.loads((self.public / 'data.json').read_text())
-        paths = ['/', '/methodology/'] + [f'/projects/{p["id"]}/' for p in data['projects']]
+        paths = ['/', '/tools/', '/methodology/'] + [f'/projects/{p["id"]}/' for p in data['projects']]
         sitemap = ElementTree.parse(self.public / 'sitemap.xml')
         self.assertCountEqual([loc.text for loc in sitemap.findall('.//{*}loc')], [DOMAIN + path for path in paths])
         for path in paths:
@@ -138,6 +139,64 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(re.findall(r'data-project="([^"]+)"',home),expected)
         self.assertEqual([p['id'] for p in json.loads((self.public/'data.json').read_text())['projects']],expected)
         self.assertIn('最新上线优先',home)
+
+    def test_task_finder_handoffs(self):
+        home = self.build()
+        self.assertIn('href="/tools/"', home.split('id="experiments"')[0])
+        page = (self.public / 'tools/index.html').read_text()
+        catalog = json.loads((self.public / 'tool-catalog.json').read_text())
+        releases = json.loads((self.public / 'release-catalog.json').read_text())
+        packages = {r['id'] for r in releases['tools'] if r['artifact']}
+        self.assertNotRegex(page, r'<form|<iframe|<script src|on(click|change)=|javascript:|'
+                                  r'file:|/Users/|npm (install|ci)|opportunity[.]|type="file"')
+        self.assertIn('name="language" value="zh" checked', page)
+        self.assertIn('name="language" value="en"', page)
+        rows = re.findall(r'<article id="([^"]+)"(.*?)</article>', page, re.S)
+        self.assertCountEqual([key for key, row in rows], [t['id'] for t in catalog['tools']])
+        routes = {'inkbook': ['', 'zh'], 'pcbart-reference': ['stencilpro/'], 'geo-inspector': ['', 'zh'],
+                  'testtrace': ['', 'zh'], 'job-radar': ['', 'zh/']}
+        examples = {
+            'inkbook': ('inkbook paper.pdf paper.epub', 'inkbook-mcp', 'convert_pdf_to_epub'),
+            'photo-workbench': ('node bin/cli.mjs batch "$OUT" "$PWD/public/demo/recipe.json" "$PWD/public/demo/scene-1.jpg"', 'node "/absolute/path/to/photo-workbench/bin/mcp.mjs"', 'finish_batch'),
+            'resale-kit': ('node bin/resale-kit.mjs draft public/demo-facts.json', 'node "/absolute/path/to/resale-kit/bin/mcp.mjs"', 'create_listing_draft'),
+            'pcbart-reference': ('pcbart stencil stencil.json svg', 'pcbart-mcp', 'trace_stencil'),
+            'cyberegg': ('cyberegg search \'{"category":"PCB","status":"all"}\'', 'cyberegg-mcp', 'search_maker_benefits'),
+            'testtrace': ('testtrace analyze run.stdf --format context', 'testtrace-mcp', 'analyze_test_log'),
+            'geo-inspector': ('geo-inspector https://example.com/ --html page.html', 'geo-inspector-mcp', 'audit_offline_artifacts'),
+            'job-radar': ('job-radar search --q ATE --limit 10', 'job-radar-mcp', 'search'),
+        }
+        self.assertIn(f'[Find a tool by task]({DOMAIN}/tools/)', (self.public / 'llms.txt').read_text())
+        for t in catalog['tools']:
+            key = t['id']
+            row = dict(rows)[key]
+            self.assertEqual(page.count(f'href="#{key}"'), 1)
+            self.assertIn(t['name'], row)
+            self.assertIn('<details>', row)
+            self.assertIn('MCP · stdio', row)
+            self.assertIn('<h2', row)
+            self.assertIn('class="task-limit"', row)
+            self.assertIn('<span lang="en">', row)
+            expected = [t['site'] + path for path in routes.get(key, [''])]
+            expected.extend([t['documentation'], '#tasks'])
+            if key in packages:
+                expected.append(f'/projects/{key}/#offline')
+            self.assertCountEqual(re.findall(r'href="([^"]+)"', row), expected)
+            cli, server, operation = re.findall(r'<code>(.+?)</code>', row)
+            self.assertEqual(tuple(map(html.unescape, (cli, server, operation))), examples[key])
+            self.assertTrue(any(operation in (task['mcpTools'] or []) and 'local-cli' in task['interfaces']
+                                for task in t['tasks']))
+        for key, evidence in {
+            'inkbook': ['OCR', 'POSIX', 'inkbook paper.pdf paper.epub'],
+            'pcbart-reference': ['DRC', '8-bit grayscale', '联网范围待确认'],
+            'photo-workbench': ['RAW', 'recipe.json', 'manifest'],
+            'cyberegg': ['previous snapshot', 'eligibility'],
+            'resale-kit': ['seller-confirmed', '刷新会丢失网页草稿'],
+            'testtrace': ['uncompressed STDF V4', 'root cause'],
+            'geo-inspector': ['--html', '--live', 'cannot establish indexing'],
+            'job-radar': ['expire', 'MCP updates memory only'],
+        }.items():
+            for phrase in evidence:
+                self.assertIn(phrase, dict(rows)[key])
 
     def test_catalog_routes_and_reproducible_output(self):
         home = self.build()

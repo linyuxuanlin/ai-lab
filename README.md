@@ -16,6 +16,10 @@ Research directories are separate from public product experiments. The Opportuni
 
 ## Tool discovery
 
+The home page links to `/tools/`, a static task index for the live experiments. Choose a task to jump to its supported inputs, limits and browser action. The language radios and local CLI/MCP disclosures work without JavaScript. The switch changes the finder text and selects documented Chinese workspaces where available. External sites have their own language support.
+
+Maintain the handoffs in `scripts/task_finder.py` against each public repository README and the reviewed catalog. Confirm product routes before publishing. Each entry covers one workflow. Examples assume manual setup per the linked documentation, with installed commands on PATH or a prepared source checkout. No commands are executed. Only verified packages get a link to the existing checksum section.
+
 The offline build generates `/tool-catalog.json` in the same launch order as the experiment directory. Follow the link in `/llms.txt` or on a product page. Each entry in `tools` links to the AI Lab page, product site, repository, documentation and, where verified, the public descriptor. Growth observations stay in `/data.json`.
 
 Match `tasks[].fit` and `interfaces`, then review `network`, `writes` and the product's `limitations`. For example, GEO Inspector can inspect supplied files offline or send public HTTPS requests during a live audit. Effects describe processing after setup and page load. `no-upload` covers input transfers only. Treat `unknown` as requiring review. A null `mcpTools` supplies no operation names for that task. AI Lab provides discovery only, with no remote MCP service, installation or execution.
@@ -36,6 +40,7 @@ After independently checking public assets, update `data/release-evidence.json`,
 ```
 PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node scripts/browser-smoke.cjs http://127.0.0.1:18770/
 PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node tests/browser_releases.cjs
+PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node tests/browser_finder.cjs http://127.0.0.1:18770/
 ```
 ## Publication (after review)
 ```

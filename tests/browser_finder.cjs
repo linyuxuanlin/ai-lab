@@ -1,0 +1,121 @@
+// Start from the public home, with JS disabled. Never contact a product site.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium} = require(process.env.PW_PATH || 'playwright');
+const base = new URL(process.argv[2] || 'http://127.0.0.1:18770/');
+const out = path.resolve(process.env.SCREENSHOT_DIR || 'screenshots');
+fs.mkdirSync(out, {recursive: true});
+
+async function check(page) {
+  const requests = [];
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === base.origin) return route.fallback();
+    requests.push(url.href);
+    return route.fulfill({status: 204});
+  });
+  async function outbound(link, target) {
+    assert.equal(await link.getAttribute('href'), target);
+    const request = new URL(target);
+    request.hash = '';
+    await Promise.all([page.waitForRequest(request.href), link.press('Enter')]);
+    assert.deepEqual(requests.splice(0), [request.href]);
+  }
+  async function geometry() {
+    const failures = await page.evaluate(() => {
+      const elements = document.querySelectorAll('html, .finder, .finder *');
+      return [...elements].filter(el => {
+        if (!el.clientWidth || el.classList.contains('sr-only')) return false;
+        if (el.matches('a, summary, input') && el.clientHeight < 44) return true;
+        return el.scrollWidth > el.clientWidth + 1;
+      }).map(el => el.outerHTML.slice(0, 80));
+    });
+    assert.deepEqual(failures, []);
+  }
+  const catalog = await (await fetch(new URL('tool-catalog.json', base))).json();
+  const releases = await (await fetch(new URL('release-catalog.json', base))).json();
+  const chinese = {'inkbook': 'zh', 'job-radar': 'zh/', 'geo-inspector': 'zh', testtrace: 'zh'};
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto(base.href);
+    const entry = page.locator('.intro a[href="/tools/"]');
+    assert.ok((await entry.boundingBox()).y < 480);
+    await entry.press('Enter');
+    await page.waitForURL(new URL('tools/', base).href);
+    await page.screenshot({path: path.join(out, 'finder-zh-' + width + '.png'), fullPage: true});
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/tools/#main');
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('[value=zh]:focus-visible').count());
+    for (const language of ['zh', 'en']) {
+      if (language === 'en') await page.locator('[value=zh]').press('ArrowRight');
+      assert.ok(await page.locator('[value=' + language + ']').isChecked());
+      assert.equal(await page.locator('h1').innerText(), language === 'en' ? 'Find a tool' : '按任务找工具');
+      await geometry();
+      if (language === 'en') {
+        await page.keyboard.press('Home');
+        await page.screenshot({path: path.join(out, 'finder-en-' + width + '.png'), fullPage: true});
+      }
+      for (const tool of catalog.tools) {
+        const id = tool.id;
+        const task = page.locator('#' + id);
+        await page.locator('#tasks a[href="#' + id + '"]').press('Enter');
+        await page.waitForURL('**/tools/#' + id);
+        assert.ok(await task.evaluate(n => n === document.activeElement));
+        await page.keyboard.press('Tab');
+        const suffix = id === 'pcbart-reference' ? 'stencilpro/' : language === 'zh' && chinese[id] || '';
+        await outbound(task.locator('.start-link a:focus-visible'), tool.site + suffix);
+        await page.keyboard.press('Tab');
+        const summary = task.locator('summary');
+        assert.ok(await summary.evaluate(n => n === document.activeElement));
+        await summary.press('Space');
+        assert.ok(await task.locator('.local-start').isVisible());
+        await geometry();
+        await outbound(task.locator('details a').first(), tool.documentation);
+        await summary.press('Enter');
+        assert.ok(await task.locator('.local-start').isHidden());
+        await page.keyboard.press('Tab');
+        assert.ok(await task.locator('.back-index:focus-visible').count());
+        await page.keyboard.press('Enter');
+        await page.waitForURL('**/tools/#tasks');
+      }
+    }
+    await page.locator('[value=zh]').click();
+    for (const summary of await page.locator('summary').all()) await summary.click();
+    await geometry();
+    await page.screenshot({path: path.join(out, 'finder-local-' + width + '.png'), fullPage: true});
+    for (const {id, artifact} of releases.tools) {
+      const link = page.locator('#' + id + ' a[href$="#offline"]');
+      assert.equal(await link.count(), artifact ? 1 : 0);
+      if (!artifact) continue;
+      const summary = page.locator('#' + id + ' summary');
+      if (!await link.isVisible()) await summary.click();
+      await link.click();
+      await page.waitForURL('**/projects/' + id + '/#offline');
+      assert.equal(await page.locator('#offline .digest code').textContent(), artifact.sha256);
+      await page.goBack();
+    }
+    for (const link of await page.locator('header a, footer a').all()) {
+      const url = new URL(await link.getAttribute('href'), base);
+      await link.click();
+      await page.waitForURL(url.href);
+      if (url.hash) assert.ok(await page.locator(url.hash).isVisible());
+      await page.goBack();
+    }
+    assert.deepEqual(requests, []);
+    console.log('PASS', width, 'px, no JS, bilingual tasks, keyboard, 32 intercepted links and release handoffs');
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch({args: ['--single-process', '--in-process-gpu', '--no-zygote']});
+  try {
+    const page = await browser.newPage({javaScriptEnabled: false, reducedMotion: 'reduce'});
+    page.setDefaultTimeout(5000);
+    await check(page);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {console.error(error); process.exitCode = 1;});
