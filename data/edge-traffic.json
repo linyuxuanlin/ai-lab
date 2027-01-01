@@ -3,26 +3,26 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2027-01-01T06:55:28Z",
-  "windowStart": "2026-12-31T06:55:00Z",
-  "windowEnd": "2027-01-01T06:55:00Z",
+  "observedAt": "2027-01-01T07:55:24Z",
+  "windowStart": "2026-12-31T07:55:00Z",
+  "windowEnd": "2027-01-01T07:55:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 23,
-      "edgeVisits": 23,
-      "sampleIntervalMax": 1.0454545454545454
+      "htmlResponses": 20,
+      "edgeVisits": 20,
+      "sampleIntervalMax": 1.0526315789473684
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 73,
-      "edgeVisits": 71,
+      "htmlResponses": 67,
+      "edgeVisits": 65,
       "sampleIntervalMax": 1
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 29,
-      "edgeVisits": 29,
+      "htmlResponses": 27,
+      "edgeVisits": 27,
       "sampleIntervalMax": 1
     },
     "inkbook.wiki-power.com": {
@@ -45,26 +45,26 @@
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 81,
+      "htmlResponses": 82,
       "edgeVisits": 73,
-      "sampleIntervalMax": 1.0125
+      "sampleIntervalMax": 1.0123456790123457
     },
     "photo-workbench.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 20,
-      "edgeVisits": 20,
+      "htmlResponses": 22,
+      "edgeVisits": 22,
       "sampleIntervalMax": 1
     },
     "resale-kit.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 23,
-      "edgeVisits": 23,
+      "htmlResponses": 16,
+      "edgeVisits": 16,
       "sampleIntervalMax": 1
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 26,
-      "edgeVisits": 26,
+      "htmlResponses": 27,
+      "edgeVisits": 27,
       "sampleIntervalMax": 1
     }
   }
