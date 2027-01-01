@@ -3,9 +3,9 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2027-01-01T15:55:50Z",
-  "windowStart": "2026-12-31T15:55:00Z",
-  "windowEnd": "2027-01-01T15:55:00Z",
+  "observedAt": "2027-01-01T16:55:36Z",
+  "windowStart": "2026-12-31T16:55:00Z",
+  "windowEnd": "2027-01-01T16:55:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
@@ -15,32 +15,32 @@
     },
     "creator-brief.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 61,
-      "edgeVisits": 61,
-      "sampleIntervalMax": 1.0166666666666666
+      "htmlResponses": 64,
+      "edgeVisits": 64,
+      "sampleIntervalMax": 1.0158730158730158
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 94,
-      "edgeVisits": 88,
+      "htmlResponses": 96,
+      "edgeVisits": 90,
       "sampleIntervalMax": 1
     },
     "geo-inspector.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 17,
-      "edgeVisits": 17,
+      "htmlResponses": 18,
+      "edgeVisits": 18,
       "sampleIntervalMax": 1
     },
     "inkbook.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 23,
-      "edgeVisits": 21,
+      "htmlResponses": 18,
+      "edgeVisits": 16,
       "sampleIntervalMax": 1
     },
     "job-radar.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 20,
-      "edgeVisits": 20,
+      "htmlResponses": 19,
+      "edgeVisits": 19,
       "sampleIntervalMax": 1
     },
     "opportunity.wiki-power.com": {
@@ -57,8 +57,8 @@
     },
     "photo-workbench.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 17,
-      "edgeVisits": 17,
+      "htmlResponses": 16,
+      "edgeVisits": 16,
       "sampleIntervalMax": 1
     },
     "resale-kit.wiki-power.com": {
