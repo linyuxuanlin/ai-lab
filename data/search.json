@@ -185,6 +185,23 @@
       ],
       "reportLag": "Google UI showed last updated 3 hours earlier; date ranges may include time before launch; page filters may omit results. 24-hour counts may not be finalized.",
       "collection": "Manual verified Search Console reports, restricted by anchored page regex to nine listed public hostnames; all four charts and page rows checked. No unrelated-property or query data."
+    },
+    {
+      "observedAt": "2027-01-01T00:54:44Z",
+      "scope": [
+        "ai-lab.wiki-power.com",
+        "inkbook.wiki-power.com",
+        "pcbart.wiki-power.com",
+        "cyberegg.wiki-power.com",
+        "resale-kit.wiki-power.com",
+        "geo-inspector.wiki-power.com",
+        "testtrace.wiki-power.com",
+        "photo-workbench.wiki-power.com",
+        "job-radar.wiki-power.com"
+      ],
+      "status": "unavailable",
+      "reports": [],
+      "collection": "Search Console report not accessible during this check; previous reported observations retained. No new counts verified."
     }
   ]
 }

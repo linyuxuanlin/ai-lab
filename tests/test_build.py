@@ -350,8 +350,15 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn('opportunity.wiki-power.com',obs['scope'])
         self.assertIn('Google 搜索表现',home)
         self.assertIn('不代表整个网站域或单个项目',home)
-        self.assertEqual(len(obs['reports']),4)
-        self.assertTrue(all(r['impressions'] >= 0 and r['clicks'] >= 0 for r in obs['reports']))
+        if obs['status'] == 'unavailable':
+            self.assertEqual(obs['reports'], [])
+            self.assertIn('报告不可用', home)
+        else:
+            self.assertEqual(len(obs['reports']),4)
+            self.assertTrue(all(r['impressions'] >= 0 and r['clicks'] >= 0 for r in obs['reports']))
+        history = [o for o in data['search']['observations'] if o['status'] == 'reported']
+        self.assertTrue(history)
+        self.assertTrue(all(r['impressions'] >= 0 and r['clicks'] >= 0 for o in history for r in o['reports']))
 
     def test_differences_use_only_exact_dates(self):
         def observation(day, stars):

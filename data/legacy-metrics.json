@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "lastAttemptAt": "2026-12-31T23:54:14Z",
+  "lastAttemptAt": "2027-01-01T00:54:23Z",
   "timeZone": "Asia/Shanghai",
   "projects": {
     "trend-radar": {
       "source": "https://api.github.com/repos/linyuxuanlin/trend-radar",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:53:53Z"
+        "observedAt": "2027-01-01T00:54:01Z"
       },
       "observations": [
         {
@@ -23,7 +23,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:53:53Z",
+          "observedAt": "2027-01-01T00:54:01Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -44,7 +44,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/curio",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:53:55Z"
+        "observedAt": "2027-01-01T00:54:04Z"
       },
       "observations": [
         {
@@ -60,7 +60,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:53:55Z",
+          "observedAt": "2027-01-01T00:54:04Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -81,7 +81,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/sparklog",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:53:57Z"
+        "observedAt": "2027-01-01T00:54:06Z"
       },
       "observations": [
         {
@@ -97,7 +97,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:53:57Z",
+          "observedAt": "2027-01-01T00:54:06Z",
           "stars": 4,
           "forks": 0,
           "openIssuesAndPullRequests": 1,
@@ -118,7 +118,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/FlowMinder",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:53:59Z"
+        "observedAt": "2027-01-01T00:54:08Z"
       },
       "observations": [
         {
@@ -134,7 +134,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:53:59Z",
+          "observedAt": "2027-01-01T00:54:08Z",
           "stars": 0,
           "forks": 1,
           "openIssuesAndPullRequests": 0,
@@ -155,7 +155,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Gallery-Portfolio",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:54:01Z"
+        "observedAt": "2027-01-01T00:54:10Z"
       },
       "observations": [
         {
@@ -171,7 +171,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:54:01Z",
+          "observedAt": "2027-01-01T00:54:10Z",
           "stars": 358,
           "forks": 96,
           "openIssuesAndPullRequests": 3,
@@ -192,7 +192,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/vscode-md-taskboard",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:54:04Z"
+        "observedAt": "2027-01-01T00:54:12Z"
       },
       "observations": [
         {
@@ -208,7 +208,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:54:04Z",
+          "observedAt": "2027-01-01T00:54:12Z",
           "stars": 1,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -229,7 +229,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/tinypng-docker",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:54:06Z"
+        "observedAt": "2027-01-01T00:54:15Z"
       },
       "observations": [
         {
@@ -245,7 +245,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:54:06Z",
+          "observedAt": "2027-01-01T00:54:15Z",
           "stars": 1,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -266,7 +266,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Auto-i18n",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:54:08Z"
+        "observedAt": "2027-01-01T00:54:17Z"
       },
       "observations": [
         {
@@ -282,7 +282,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:54:08Z",
+          "observedAt": "2027-01-01T00:54:17Z",
           "stars": 368,
           "forks": 32,
           "openIssuesAndPullRequests": 2,
@@ -303,7 +303,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/abstract-painting-about-time",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:54:10Z"
+        "observedAt": "2027-01-01T00:54:19Z"
       },
       "observations": [
         {
@@ -319,7 +319,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:54:10Z",
+          "observedAt": "2027-01-01T00:54:19Z",
           "stars": 1,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -340,7 +340,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Serial_on_Web",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:54:12Z"
+        "observedAt": "2027-01-01T00:54:21Z"
       },
       "observations": [
         {
@@ -356,7 +356,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:54:12Z",
+          "observedAt": "2027-01-01T00:54:21Z",
           "stars": 4,
           "forks": 2,
           "openIssuesAndPullRequests": 0,
@@ -377,7 +377,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/Online_Viewer_for_Hardware_Project",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2026-12-31T23:54:14Z"
+        "observedAt": "2027-01-01T00:54:23Z"
       },
       "observations": [
         {
@@ -393,7 +393,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2026-12-31T23:54:14Z",
+          "observedAt": "2027-01-01T00:54:23Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,

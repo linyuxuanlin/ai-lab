@@ -4,9 +4,9 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2026-12-31T23:54:31Z",
-  "windowStart": "2026-12-24T00:00:00Z",
-  "windowEnd": "2026-12-31T23:54:00Z",
+  "observedAt": "2027-01-01T00:54:39Z",
+  "windowStart": "2026-12-25T00:00:00Z",
+  "windowEnd": "2027-01-01T00:54:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
@@ -26,10 +26,10 @@
     },
     "flashapi.wiki-power.com": {
       "status": "observed",
-      "pageviews": 23,
-      "visits": 23,
+      "pageviews": 19,
+      "visits": 19,
       "referrals": {
-        "direct": 22,
+        "direct": 18,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -38,12 +38,6 @@
       },
       "daily": [
         {
-          "date": "2026-12-24",
-          "pageviews": 5,
-          "visits": 5,
-          "sampleIntervalMax": 1
-        },
-        {
           "date": "2026-12-26",
           "pageviews": 1,
           "visits": 1,
@@ -75,6 +69,12 @@
         },
         {
           "date": "2026-12-31",
+          "pageviews": 1,
+          "visits": 1,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2027-01-01",
           "pageviews": 1,
           "visits": 1,
           "sampleIntervalMax": 1
@@ -117,15 +117,21 @@
           "pageviews": 4,
           "visits": 4,
           "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-31",
+          "pageviews": 1,
+          "visits": 1,
+          "sampleIntervalMax": 1
         }
       ]
     },
     "gallery.wiki-power.com": {
       "status": "observed",
-      "pageviews": 12,
-      "visits": 10,
+      "pageviews": 10,
+      "visits": 9,
       "referrals": {
-        "direct": 10,
+        "direct": 9,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -134,12 +140,6 @@
       },
       "daily": [
         {
-          "date": "2026-12-24",
-          "pageviews": 2,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        },
-        {
           "date": "2026-12-26",
           "pageviews": 1,
           "visits": 1,
@@ -186,6 +186,12 @@
         },
         {
           "date": "2026-12-30",
+          "pageviews": 2,
+          "visits": 2,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-31",
           "pageviews": 2,
           "visits": 2,
           "sampleIntervalMax": 1
@@ -342,6 +348,12 @@
         },
         {
           "date": "2026-12-30",
+          "pageviews": 2,
+          "visits": 2,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2026-12-31",
           "pageviews": 2,
           "visits": 2,
           "sampleIntervalMax": 1
