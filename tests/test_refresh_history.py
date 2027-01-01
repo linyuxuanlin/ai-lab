@@ -146,11 +146,11 @@ class CollectorHistoryTests(unittest.TestCase):
                 self.assertEqual(self.path.read_bytes(), original)
                 self.assertFalse(self.legacy_path.exists())
 
-    def test_committed_seven_to_eight_with_independent_legacy_times(self):
+    def test_committed_seven_to_nine_with_independent_legacy_times(self):
         seven = committed('ebca682^')
         legacy = committed('b265a6f', 'legacy-metrics')
         before = json.loads(seven)['projects']
-        self.assertEqual(set(before), refresh.SOURCES.keys() - {'job-radar'})
+        self.assertEqual(set(before), refresh.SOURCES.keys() - {'job-radar', 'creator-brief'})
         times = {row['latestAttempt']['observedAt'] for row in json.loads(legacy)['projects'].values()}
         self.assertGreater(len(times), 1)
         for failure in (True, False):
@@ -166,7 +166,8 @@ class CollectorHistoryTests(unittest.TestCase):
             self.request.side_effect = request
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(refresh.main(), int(failure))
-            self.assertEqual(self.request.call_count, 19 if failure else 38)
+            live = len(self.projects) + len(self.legacy)
+            self.assertEqual(self.request.call_count, live if failure else live * 2)
             for path, projects, prior in [(self.path, self.projects, seven),
                                           (self.legacy_path, self.legacy, legacy)]:
                 result = refresh.load_metrics(path, projects)
@@ -181,7 +182,9 @@ class CollectorHistoryTests(unittest.TestCase):
         raw = committed('21a6fe9')
         self.path.write_bytes(raw)
         old = refresh.load_prior_metrics(self.path, self.projects)
-        self.assertEqual(refresh.load_metrics(self.path, self.projects), json.loads(raw))
+        original = [p for p in self.projects if p['id'] in old['projects']]
+        self.assertEqual(len(original), 8)
+        self.assertEqual(refresh.load_metrics(self.path, original), json.loads(raw))
         job = next(p for p in self.projects if p['id'] == 'job-radar')
         point = old['projects']['job-radar']['observations'][-1]
         self.assertEqual(point['observedAt'], '2026-12-30T00:54:50Z')
@@ -215,4 +218,31 @@ class CollectorHistoryTests(unittest.TestCase):
         self.assertEqual(retained['observations'], old['projects']['job-radar']['observations'])
         point['pushedAt'] = '2026-12-30T00:55:02Z'
         with self.assertRaises(ValueError):
-            refresh.public_metrics(old, self.projects)
+            refresh.public_metrics(old, original)
+
+    def test_first_refresh_replaces_unmeasured_placeholder(self):
+        p = next(p for p in self.projects if p['id'] == 'creator-brief')
+        old = dict(schemaVersion=1, timeZone='Asia/Shanghai', lastAttemptAt='2026-12-31T12:00:00Z',
+                   projects={p['id']: dict(source='https://api.github.com/repos/' + p['repo'],
+                             latestAttempt=refresh.AWAITING_REFRESH.copy(), observations=[],
+                             adoption=refresh.ADOPTION.copy())})
+        self.assertEqual(refresh.public_metrics(old, [p]), old)
+        self.request.side_effect = refresh.Unavailable('GitHub API unavailable')
+        failed, errors = refresh.update([p], old, self.request)
+        self.request.assert_called_once_with('repos/' + p['repo'])
+        self.assertEqual(errors, [p['id']])
+        row = refresh.public_metrics(failed, [p])['projects'][p['id']]
+        self.assertEqual(row['observations'], [])
+        self.assertEqual(row['latestAttempt']['observedAt'], self.clock.return_value)
+        self.assertEqual(row['latestAttempt']['reason'], 'GitHub API unavailable')
+        result, errors = refresh.update([p], old, lambda path: [] if '/releases?' in path else info(p['repo']))
+        self.assertFalse(errors)
+        new = refresh.public_metrics(result, [p])['projects'][p['id']]
+        self.assertEqual(new['latestAttempt']['status'], 'ok')
+        self.assertEqual(len(new['observations']), 1)
+        row = old['projects'][p['id']]
+        for change in (dict(observations=new['observations']),
+                       dict(latestAttempt=dict(refresh.AWAITING_REFRESH, observedAt=self.clock.return_value)),
+                       dict(latestAttempt=dict(refresh.AWAITING_REFRESH, reason='GitHub API unavailable'))):
+            with self.assertRaises(ValueError):
+                refresh.public_metrics(dict(old, projects={p['id']: dict(row, **change)}), [p])

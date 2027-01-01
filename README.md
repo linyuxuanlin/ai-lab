@@ -11,12 +11,18 @@ python3 scripts/build.py
 python3 -m unittest discover -s tests -v
 python3 -m http.server 18770 --bind 127.0.0.1 --directory public
 ```
-Optional http transport: AI_LAB_HTTP_PROXY for a local HTTP proxy, GITHUB_TOKEN for extra public API rate limit; never store tokens. No private traffic endpoints. Every project in data/projects.json is explicitly public and verified. Add projects only after public verification; include only safe factual descriptions and own public assets. Refresh verifies public repo identity, stores allowlisted safe fields and one successful sample per Shanghai calendar date, and marks failures unavailable while preserving the last successful sample. Build does not fabricate dates/values or turn missing adoption into zero. Open issue counter includes open PRs; release count is published releases (including prerelease), excludes draft. Difference only shown with matching exact calendar-date baseline. Local site does not capture traffic; users/visits/revenue unavailable.
+Optional http transport: AI_LAB_HTTP_PROXY for a local HTTP proxy, GITHUB_TOKEN for extra public API rate limit; never store tokens. No private traffic endpoints. Only live projects enter the public collectors. Include only safe factual descriptions and approved public assets. Refresh verifies public repo identity, stores allowlisted safe fields and one successful sample per Shanghai calendar date, and marks failures unavailable while preserving the last successful sample. Build does not fabricate dates/values or turn missing adoption into zero. Open issue counter includes open PRs; release count is published releases (including prerelease), excludes draft. Difference only shown with matching exact calendar-date baseline. Local site does not capture traffic; users/visits/revenue unavailable.
 Research directories are separate from public product experiments. The Opportunity archive is linked without modifying its noindex setting. Only its public aggregate record count is read and retained; individual research records, private repository details, website use and revenue are not copied. A failed directory refresh preserves the prior successful count internally and marks the current count unavailable.
+
+## Browser-only tools
+
+Creator Brief is experiment 09. It runs locally in the browser. Users compare sponsorship terms with exact quotes, review missing items and compare revisions. Its preview uses a fictional email. The catalog uses the Lab project page for documentation, a browser task with no input upload, the verified public browser-tool descriptor, and null MCP transport and operation names. `user-export` describes saving the user's own JSON or Markdown. There is no installable package or command-line interface.
+
+Keep unapproved products out of the registry and assets. Before publication, confirm the custom domain and the Chinese route after DNS propagation. A new repository awaiting its first refresh has no attempt time or observations. Keep the previous batch timestamp and traffic snapshots intact until collection.
 
 ## Tool discovery
 
-The home page links to `/tools/`, a static task index for the live experiments. Choose a task to jump to its supported inputs, limits and browser action. The language radios and local CLI/MCP disclosures work without JavaScript. The switch changes the finder text and selects documented Chinese workspaces where available. External sites have their own language support.
+The home page links to `/tools/`, a static task index for the experiments. Choose a task to jump to its supported inputs, limits and browser action. The language radios and local CLI/MCP disclosures work without JavaScript. The switch changes the finder text and selects documented Chinese workspaces where available. External sites have their own language support.
 
 Maintain the handoffs in `scripts/task_finder.py` against each public repository README and the reviewed catalog. Confirm product routes before publishing. Each entry covers one workflow. Examples assume manual setup per the linked documentation, with installed commands on PATH or a prepared source checkout. No commands are executed. Only verified packages get a link to the existing checksum section.
 
@@ -37,6 +43,7 @@ These checks cover file integrity only. Confirm publisher identity and permissio
 After independently checking public assets, update `data/release-evidence.json`, the reviewed pins in `scripts/release_catalog.py` and the explicit expectations in `tests/test_release_catalog.py` together. Builds never fetch assets. The offline browser test uses locally installed Playwright Chromium, disables page scripts and intercepts outbound clicks.
 
 ## Local browser checks
+Pass `--offline` in place of the loopback URL to run the smoke and finder checks against generated files using Playwright routing. The release check always runs offline.
 ```
 PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node scripts/browser-smoke.cjs http://127.0.0.1:18770/
 PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node tests/browser_releases.cjs
@@ -55,6 +62,6 @@ Deploy only ai-lab-portfolio and ai-lab.wiki-power.com. The public site includes
 
 ### Historical projects
 
-`data/legacy-projects.json` contains 15 previously verified public projects. The build and collectors check their identities, statuses and exact links against `scripts/legacy_catalog.py`. Only primary websites enter the historical traffic allowlist. `legacyMetrics` uses a separate GitHub baseline. The current Google report covers the eight experiment domains and AI Lab, excluding historical projects.
+`data/legacy-projects.json` contains 15 previously verified public projects. The build and collectors check their identities, statuses and exact links against `scripts/legacy_catalog.py`. Only primary websites enter the historical traffic allowlist. `legacyMetrics` uses a separate GitHub baseline. The latest measured Google report covers eight experiment domains and AI Lab. The next scope contains nine tools and AI Lab, with no measurements yet. Both exclude historical projects.
 
 Run the RUM and Edge collectors separately with `--legacy` for the historical sampling window. A missing account records an unavailable attempt without reading a token or sending a request. Only a validated earlier success can be retained as `lastSuccessfulObservation`. Keep private deployments, private repository links, credentials, personal documents, inquiry records and unverified API claims out of the registry.

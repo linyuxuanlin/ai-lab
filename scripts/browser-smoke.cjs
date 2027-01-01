@@ -1,13 +1,18 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const P=process.env.PW_PATH||'playwright';const{chromium}=require(P);
-const base=process.argv[2]||'http://127.0.0.1:18770/';
-(async()=>{const out=path.resolve(process.env.SCREENSHOT_DIR||'screenshots');fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,args:process.env.TEST_PROXY?['--proxy-server='+process.env.TEST_PROXY]:[],executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+const local=require('../tests/browser_local.cjs');
+const offline=process.argv[2]==='--offline';
+const base=offline ? local.origin+'/' : process.argv[2]||'http://127.0.0.1:18770/';
+(async()=>{const out=path.resolve(process.env.SCREENSHOT_DIR||'screenshots');fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch(offline ? local.launch : {headless:true,args:process.env.TEST_PROXY?['--proxy-server='+process.env.TEST_PROXY]:[],executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+try {
 let count=0, isolatedBeaconMessages=0;
-const data=await(await fetch(new URL('data.json',base))).json();
+const data=offline ? JSON.parse(local.read(new URL('data.json',base))) : await(await fetch(new URL('data.json',base))).json();
 assert.ok(data.projects.length>0);assert.ok(data.directories.length>0);
 const pages=[['home',''],['tools','tools/'],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['method','methodology/']];
+const context=await browser.newContext({deviceScaleFactor:1});
 for(const w of [1440,768,390,320]){
- const page=await browser.newPage({viewport:{width:w,height:900},deviceScaleFactor:1});
+ const page=await context.newPage();await page.setViewportSize({width:w,height:900});
+ if(offline) await page.route('**/*',local.serve);
  // Isolate the separately verified, zone-injected optional Cloudflare RUM script in CI; no effect on production.
  if(process.env.ISOLATE_EDGE_ANALYTICS==='1') await page.route('https://static.cloudflareinsights.com/beacon.min.js/**',r=>r.abort('blockedbyclient'));
  const errors=[];const record=(msg)=>{if(process.env.ISOLATE_EDGE_ANALYTICS==='1'&&msg.includes('https://static.cloudflareinsights.com/beacon.min.js/')&&msg.includes('ERR_BLOCKED_BY_CLIENT')){isolatedBeaconMessages++;return;}errors.push(msg);};page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')record(m.text()+' '+(m.location().url||''))});page.on('requestfailed',r=>record(r.failure()?.errorText+' '+r.url()));
@@ -23,7 +28,16 @@ for(const w of [1440,768,390,320]){
      img.closest('a').href!==img.src;
  }).map(img=>img.src));
  assert.deepEqual(badPreviews,[],`preview geometry or original link ${name} ${w}`);
- if(name==='home'){assert.equal(await page.locator('.project').count(),data.projects.length);assert.deepEqual(await page.locator('.project').evaluateAll(nodes=>nodes.map(n=>n.dataset.project)),data.projects.map(p=>p.id));assert.equal(await page.locator('.directory-card').count(),data.directories.length);for (const d of data.directories){const card=page.locator('.directory-card').filter({hasText:d.name});assert.equal(await card.getByRole('link',{name:'打开档案'}).getAttribute('href'),d.site);assert.equal(await card.locator('.directory-metric strong').textContent(),d.coverage.status==='ok'?String(d.coverage.recordCount):'—');}assert.equal(await page.getByText('未采集',{exact:true}).count(),2);assert.equal(await page.getByRole('link',{name:'打开工具'}).count(),data.projects.length)}
+ if(name==='home'){assert.equal(await page.locator('.project').count(),data.projects.length);assert.deepEqual(await page.locator('.project').evaluateAll(nodes=>nodes.map(n=>n.dataset.project)),data.projects.map(p=>p.id));assert.equal(await page.locator('.directory-card').count(),data.directories.length);for (const d of data.directories){const card=page.locator('.directory-card').filter({hasText:d.name});assert.equal(await card.getByRole('link',{name:'打开档案'}).getAttribute('href'),d.site);assert.equal(await card.locator('.directory-metric strong').textContent(),d.coverage.status==='ok'?String(d.coverage.recordCount):'—');}assert.equal(await page.getByText('未采集',{exact:true}).count(),2);assert.equal(await page.getByRole('link',{name:'打开工具'}).count(),data.projects.length);
+   assert.equal(data.projects.length,9);
+   assert.equal(data.legacyProjects.length,15);
+   assert.equal(data.projects[0].id,'creator-brief');
+   assert.equal(data.projects[0].index,'09');
+   const first=page.locator('.project').first();
+   assert.equal(await first.locator('.state').innerText(),'已上线');
+   assert.equal(await first.locator('a.button').getAttribute('href'),'https://creator-brief.wiki-power.com/');
+   assert.equal(await first.locator('a[href$="#offline"]').count(),0);
+ }
  await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});count++;
  }
  await page.goto(base);
@@ -58,5 +72,7 @@ for(const w of [1440,768,390,320]){
  assert.deepEqual(errors,[]);await page.close();
 }
 
-const sitemap=await(await fetch(new URL('sitemap.xml',base))).text();assert.equal((sitemap.match(/<loc>/g)||[]).length,pages.length);
-console.log(`PASS: ${count} viewport/page visual captures, responsive geometry, keyboard/links, data and sitemap${process.env.ISOLATE_EDGE_ANALYTICS==='1'?' (optional edge RUM isolated, '+isolatedBeaconMessages+' expected messages)':''}`);await browser.close()})().catch(e=>{console.error(e);process.exitCode=1})
+const sitemap=offline ? local.read(new URL('sitemap.xml',base)) : await(await fetch(new URL('sitemap.xml',base))).text();assert.equal((sitemap.match(/<loc>/g)||[]).length,pages.length);
+console.log(`PASS: ${count} viewport/page visual captures, responsive geometry, keyboard/links, data and sitemap${process.env.ISOLATE_EDGE_ANALYTICS==='1'?' (optional edge RUM isolated, '+isolatedBeaconMessages+' expected messages)':''}`);
+} finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

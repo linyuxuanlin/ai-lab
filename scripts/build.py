@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from refresh import load_metrics, SH
 from build_inputs import load_projects, load_directories, load_search
 from task_finder import finder
-from tool_catalog import DOMAIN, GUIDES, build_catalog, href
+from tool_catalog import BROWSER_ONLY, DOMAIN, GUIDES, build_catalog, href
 from release_catalog import build_release_catalog, load_release_evidence
 from legacy_catalog import load_legacy, repo_projects
 ROOT=Path(__file__).resolve().parents[1]
@@ -52,14 +52,15 @@ def search_section():
     obs=search['observations'][-1]
     scope=obs['scope']
     missing='、'.join(E(p['name']) for p in projects if urlsplit(p['site']).hostname not in scope)
-    coverage=f'{len(scope)} 个域名合并报告，含 {len(product_hosts.intersection(scope))} 款工具'
+    label='合并报告' if obs['status']=='reported' else '拟统计范围'
+    coverage=f'{label}共 {len(scope)} 个域名，含 {len(product_hosts.intersection(scope))} 款工具'
     if 'ai-lab.wiki-power.com' in scope:coverage+='和 AI Lab'
     if missing:coverage+='。未含 '+missing
     hosts='、'.join(E(h.removesuffix('.wiki-power.com')) for h in scope)
     lag=re.search(r'last updated ([0-9.]+) hours earlier',obs.get('reportLag',''))
     delay=f'核查时数据已滞后 {lag[1]} 小时' if lag else '报告存在延迟'
     info=f'''<div>{title}<p>{coverage}。</p>
-      <small>Google Search Console · 核查于 {stamp(obs["observedAt"])}（北京时间）</small>
+      <small>Google Search Console · 记录于 {stamp(obs["observedAt"])}（北京时间）</small>
       <details><summary>域名与报告限制</summary><p class="quiet">{hosts}。此范围不代表整个网站域或单个项目。按页面过滤可能遗漏结果，报告日期可能早于上线。</p></details></div>'''
     if obs['status']!='reported' or not obs['reports']:
         return info+'<p>报告不可用。历史记录见公开 JSON。</p>'
@@ -108,7 +109,8 @@ def project_links(p):
     links={link['url']:link['label'] for link in p['links']}
     if artifacts[p['id']]:
         links.pop(artifacts[p['id']]['releaseUrl'], None)
-    links.setdefault(tool['documentation'], '开发者文档' if not tool['descriptor'] else '使用指南')
+    if tool['documentation'] != tool['projectPage']:
+        links.setdefault(tool['documentation'], '开发者文档' if not tool['descriptor'] else '使用指南')
     if tool['descriptor']:
         links.setdefault(tool['descriptor'], 'AI 工具描述 JSON')
     return ''.join(f'<a class="text-link" href="{E(url)}">{E(label)} <span aria-hidden="true">↗</span></a>'
@@ -190,6 +192,11 @@ def project_example(p):
           <div class="heading"><h2>硬件资源索引</h2><small>2026.12.29 首次上线：20 条资源，16 条规则可查</small></div>
           {preview(p['image'],p['imageAlt'],'真实目录与筛选视图',p['imageWidth'],p['imageHeight'])}
           <p class="quiet">3 条待核实、1 条已结束；数据是当前目录的初始收录量，不是产品用户数或领取成功率。实时状态以 <a href="https://cyberegg.wiki-power.com/">Cyber Egg</a> 为准。</p>
+        </section>'''
+    if p['id'] in BROWSER_ONLY:
+        return f'''<section class="section example">
+          <h2>本地演示</h2>
+          {preview(p['image'],p['imageAlt'],p['imageCaption'],p['imageWidth'],p['imageHeight'])}
         </section>'''
     return ''
 
@@ -444,7 +451,7 @@ def traffic_section():
         <p class="window">搜索与 AI 仅计来源引荐。{rum_baseline()}</p>
         {site_table(traffic,product_sites,"产品浏览器流量，搜索与 AI 列为引荐访问",True)}
         {stale_table(traffic,product_sites+other_sites,"rum")}
-        <p class="quiet">金色条按同一刻度显示访问和浏览。Job Radar、Photo Workbench 和 Resale Kit 的内容安全策略（CSP）限制 RUM 加载。边缘统计无需放宽策略，暂无观测不等于零。</p>
+        <p class="quiet">金色条按同一刻度显示访问和浏览。Creator Brief、Job Radar、Photo Workbench 和 Resale Kit 的内容安全策略（CSP）限制 RUM 加载。边缘统计无需放宽策略，暂无观测不等于零。</p>
         {other_table(traffic)}
       </section>
       {edge_section()}
@@ -456,7 +463,11 @@ def total(key):
     return str(sum(current(p)[key] for p in projects))
 
 def baseline():
-    failed=sum(status(p)!='ok' for p in projects)
+    waiting=sum(m['latestAttempt']['observedAt'] is None for m in metrics['projects'].values())
+    failed=sum(status(p)!='ok' for p in projects) - waiting
+    if waiting:
+        errors=f'，{failed} 个仓库读取失败' if failed else ''
+        return f'{waiting} 个仓库待首次采集{errors}，合计不可用。'
     if failed:
         return f'{failed} 个仓库读取失败，合计不可用。可在项目页查看历史记录。'
     if first_day:
@@ -514,15 +525,16 @@ def legacy_reading(source, host, label, visits, total, unit):
 
 
 def legacy_search_scope():
-    if not search['observations']:
+    latest = next((o for o in reversed(search['observations']) if o['status']=='reported'), None)
+    if not latest:
         return '暂无 Google 组合报告。'
-    scope = set(search['observations'][-1]['scope'])
+    scope = set(latest['scope'])
     parts = []
     if scope & product_hosts:
         parts.append(f'{len(scope & product_hosts)} 个新实验域名')
     if 'ai-lab.wiki-power.com' in scope:
         parts.append('AI Lab')
-    return '现有 Google 组合报告覆盖 ' + '和 '.join(parts) + '，不含历史应用。'
+    return '最近一次有数据的 Google 组合报告覆盖 ' + '和 '.join(parts) + '，不含历史应用。'
 
 
 def legacy_section():
@@ -601,8 +613,8 @@ for p in projects:
     asset=artifacts[p['id']]
     availability='' if asset else '<span id="offline">暂无已核验的离线安装包。</span>'
     history=m['observations']
-    checked=stamp(attempt['observedAt'])
-    if status(p)!='ok':
+    checked=stamp(attempt['observedAt']) if attempt['observedAt'] else '待首次采集'
+    if attempt['observedAt'] and status(p)!='ok':
         checked+=' · 读取失败'
     trend=''.join(f'<div><dt>{n} 日 Stars 净变化</dt><dd>{delta(p,"stars",n)}</dd></div>' for n in PERIODS)
     details=f'''<a class="breadcrumb" href="/#experiments">← 返回实验目录</a>
@@ -676,7 +688,7 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
       <p>每个仓库按北京时间保留每天最后一次成功观测。Stars 净变化等于最新数值减去 7 天或 30 天前的数值，缺少对应日期的记录时显示“基线不足”。</p>
       <p>0 为观测值或净变化为零。≈ 表示检测到采样，包括估计为零的情况。RUM 只加总有记录的工具，任一项有采样时合计也标 ≈。AI Lab 和机会库单列。Cloudflare 窗口用北京时间，含起点、不含终点。Google 报告日期按表中时区。</p>
       <p>“暂无观测”表示查询成功但没有返回记录。“不可用”表示读取失败或不在本次数据范围，历史快照独立标注时间展示，不视为当前值，不计入新增。“未采集”表示没有测量该项。所有数字均为标注时间的快照。</p>
-      <p>只有仓库计数完整时才显示合计。读取失败时，该仓库的当前指标和合计显示“不可用”，历史记录保留原日期。</p>
+      <p>只有仓库计数完整时才显示合计。待首次采集或读取失败时，该仓库的当前指标和合计显示“不可用”，历史记录保留原日期。</p>
     </div>
   </section>
   <section class="method-block">
@@ -714,6 +726,9 @@ def experiment_link(p):
         release+=(f'. Fixed job snapshot ({asset["snapshotDate"]} UTC), {asset["snapshotRecords"]} records '
                   f'from {asset["snapshotBoards"]} boards. Verify openings with employers')
     descriptor=f'[Tool descriptor]({tool["descriptor"]})' if tool['descriptor'] else 'Documentation only, no verified descriptor'
+    if p['id'] in BROWSER_ONLY:
+        return (f'- [{p["name"]}]({tool["projectPage"]}): {p["english"]} {tool["limitations"]} '
+                f'[Live tool]({tool["site"]}), [source]({tool["repository"]}). {descriptor}. {release}.\n')
     return (f'- [{p["name"]}]({tool["projectPage"]}): {p["english"]} '
             f'[Live tool]({tool["site"]}), [source]({tool["repository"]}), '
             f'[documentation]({tool["documentation"]}). {descriptor}. {release}.\n')

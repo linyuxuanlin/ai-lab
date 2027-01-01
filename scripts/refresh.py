@@ -90,6 +90,10 @@ def public_fields(row, *fields):
     return {key: row[key] for key in fields}
 
 
+# A new listing does not imply a GitHub read or change the prior batch time.
+AWAITING_REFRESH = {"status": "unavailable", "observedAt": None, "reason": "Awaiting first refresh"}
+
+
 def public_attempt(row, batch_end):
     if not isinstance(row, dict) or instant(row.get("observedAt")) > batch_end:
         raise ValueError("Mismatched GitHub attempt")
@@ -142,7 +146,11 @@ def public_metrics(data, projects):
         row = public_fields(records[key], "source", "latestAttempt", "observations", "adoption")
         if row["source"] != "https://api.github.com/repos/" + project["repo"] or row["adoption"] != ADOPTION:
             raise ValueError("Unexpected GitHub source or adoption")
-        row["latestAttempt"] = public_attempt(row["latestAttempt"], batch_end)
+        if row["latestAttempt"] == AWAITING_REFRESH:
+            if row["observations"] != [] or project.get("status") != "live":
+                raise ValueError("Expected a new live project without observations")
+        else:
+            row["latestAttempt"] = public_attempt(row["latestAttempt"], batch_end)
         row["observations"] = public_observations(row["observations"], row["latestAttempt"], project["repo"])
         row["adoption"] = ADOPTION.copy()
         records[key] = row
@@ -212,7 +220,8 @@ def update(projects, old, fetch, at=None):
             reason=str(exc) if isinstance(exc,Unavailable) else "GitHub response unavailable"
             attempt={"status":"unavailable","observedAt":timestamp() if at is None else at,"reason":reason}
             errors.append(p["id"])
-        if prior and attempt["observedAt"] < prior["latestAttempt"]["observedAt"]:
+        prior_at = prior["latestAttempt"]["observedAt"] if prior else None
+        if prior_at and attempt["observedAt"] < prior_at:
             raise ValueError("GitHub attempt predates prior attempt")
         history[p["id"]]={"source":"https://api.github.com/repos/"+p["repo"],"latestAttempt":attempt,
                          "observations":observations,"adoption":ADOPTION.copy()}

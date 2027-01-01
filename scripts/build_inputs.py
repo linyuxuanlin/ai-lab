@@ -132,6 +132,11 @@ def load_search(path, allowed_hosts):
         if (obs['status'] not in ('reported', 'unavailable') or not scope
                 or len(scope) != len(set(scope)) or not set(scope) <= allowed_hosts):
             raise ValueError('Invalid search observation')
+        if obs['status'] == 'unavailable':
+            if obs['reports'] != []:
+                raise ValueError('Unavailable search attempt cannot have measurements')
+        elif not obs['reports']:
+            raise ValueError('Search report requires measurements')
         seen = set()
         for report in array(obs['reports']):
             check_report(report, scope)

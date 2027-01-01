@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require(process.env.PW_PATH || 'playwright');
 const root = path.resolve(__dirname, '../public');
-const origin = 'https://ai-lab.test';
+const {origin, serve, launch} = require('./browser_local.cjs');
 const catalogPath = '/release-catalog.json';
 const catalog = JSON.parse(fs.readFileSync(path.join(root, catalogPath)));
 const out = path.resolve(process.env.SCREENSHOT_DIR || 'screenshots');
@@ -18,8 +18,7 @@ async function check(page) {
       external.push(url.href);
       return route.fulfill({status: 204});
     }
-    const file = path.join(root, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
-    return route.fulfill({path: file});
+    return serve(route);
   });
   async function geometry() {
     assert.deepEqual(await page.evaluate(() => {
@@ -79,13 +78,14 @@ async function check(page) {
     }
     assert.deepEqual(external, []);
     assert.equal(releaseLinks, 18);
-    console.log('PASS', width, 'px, JS disabled, 8 projects, 9 catalog links, 18 intercepted release links');
+    assert.equal(catalog.tools.length, 9);
+    console.log('PASS', width, 'px, JS disabled,', catalog.tools.length, 'projects,',
+                catalog.tools.length + 1, 'catalog links,', releaseLinks, 'intercepted release links');
   }
 }
 
 (async () => {
-  const browser = await chromium.launch({args: ['--single-process', '--in-process-gpu', '--no-zygote',
-                                                '--host-resolver-rules=MAP * ~NOTFOUND']});
+  const browser = await chromium.launch(launch);
   try {
     const page = await browser.newPage({javaScriptEnabled: false, reducedMotion: 'reduce'});
     page.setDefaultTimeout(5000);

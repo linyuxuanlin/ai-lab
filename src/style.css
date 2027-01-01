@@ -111,6 +111,10 @@ nav a, .footlinks a, .brand { display: inline-flex; align-items: center; min-hei
 .art img { display: block; width: 100%; height: auto }
 .project .art { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr); aspect-ratio: 1.75; background: var(--board) }
 [data-project="inkbook"] .art { padding: 1%; background: var(--reader) }
+@media (min-width: 701px) {
+  /* Match the adjacent 1100 × 764 preview without cropping the checklist. */
+  [data-project="creator-brief"] .art img { width: calc(100% * 764 / 1100 * 1440 / 1610); margin-inline: auto }
+}
 .caption, .caption span { display: flex; align-items: center; gap: 5px }
 .caption { min-height: 44px; justify-content: space-between; flex-wrap: wrap; line-height: 1.5 }
 .caption span:last-child { color: var(--strong) }
@@ -550,7 +554,7 @@ summary:focus-visible { outline: 2px solid; outline-offset: 2px }
   .start-link { position: absolute; right: 0; top: 32px; max-width: 220px }
   .back-index { top: auto; bottom: 18px }
   .back-index:not(:focus) { clip-path: inset(50%); pointer-events: none }
-  .task:has(details[open] + .back-index:focus) { padding-bottom: 70px }
+  .task:has(details[open] + .back-index:focus, .start-link + .back-index:focus) { padding-bottom: 70px }
 }
 @media (max-width: 960px) {
   .task-layout { grid-template-columns: 26% 1fr; gap: 5% }
@@ -560,7 +564,7 @@ summary:focus-visible { outline: 2px solid; outline-offset: 2px }
   #tasks a { gap: 10px; font-size: 15px }
   .local-start dl div { grid-template-columns: 1fr }
 }
-@media (max-height: 680px) { #tasks { position: static } }
+@media (max-height: 760px) { #tasks { position: static } }
 @media (max-width: 900px) {
   .intro .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
 }

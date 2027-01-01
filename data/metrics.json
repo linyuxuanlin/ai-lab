@@ -474,6 +474,21 @@
         "users": null,
         "revenue": null
       }
+    },
+    "creator-brief": {
+      "source": "https://api.github.com/repos/linyuxuanlin/creator-brief",
+      "latestAttempt": {
+        "status": "unavailable",
+        "observedAt": null,
+        "reason": "Awaiting first refresh"
+      },
+      "observations": [],
+      "adoption": {
+        "status": "not-collected",
+        "visits": null,
+        "users": null,
+        "revenue": null
+      }
     }
   }
 }

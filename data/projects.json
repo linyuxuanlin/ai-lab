@@ -379,5 +379,40 @@
       "公开证据",
       "MCP"
     ]
+  },
+  {
+    "id": "creator-brief",
+    "index": "09",
+    "name": "Creator Brief",
+    "site": "https://creator-brief.wiki-power.com/",
+    "repository": "https://github.com/linyuxuanlin/creator-brief",
+    "repo": "linyuxuanlin/creator-brief",
+    "launch": "2027-01-01",
+    "status": "live",
+    "image": "creator-brief.webp",
+    "imageWidth": 1440,
+    "imageHeight": 1610,
+    "subtitle": "逐项核对创作者赞助条款",
+    "category": "创作者工具",
+    "imageCaption": "虚构合作邮件与核对清单",
+    "imageAlt": "Creator Brief 英文示例，左侧高亮虚构邮件原句，右侧列出待核对的交付要求、时间、报价和缺失条款",
+    "description": "在本地浏览器中对照赞助邮件，逐项核对交付内容、报价和授权范围。用原文引句标记依据，找出缺失条款，比较两版清单。",
+    "english": "Review one sponsorship brief locally in your browser. Check deliverables, fees and usage rights against exact quotes, flag missing terms and compare revisions.",
+    "capabilities": [
+      "中英文界面，每份清单限一笔合作、一个来源和一组交付内容。",
+      "每项提案都要附上连续的原文引句。逐项人工核对后确认，未说明的事实保留为缺失。",
+      "比较原文、取值、引句和确认状态的变化，导出 JSON 或 Markdown 清单及对比报告。"
+    ],
+    "limits": [
+      "只用虚构或脱敏材料。浏览器本地处理，不上传。刷新前请导出，文件含原文，对比报告可含两版原文。",
+      "导入 JSON 清单后各项均回到待核对状态。引句匹配不验证语义，人工确认不代表双方达成协议。",
+      "不生成合同、不提供法律建议、不代发消息或处理付款。提示词和模板仅供手动准备草稿。"
+    ],
+    "themes": [
+      "赞助合作",
+      "证据核对",
+      "版本比较"
+    ],
+    "links": []
   }
 ]

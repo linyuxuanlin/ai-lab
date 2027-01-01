@@ -13,7 +13,11 @@ class Source(NamedTuple):
     name: str
     documentation: str
     descriptor: Optional[str]
-    mcp_transport: str
+    mcp_transport: Optional[str]
+
+
+# Pin each browser-only workflow separately from tools with a local setup.
+BROWSER_ONLY = {'creator-brief': ('09', '2027-01-01')}
 
 
 # Reviewed public routes. A repository update alone does not verify a deployment.
@@ -33,6 +37,8 @@ SOURCES = {
                               'https://photo-workbench.wiki-power.com/ai-tool.json', 'stdio'),
     'job-radar': Source('Job Radar', 'https://job-radar.wiki-power.com/guide/',
                         'https://job-radar.wiki-power.com/ai-tool.json', 'stdio'),
+    'creator-brief': Source('Creator Brief', DOMAIN + '/projects/creator-brief/',
+                            'https://creator-brief.wiki-power.com/ai-tool.json', None),
 }
 
 BROWSER = ('browser',)
@@ -122,6 +128,13 @@ GUIDES = {
          Task(LOCAL, 'Search a local job metadata snapshot and review employer evidence.', 'unknown', 'unknown',
               ('search', 'boards', 'brief')),
          Task(LOCAL, 'Refresh public employer board data.', 'public-job-boards', 'unknown', ('refresh',)))),
+    'creator-brief': Guide(
+        '仅限浏览器手动操作，无需账号。已核验描述文件仅供发现，不是 API 或 MCP。',
+        'Browser only, in Chinese or English. One source and one deliverable group. Imports reset confirmations. '
+        'Confirmation records human review only. Exports include source text. No agreement, '
+        'legal advice, outreach or payments. The prompt and template are manual references.',
+        (Task(BROWSER, 'Review one sponsorship proposal against exact quotes, check missing facts '
+              'and changes, and export a JSON or Markdown checklist or comparison.', 'no-upload', 'user-export'),)),
 }
 
 
@@ -133,6 +146,13 @@ def validate_source(project, source):
     if (project['status'] != 'live' or project['name'] != source.name or project['site'] != site
             or project['repo'] != repo or project['repository'] != 'https://github.com/' + repo):
         raise ValueError(f'Unverified catalog identity for {key}')
+    if key in BROWSER_ONLY:
+        if ((project['index'], project['launch']) != BROWSER_ONLY[key]
+                or project['image'] != key + '.webp' or project['links'] != []
+                or source.documentation != DOMAIN + href(project)
+                or source.descriptor != site + 'ai-tool.json' or source.mcp_transport is not None):
+            raise ValueError(f'Unexpected browser-only source for {key}')
+        return
     if source.descriptor != site + 'ai-tool.json':
         raise ValueError(f'Unexpected descriptor for {key}')
 
@@ -153,13 +173,18 @@ def validate_source(project, source):
 
 def validated_tasks(key, guide, descriptor):
     modes = {t.interfaces for t in guide.tasks}
-    if not guide.limitations.strip() or not {BROWSER, LOCAL} <= modes <= {BROWSER, LOCAL, MCP}:
+    if key in BROWSER_ONLY:
+        valid = (len(guide.tasks) == 1 and modes == {BROWSER}
+                 and guide.tasks[0].network == 'no-upload' and guide.tasks[0].writes == 'user-export')
+    else:
+        valid = {BROWSER, LOCAL} <= modes <= {BROWSER, LOCAL, MCP}
+    if not guide.limitations.strip() or not valid:
         raise ValueError(f'Incomplete tool guidance for {key}')
     for task in guide.tasks:
         if (not task.fit.strip()
                 or task.network not in ('none', 'no-upload', 'public-snapshot', 'public-https',
                                         'public-job-boards', 'unknown')
-                or task.writes not in ('none', 'download', 'optional-local-storage', 'new-files',
+                or task.writes not in ('none', 'download', 'user-export', 'optional-local-storage', 'new-files',
                                        'local-files', 'optional-cli-report', 'unknown')):
             raise ValueError(f'Invalid task for {key}')
         if task.mcpTools is not None:

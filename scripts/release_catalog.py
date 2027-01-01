@@ -2,7 +2,7 @@
 import json
 import re
 
-from tool_catalog import DOMAIN, SOURCES, href, validate_source
+from tool_catalog import BROWSER_ONLY, DOMAIN, SOURCES, href, validate_source
 
 # Pin the reviewed version, size, verification date and digest for each project.
 # Neither the live site nor a GitHub release counter can establish an artifact.
@@ -97,6 +97,8 @@ def build_release_catalog(projects, records):
         key = project['id']
         validate_source(project, SOURCES[key])
         artifact = artifacts.get(key)
+        if key in BROWSER_ONLY and artifact is not None:
+            raise ValueError(f'Browser-only project cannot publish an artifact for {key}')
         if artifact and artifact['repository'] != project['repository']:
             raise ValueError(f'Release repository mismatch for {key}')
         # Legacy tag links on project pages must agree with the reviewed asset.

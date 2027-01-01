@@ -2,9 +2,17 @@
 from html import escape
 from typing import NamedTuple
 
-from tool_catalog import BROWSER, LOCAL, href
+from tool_catalog import BROWSER, BROWSER_ONLY, LOCAL, href
 
 Pair = tuple[str, str]
+
+
+class BrowserStart(NamedTuple):
+    label: Pair
+    title: Pair
+    browser: Pair
+    limit: Pair
+    icon: str
 
 
 class Start(NamedTuple):
@@ -110,11 +118,18 @@ STARTS = {
         ('用离线包只读搜索固定快照。手动刷新会访问公开招聘板，CLI 写入私有安装目录，MCP 仅更新内存。',
          'Offline package search reads the bundled snapshot. Explicit refresh contacts public boards. CLI writes to the private installation, MCP updates memory only.'),
         'M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M10 12v2h4v-2'),
+    'creator-brief': BrowserStart(
+        ('合作核对', 'Deal review'), ('核对一笔赞助合作的条款', 'Review one sponsorship brief'),
+        ('在中英文清单里为提案逐项附上原文引句，核对后确认。检查缺失项和版本变化，导出 JSON 或 Markdown。',
+         'Attach exact quotes to proposed terms and confirm each after review. Check missing facts and changes, then export JSON or Markdown. Available in Chinese and English.'),
+        ('先脱敏，导出含原文。确认仅记录人工核对，不代表双方同意。无法律建议、付款或对外联络功能。',
+         'Redact first. Exports include source text. Review does not imply agreement. No legal advice, payments or outreach.'),
+        'M5 3h14v18H5z M8 9l2 2 5-5 M8 15h8 M8 18h5'),
 }
 
-# Relative to the verified product origin. The Chinese routes are also linked
-# from the products' public READMEs. Keep the stencil task off the gallery.
-ZH_ROUTES = {'inkbook': 'zh', 'job-radar': 'zh/', 'geo-inspector': 'zh', 'testtrace': 'zh'}
+# Relative to each product origin.
+ZH_ROUTES = {'inkbook': 'zh', 'job-radar': 'zh/', 'geo-inspector': 'zh', 'testtrace': 'zh',
+             'creator-brief': 'zh/'}
 BROWSER_EFFECTS = {
     'none': ('浏览器本地处理', 'Local in browser'),
     'no-upload': ('本机处理，输入不上传', 'Local, no input upload'),
@@ -140,24 +155,22 @@ def browser_link(tool):
     return f'<div class="start-link">{action}</div>'
 
 
-def task_row(tool, start, artifact):
+def local_setup(tool, start, artifact):
     key = tool['id']
-    browser, = [task for task in tool['tasks'] if task['interfaces'] == BROWSER]
-    if not any(task['interfaces'] == LOCAL and start.operation in (task['mcpTools'] or ())
-               for task in tool['tasks']):
+    if key in BROWSER_ONLY:
+        if (not isinstance(start, BrowserStart) or artifact is not None or tool['mcpTransport'] is not None
+                or len(tool['tasks']) != 1 or tool['tasks'][0]['mcpTools'] is not None):
+            raise ValueError(f'Unexpected local setup for {key}')
+        return ''
+    if (not isinstance(start, Start) or tool['mcpTransport'] != 'stdio'
+            or not any(task['interfaces'] == LOCAL and start.operation in (task['mcpTools'] or ())
+                       for task in tool['tasks'])):
         raise ValueError(f'Unverified local task for {key}')
-    effect = BROWSER_EFFECTS[browser['network']]
     package = ''
     if artifact:
         package = (f'<a href="{href(tool)}#offline">{bilingual("离线包与校验", "Archive and checksums")}'
                    f' {escape(artifact["tag"])} →</a>')
-    return f'''<article id="{key}" class="task" tabindex="-1" aria-labelledby="{key}-title">
-      <div class="task-meta"><strong lang="en">{escape(tool['name'])}</strong>{bilingual(*effect)}</div>
-      <h2 id="{key}-title">{bilingual(*start.title)}</h2>
-      <p>{bilingual(*start.browser)}</p>
-      <p class="task-limit">{bilingual(*start.limit)}</p>
-      {browser_link(tool)}
-      <details>
+    return f'''<details>
         <summary>{bilingual("本地 CLI / MCP", "Local CLI / MCP")}<span class="sr-only"> · {escape(tool['name'])}</span></summary>
         <div class="local-start">
           <p>{bilingual(*start.local)}</p>
@@ -172,7 +185,20 @@ def task_row(tool, start, artifact):
             {package}
           </div>
         </div>
-      </details>
+      </details>'''
+
+
+def task_row(tool, start, artifact):
+    key = tool['id']
+    browser, = [task for task in tool['tasks'] if task['interfaces'] == BROWSER]
+    effect = BROWSER_EFFECTS[browser['network']]
+    return f'''<article id="{key}" class="task" tabindex="-1" aria-labelledby="{key}-title">
+      <div class="task-meta"><strong lang="en">{escape(tool['name'])}</strong>{bilingual(*effect)}</div>
+      <h2 id="{key}-title">{bilingual(*start.title)}</h2>
+      <p>{bilingual(*start.browser)}</p>
+      <p class="task-limit">{bilingual(*start.limit)}</p>
+      {browser_link(tool)}
+      {local_setup(tool, start, artifact)}
       <a class="back-index" href="#tasks">{bilingual("任务", "Index")} ↑</a>
     </article>'''
 

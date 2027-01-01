@@ -54,7 +54,7 @@ class ReleaseTests(unittest.TestCase):
         for phrase in ('live site', 'integrity', 'cannot authenticate', 'permissions', 'manually'):
             self.assertIn(phrase, result['guidance'])
         tools = {tool['id']: tool for tool in result['tools']}
-        missing = {'photo-workbench', 'resale-kit'}
+        missing = {'photo-workbench', 'resale-kit', 'creator-brief'}
         self.assertEqual(tools.keys(), missing | EXPECTED.keys())
         for key, tool in tools.items():
             self.assertEqual(set(tool), {'id', 'name', 'projectPage', 'status', 'artifact'})

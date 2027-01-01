@@ -19,6 +19,7 @@ DOCS = {
     'testtrace': 'https://testtrace.wiki-power.com/guide',
     'photo-workbench': 'https://photo-workbench.wiki-power.com/guide/',
     'job-radar': 'https://job-radar.wiki-power.com/guide/',
+    'creator-brief': 'https://ai-lab.wiki-power.com/projects/creator-brief/',
 }
 
 
@@ -29,7 +30,7 @@ class CatalogTests(unittest.TestCase):
         self.tools = {t['id']: t for t in self.catalog['tools']}
 
     def test_exact_public_routes(self):
-        self.assertEqual(len(self.catalog['tools']), 8)
+        self.assertEqual(len(self.catalog['tools']), 9)
         self.assertEqual(self.tools.keys(), DOCS.keys())
         for key, tool in self.tools.items():
             pcb = key == 'pcbart-reference'
@@ -38,6 +39,12 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(tool['site'], f'https://{host}.wiki-power.com/')
             self.assertEqual(tool['repository'], f'https://github.com/linyuxuanlin/{repo}')
             self.assertEqual(tool['documentation'], DOCS[key])
+            if key == 'creator-brief':
+                self.assertEqual(tool['descriptor'], tool['site'] + 'ai-tool.json')
+                self.assertEqual(tool['descriptorStatus'], 'verified')
+                self.assertIsNone(tool['mcpTransport'])
+                self.assertNotRegex(json.dumps(tool).lower(), r'pending|download|local-cli|local-mcp')
+                continue
             self.assertEqual(tool['descriptor'], tool['site'] + 'ai-tool.json')
             self.assertEqual(tool['descriptorStatus'], 'verified')
             self.assertEqual(tool['mcpTransport'], 'stdio')
@@ -58,7 +65,8 @@ class CatalogTests(unittest.TestCase):
                                          'descriptor', 'descriptorStatus', 'mcpTransport', 'tasks', 'limitations'})
             self.assertTrue(tool['limitations'].strip())
             self.assertEqual({mode for task in tool['tasks'] for mode in task['interfaces']},
-                             {'browser', 'local-cli', 'local-mcp'})
+                             {'browser'} if tool['id'] == 'creator-brief'
+                             else {'browser', 'local-cli', 'local-mcp'})
             for task in tool['tasks']:
                 self.assertEqual(set(task), {'fit', 'interfaces', 'network', 'writes', 'mcpTools'})
                 self.assertTrue(task['fit'] and task['network'] and task['writes'])
@@ -82,6 +90,7 @@ class CatalogTests(unittest.TestCase):
             'testtrace': {'analyze_test_log', 'compare_test_runs', 'read_original_evidence'},
             'photo-workbench': {'get_recipe_limits', 'finish_batch'},
             'job-radar': {'search', 'boards', 'brief', 'refresh'},
+            'creator-brief': set(),
         }
         for key, tool in self.tools.items():
             actual = [n for task in tool['tasks'] for n in task['mcpTools'] or ()]
@@ -134,3 +143,54 @@ class CatalogTests(unittest.TestCase):
             bad = guide._replace(tasks=(browser, local._replace(**change)))
             with patch.dict(GUIDES, inkbook=bad), self.assertRaises(ValueError):
                 build_catalog(self.projects)
+
+    def test_only_reviewed_browser_workflows_can_omit_local_setup(self):
+        from task_finder import STARTS, task_row
+        key = 'creator-brief'
+        tool = self.tools[key]
+        task, = tool['tasks']
+        self.assertEqual((task['interfaces'], task['network'], task['writes'], task['mcpTools']),
+                         (('browser',), 'no-upload', 'user-export', None))
+        for change in (dict(mcp_transport='stdio'), dict(mcp_transport='http'),
+                       dict(descriptor=None), dict(descriptor=SOURCES['inkbook'].descriptor), dict(documentation=tool['site'])):
+            with patch.dict(SOURCES, {key: SOURCES[key]._replace(**change)}), self.assertRaises(ValueError):
+                build_catalog(self.projects)
+        guide = GUIDES[key]
+        browser, = guide.tasks
+        for tasks in [(browser, browser), (browser, GUIDES['inkbook'].tasks[-1]),
+                      (browser._replace(interfaces=('local-cli',)),),
+                      (browser._replace(mcpTools=('run',)),), (browser._replace(mcpTools=()),),
+                      (browser._replace(writes='download'),),
+                      (browser._replace(network='public-https'),), (browser._replace(writes='new-files'),)]:
+            with patch.dict(GUIDES, {key: guide._replace(tasks=tasks)}), self.assertRaises(ValueError):
+                build_catalog(self.projects)
+        for start, artifact in [(STARTS['inkbook'], None), (STARTS[key], {'tag': 'v1'})]:
+            with self.assertRaises(ValueError):
+                task_row(tool, start, artifact)
+        guide = GUIDES['inkbook']
+        with patch.dict(GUIDES, inkbook=guide._replace(tasks=guide.tasks[:1])), self.assertRaises(ValueError):
+            build_catalog(self.projects)
+
+    def test_browser_identity_cannot_enable_unreviewed_routes_or_publication(self):
+        from refresh import validate_projects
+        from release_catalog import build_release_catalog
+        records = json.loads((ROOT / 'data/release-evidence.json').read_text())
+        key = 'creator-brief'
+        project = next(p for p in self.projects if p['id'] == key)
+        self.assertEqual((project['index'], project['launch']), ('09', '2027-01-01'))
+        for change in [dict(site=project['site'] + 'zh/'), dict(status='pending'),
+                       dict(name='Other'), dict(index='08'), dict(launch='2026-12-29'),
+                       dict(image='../private.webp'), dict(repo='other/' + key,
+                       repository='https://github.com/other/' + key),
+                       dict(links=[dict(label='download', url=project['site'] + 'download.zip')]),
+                       dict(links=[dict(label='guide', url=project['repository'] + '#private')])]:
+            rows = [dict(p, **change) if p is project else p for p in self.projects]
+            with self.subTest(key=key, change=change):
+                with self.assertRaises(ValueError):
+                    validate_projects(rows)
+                with self.assertRaises(ValueError):
+                    build_catalog(rows)
+                with self.assertRaises(ValueError):
+                    build_release_catalog(rows, records)
+        with self.assertRaises(ValueError):
+            build_release_catalog(self.projects, records + [dict(records[0], id=key, repo=key)])

@@ -3,7 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require(process.env.PW_PATH || 'playwright');
-const base = new URL(process.argv[2] || 'http://127.0.0.1:18770/');
+const local = require('./browser_local.cjs');
+const offline = process.argv[2] === '--offline';
+const base = new URL(offline ? local.origin : process.argv[2] || 'http://127.0.0.1:18770/');
 const out = path.resolve(process.env.SCREENSHOT_DIR || 'screenshots');
 fs.mkdirSync(out, {recursive: true});
 
@@ -11,7 +13,7 @@ async function check(page) {
   const requests = [];
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.origin === base.origin) return route.fallback();
+    if (url.origin === base.origin) return offline ? local.serve(route) : route.fallback();
     requests.push(url.href);
     return route.fulfill({status: 204});
   });
@@ -33,10 +35,17 @@ async function check(page) {
     });
     assert.deepEqual(failures, []);
   }
-  const catalog = await (await fetch(new URL('tool-catalog.json', base))).json();
-  const releases = await (await fetch(new URL('release-catalog.json', base))).json();
-  const chinese = {'inkbook': 'zh', 'job-radar': 'zh/', 'geo-inspector': 'zh', testtrace: 'zh'};
+  async function read(name) {
+    const url = new URL(name, base);
+    return offline ? JSON.parse(local.read(url)) : (await fetch(url)).json();
+  }
+  const catalog = await read('tool-catalog.json');
+  const releases = await read('release-catalog.json');
+  const browserOnly = new Set(['creator-brief']);
+  assert.equal(catalog.tools.length, 9);
+  const chinese = {'inkbook': 'zh', 'job-radar': 'zh/', 'geo-inspector': 'zh', testtrace: 'zh', 'creator-brief': 'zh/'};
   for (const width of [1440, 768, 390, 320]) {
+    let intercepted = 0;
     await page.setViewportSize({width, height: 900});
     await page.goto(base.href);
     const entry = page.locator('.intro a[href="/tools/"]');
@@ -66,17 +75,27 @@ async function check(page) {
         assert.ok(await task.evaluate(n => n === document.activeElement));
         await page.keyboard.press('Tab');
         const suffix = id === 'pcbart-reference' ? 'stencilpro/' : language === 'zh' && chinese[id] || '';
-        await outbound(task.locator('.start-link a:focus-visible'), tool.site + suffix);
+        const action = task.locator('.start-link a:focus-visible');
+        await outbound(action, tool.site + suffix);
+        intercepted++;
         await page.keyboard.press('Tab');
-        const summary = task.locator('summary');
-        assert.ok(await summary.evaluate(n => n === document.activeElement));
-        await summary.press('Space');
-        assert.ok(await task.locator('.local-start').isVisible());
-        await geometry();
-        await outbound(task.locator('details a').first(), tool.documentation);
-        await summary.press('Enter');
-        assert.ok(await task.locator('.local-start').isHidden());
-        await page.keyboard.press('Tab');
+        if (browserOnly.has(id)) {
+          assert.equal(tool.mcpTransport, null);
+          assert.equal(await task.locator('details, summary, code').count(), 0);
+          assert.doesNotMatch(await task.innerText(), /CLI|MCP/);
+          assert.match(await task.innerText(), /不上传|no input upload/);
+        } else {
+          const summary = task.locator('summary');
+          assert.ok(await summary.evaluate(n => n === document.activeElement));
+          await summary.press('Space');
+          assert.ok(await task.locator('.local-start').isVisible());
+          await geometry();
+          await outbound(task.locator('details a').first(), tool.documentation);
+          await summary.press('Enter');
+          assert.ok(await task.locator('.local-start').isHidden());
+          await page.keyboard.press('Tab');
+          intercepted++;
+        }
         assert.ok(await task.locator('.back-index:focus-visible').count());
         await page.keyboard.press('Enter');
         await page.waitForURL('**/tools/#tasks');
@@ -97,6 +116,7 @@ async function check(page) {
       assert.equal(await page.locator('#offline .digest code').textContent(), artifact.sha256);
       await page.goBack();
     }
+    assert.equal(intercepted, 34);
     for (const link of await page.locator('header a, footer a').all()) {
       const url = new URL(await link.getAttribute('href'), base);
       await link.click();
@@ -105,12 +125,12 @@ async function check(page) {
       await page.goBack();
     }
     assert.deepEqual(requests, []);
-    console.log('PASS', width, 'px, no JS, bilingual tasks, keyboard, 32 intercepted links and release handoffs');
+    console.log('PASS', width, 'px, no JS, bilingual tasks, keyboard,', intercepted, 'intercepted links and release handoffs');
   }
 }
 
 (async () => {
-  const browser = await chromium.launch({args: ['--single-process', '--in-process-gpu', '--no-zygote']});
+  const browser = await chromium.launch(offline ? local.launch : {args: ['--single-process', '--in-process-gpu', '--no-zygote']});
   try {
     const page = await browser.newPage({javaScriptEnabled: false, reducedMotion: 'reduce'});
     page.setDefaultTimeout(5000);

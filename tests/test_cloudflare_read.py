@@ -204,7 +204,8 @@ class CollectorTests(unittest.TestCase):
         hosts = collector_hosts(self.root, False)
         expected = {urlsplit(p['site']).hostname for p in projects}
         self.assertEqual(set(hosts), expected | {'ai-lab.wiki-power.com', 'opportunity.wiki-power.com'})
-        self.assertEqual(len(hosts), 10)
+        self.assertEqual(len(hosts), 11)
+        self.assertIn('creator-brief.wiki-power.com', hosts)
         self.assertTrue(set(hosts).isdisjoint(collector_hosts(self.root, True)))
         unknown = dict(projects[-1], id='unknown')
         bad_lists = [[], projects[:-1], projects + [unknown], projects[:-1] + [unknown],
@@ -287,7 +288,7 @@ class CollectorTests(unittest.TestCase):
                         result = json.loads(path.read_text())
                         hosts = set(result['hosts'])
                         self.assertIn(host, hosts)
-                        self.assertEqual(len(hosts), 11 if legacy else 10)
+                        self.assertEqual(len(hosts), 11)
                         if legacy:
                             self.assertEqual(hosts, site_hosts(self.root))
                         expected = unavailable(kind, hosts, at)

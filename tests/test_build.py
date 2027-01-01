@@ -104,6 +104,7 @@ class BuildTests(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(f'id="{url.fragment}"', target.read_text())
         for p in data['projects']:
+            self.assertEqual(p['status'], 'live')
             self.assertIn(f'href="{p["site"]}"', home)
             self.assertIn(f'href="{p["repository"]}"', home)
         archive = data['directories'][0]
@@ -154,7 +155,7 @@ class BuildTests(unittest.TestCase):
         rows = re.findall(r'<article id="([^"]+)"(.*?)</article>', page, re.S)
         self.assertCountEqual([key for key, row in rows], [t['id'] for t in catalog['tools']])
         routes = {'inkbook': ['', 'zh'], 'pcbart-reference': ['stencilpro/'], 'geo-inspector': ['', 'zh'],
-                  'testtrace': ['', 'zh'], 'job-radar': ['', 'zh/']}
+                  'testtrace': ['', 'zh'], 'job-radar': ['', 'zh/'], 'creator-brief': ['', 'zh/']}
         examples = {
             'inkbook': ('inkbook paper.pdf paper.epub', 'inkbook-mcp', 'convert_pdf_to_epub'),
             'photo-workbench': ('node bin/cli.mjs batch "$OUT" "$PWD/public/demo/recipe.json" "$PWD/public/demo/scene-1.jpg"', 'node "/absolute/path/to/photo-workbench/bin/mcp.mjs"', 'finish_batch'),
@@ -171,6 +172,12 @@ class BuildTests(unittest.TestCase):
             row = dict(rows)[key]
             self.assertEqual(page.count(f'href="#{key}"'), 1)
             self.assertIn(t['name'], row)
+            if key == 'creator-brief':
+                self.assertNotRegex(row, r'<details|<code|MCP|CLI')
+                self.assertIn('no input upload', row)
+                expected = [t['site'] + path for path in routes[key]]
+                self.assertCountEqual(re.findall(r'href="([^"]+)"', row), expected + ['#tasks'])
+                continue
             self.assertIn('<details>', row)
             self.assertIn('MCP · stdio', row)
             self.assertIn('<h2', row)
@@ -194,6 +201,7 @@ class BuildTests(unittest.TestCase):
             'testtrace': ['uncompressed STDF V4', 'root cause'],
             'geo-inspector': ['--html', '--live', 'cannot establish indexing'],
             'job-radar': ['expire', 'MCP updates memory only'],
+            'creator-brief': ['exact quotes', 'missing facts', 'JSON or Markdown', '人工核对'],
         }.items():
             for phrase in evidence:
                 self.assertIn(phrase, dict(rows)[key])
@@ -220,7 +228,7 @@ class BuildTests(unittest.TestCase):
         release_link = 'href="/release-catalog.json" type="application/json"'
         self.assertIn(release_link, home.split('id="experiments"')[1].split('class="projects"')[0])
         entries = json.loads(releases)['tools']
-        self.assertEqual([t['id'] for t in entries], ['job-radar', 'photo-workbench', 'testtrace', 'geo-inspector',
+        self.assertEqual([t['id'] for t in entries], ['creator-brief', 'job-radar', 'photo-workbench', 'testtrace', 'geo-inspector',
                                                        'resale-kit', 'cyberegg', 'pcbart-reference', 'inkbook'])
         artifacts = {t['id']: t['artifact'] for t in entries}
         for tool in catalog['tools']:
@@ -249,6 +257,9 @@ class BuildTests(unittest.TestCase):
                 self.assertNotIn(f'href="{route}#offline"', home)
             for key in ('site', 'repository', 'documentation', 'descriptor'):
                 url = tool[key]
+                if tool['id'] == 'creator-brief' and key == 'documentation':
+                    self.assertEqual(url, tool['projectPage'])
+                    continue
                 if url is None:
                     self.assertNotIn('ai-tool.json', page)
                     self.assertIn('暂无已核验的工具描述文件', page)
@@ -449,7 +460,7 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn('机会库', table)
             self.assertNotIn('AI Lab', table)
         hosts = [urlsplit(p['site']).hostname for p in data['projects']]
-        rows = [data['traffic']['hosts'][h] for h in hosts if data['traffic']['hosts'][h]['status']=='observed']
+        rows = [data['traffic']['hosts'][h] for h in hosts if data['traffic']['hosts'].get(h, {}).get('status')=='observed']
         if rows:
             prefix = '≈' if any(r.get('sampleIntervalMax', 1)>1 for r in rows) else ''
             for label,key in [('访问次数','visits'),('页面浏览','pageviews')]:
@@ -457,6 +468,11 @@ class BuildTests(unittest.TestCase):
         for project,host in zip(data['projects'],hosts):
             detail = (self.public/f'projects/{project["id"]}/index.html').read_text()
             self.assertNotIn('Cloudflare Web Analytics 的 Visits', detail)
+            if host not in data['traffic']['hosts']:
+                self.assertIn('colspan="4">不可用', detail)
+            if host not in edge['hosts']:
+                self.assertIn('colspan="2">不可用', detail)
+                continue
             row = edge['hosts'][host]
             if row['status']=='observed':
                 prefix = '≈' if row['sampleIntervalMax']>1 else ''
@@ -620,19 +636,21 @@ class BuildTests(unittest.TestCase):
     def test_search_scope_changes_only_with_report(self):
         path = self.root/'data/search.json'
         data = json.loads(path.read_text())
+        # Replay the historical nine-host report independently of later attempts.
+        data['observations'] = data['observations'][:3]
         obs = data['observations'][-1]
         host = 'job-radar.wiki-power.com'
         obs['scope'] = [h for h in obs['scope'] if h!=host]
         path.write_text(json.dumps(data))
         home = self.build()
-        self.assertIn('未含 Job Radar',home)
-        self.assertIn('现有 Google 组合报告覆盖 7 个新实验域名和 AI Lab，不含历史应用。',home)
+        self.assertIn('未含 Creator Brief、Job Radar',home)
+        self.assertIn('最近一次有数据的 Google 组合报告覆盖 7 个新实验域名和 AI Lab，不含历史应用。',home)
         for report in obs['reports']:
             for key in ('startDate','endDate'):
                 self.assertIn(f'<time datetime="{report[key]}">',home)
         obs['scope'].append(host)
         path.write_text(json.dumps(data))
-        self.assertNotIn('未含 Job Radar',self.build())
+        self.assertIn('未含 Creator Brief。</p>',self.build())
 
     def assert_rejected_before_output(self, path, raw):
         original = path.read_bytes()
@@ -696,7 +714,8 @@ class BuildTests(unittest.TestCase):
         reports.extend(dict(report, publicPageRows=[bad]) for bad in pages)
         observations = [dict(obs, visitorId='synthetic'), dict(obs, reportLag=extra), dict(obs, collection=[extra]),
                         dict(obs, scope=[HOST, HOST]), dict(obs, scope=[extra]), dict(obs, scope=['example.org']),
-                        dict(obs, reports={}), dict(obs, reports=[report, report])]
+                        dict(obs, reports={}), dict(obs, reports=[report, report]),
+                        dict(obs, reports=[]), dict(obs, status='unavailable')]
         observations.extend(dict(obs, reports=[bad]) for bad in reports)
         cases = [dict(search, privateNote='synthetic'), dict(search, schemaVersion=True),
                  dict(search, observations={}), dict(search, source=extra)]
@@ -792,7 +811,11 @@ class BuildTests(unittest.TestCase):
             (self.root / f'data/legacy-{file}.json').write_text(json.dumps(failed))
         home = self.build()
         archive = home.split('id="legacy"', 1)[1].split('</section>', 1)[0]
-        self.assertIn('现有 Google 组合报告覆盖 8 个新实验域名和 AI Lab，不含历史应用。', archive)
+        search = json.loads((self.root / 'data/search.json').read_text())
+        latest = next(o for o in reversed(search['observations']) if o['status'] == 'reported')
+        self.assertIn('ai-lab.wiki-power.com', latest['scope'])
+        count = len(latest['scope']) - 1
+        self.assertIn(f'最近一次有数据的 Google 组合报告覆盖 {count} 个新实验域名和 AI Lab，不含历史应用。', archive)
         self.assertNotIn('34567', archive)
         self.assertNotIn('98765', archive)
         self.assertEqual(archive.count('上次成功'), 2)
@@ -818,3 +841,46 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(archive.count('24h Edge 暂无观测'), 1)
         self.assertEqual(archive.count('24h Edge 未知'), 9)
         self.assertEqual(archive.count('RUM 不可用'), 11)
+
+    def test_expanded_scope_has_no_measurements(self):
+        path = self.root / 'data/search.json'
+        search = json.loads(path.read_text())
+        host = 'creator-brief.wiki-power.com'
+        first = next(i for i, o in enumerate(search['observations']) if host in o['scope'])
+        search['observations'] = search['observations'][:first + 1]
+        path.write_text(json.dumps(search))
+        home = self.build()
+        data = json.loads((self.public / 'data.json').read_text())
+        *history, attempt = data['search']['observations']
+        self.assertEqual([len(o['scope']) for o in history[:4]], [8, 9, 9, 9])
+        self.assertTrue(all(host not in o['scope'] for o in history))
+        self.assertEqual((attempt['status'], attempt['reports']), ('unavailable', []))
+        self.assertEqual(set(attempt['scope']), {urlsplit(p['site']).hostname for p in data['projects']}
+                         | {'ai-lab.wiki-power.com'})
+        self.assertIn('拟统计范围共 10 个域名，含 9 款工具和 AI Lab', home)
+        self.assertIn('最近一次有数据的 Google 组合报告覆盖 8 个新实验域名', home)
+        self.assertNotIn('class="compact search-report"', home)
+        self.assertEqual(len(data['legacyProjects']), 15)
+        self.assertEqual(data['directories'], self.directories)
+
+    def test_new_browser_project_before_first_refresh(self):
+        row = self.metrics['projects']['creator-brief']
+        row.update(latestAttempt=dict(status='unavailable', observedAt=None, reason='Awaiting first refresh'),
+                   observations=[])
+        for kind, name in FILES.items():
+            (self.root / f'data/{name}.json').write_text(json.dumps(success(kind)))
+        home = self.build()
+        self.assertIn('8 / 9 个仓库', home)
+        self.assertIn('1 个仓库待首次采集，合计不可用', home)
+        self.assertIn('Stars 合计</dt><dd>不可用', home)
+        detail = (self.public / 'projects/creator-brief/index.html').read_text()
+        self.assertIn('待首次采集', detail)
+        self.assertIn('当前指标不可用', detail)
+        self.assertIn('colspan="4">不可用', detail)
+        self.assertIn('colspan="2">不可用', detail)
+        self.assertIn('src="/assets/creator-brief.webp"', detail)
+        self.assertNotRegex(detail, r'读取失败|待核验|/releases/|本地 CLI|安装 MCP|下载')
+        data = json.loads((self.public / 'data.json').read_text())
+        self.assertEqual(data['metrics'], self.metrics)
+        self.assertEqual(data['projects'][0]['index'], '09')
+        self.assertEqual(data['projects'][0]['id'], 'creator-brief')
