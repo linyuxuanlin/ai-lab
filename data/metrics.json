@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "lastAttemptAt": "2027-01-01T14:54:21Z",
+  "lastAttemptAt": "2027-01-01T15:54:18Z",
   "timeZone": "Asia/Shanghai",
   "projects": {
     "inkbook": {
       "source": "https://api.github.com/repos/linyuxuanlin/inkbook",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2027-01-01T14:53:54Z"
+        "observedAt": "2027-01-01T15:53:42Z"
       },
       "observations": [
         {
@@ -45,7 +45,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2027-01-01T14:53:54Z",
+          "observedAt": "2027-01-01T15:53:42Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -66,7 +66,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/pcbart-reference",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2027-01-01T14:53:57Z"
+        "observedAt": "2027-01-01T15:53:47Z"
       },
       "observations": [
         {
@@ -104,7 +104,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2027-01-01T14:53:57Z",
+          "observedAt": "2027-01-01T15:53:47Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -125,7 +125,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/cyberegg-directory",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2027-01-01T14:54:04Z"
+        "observedAt": "2027-01-01T15:53:50Z"
       },
       "observations": [
         {
@@ -163,7 +163,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2027-01-01T14:54:04Z",
+          "observedAt": "2027-01-01T15:53:50Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -184,7 +184,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/resale-kit",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2027-01-01T14:54:06Z"
+        "observedAt": "2027-01-01T15:53:56Z"
       },
       "observations": [
         {
@@ -222,7 +222,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2027-01-01T14:54:06Z",
+          "observedAt": "2027-01-01T15:53:56Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -243,7 +243,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/geo-inspector",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2027-01-01T14:54:09Z"
+        "observedAt": "2027-01-01T15:53:59Z"
       },
       "observations": [
         {
@@ -281,7 +281,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2027-01-01T14:54:09Z",
+          "observedAt": "2027-01-01T15:53:59Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -302,7 +302,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/testtrace",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2027-01-01T14:54:12Z"
+        "observedAt": "2027-01-01T15:54:06Z"
       },
       "observations": [
         {
@@ -340,7 +340,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2027-01-01T14:54:12Z",
+          "observedAt": "2027-01-01T15:54:06Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -361,7 +361,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/photo-workbench",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2027-01-01T14:54:16Z"
+        "observedAt": "2027-01-01T15:54:10Z"
       },
       "observations": [
         {
@@ -399,7 +399,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2027-01-01T14:54:16Z",
+          "observedAt": "2027-01-01T15:54:10Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -420,7 +420,7 @@
       "source": "https://api.github.com/repos/linyuxuanlin/job-radar",
       "latestAttempt": {
         "status": "ok",
-        "observedAt": "2027-01-01T14:54:21Z"
+        "observedAt": "2027-01-01T15:54:14Z"
       },
       "observations": [
         {
@@ -458,7 +458,7 @@
         },
         {
           "date": "2027-01-01",
-          "observedAt": "2027-01-01T14:54:21Z",
+          "observedAt": "2027-01-01T15:54:14Z",
           "stars": 0,
           "forks": 0,
           "openIssuesAndPullRequests": 0,
@@ -478,11 +478,22 @@
     "creator-brief": {
       "source": "https://api.github.com/repos/linyuxuanlin/creator-brief",
       "latestAttempt": {
-        "status": "unavailable",
-        "observedAt": null,
-        "reason": "Awaiting first refresh"
+        "status": "ok",
+        "observedAt": "2027-01-01T15:54:18Z"
       },
-      "observations": [],
+      "observations": [
+        {
+          "date": "2027-01-01",
+          "observedAt": "2027-01-01T15:54:18Z",
+          "stars": 0,
+          "forks": 0,
+          "openIssuesAndPullRequests": 0,
+          "watchers": 0,
+          "releases": 0,
+          "repoCreatedAt": "2027-01-01T14:56:36Z",
+          "pushedAt": "2027-01-01T14:56:43Z"
+        }
+      ],
       "adoption": {
         "status": "not-collected",
         "visits": null,
