@@ -3,9 +3,9 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2027-01-01T01:54:54Z",
-  "windowStart": "2026-12-31T01:54:00Z",
-  "windowEnd": "2027-01-01T01:54:00Z",
+  "observedAt": "2027-01-01T02:55:09Z",
+  "windowStart": "2026-12-31T02:55:00Z",
+  "windowEnd": "2027-01-01T02:55:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
@@ -21,9 +21,9 @@
     },
     "flashapi.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 135,
-      "edgeVisits": 128,
-      "sampleIntervalMax": 1.0384615384615385
+      "htmlResponses": 154,
+      "edgeVisits": 147,
+      "sampleIntervalMax": 1.0335570469798658
     },
     "gallery.wiki-power.com": {
       "status": "observed",
@@ -39,9 +39,9 @@
     },
     "sparklog.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 67,
-      "edgeVisits": 44,
-      "sampleIntervalMax": 1.0307692307692307
+      "htmlResponses": 69,
+      "edgeVisits": 46,
+      "sampleIntervalMax": 1.0298507462686568
     },
     "time.wiki-power.com": {
       "status": "observed",
@@ -57,8 +57,8 @@
     },
     "trends.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 6,
-      "edgeVisits": 6,
+      "htmlResponses": 9,
+      "edgeVisits": 9,
       "sampleIntervalMax": 1
     },
     "viewer.wiki-power.com": {
@@ -69,8 +69,8 @@
     },
     "zhifou.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 11,
-      "edgeVisits": 11,
+      "htmlResponses": 12,
+      "edgeVisits": 12,
       "sampleIntervalMax": 1
     }
   }
