@@ -4,9 +4,9 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2027-01-01T10:55:08Z",
+  "observedAt": "2027-01-01T11:55:28Z",
   "windowStart": "2026-12-25T00:00:00Z",
-  "windowEnd": "2027-01-01T10:54:00Z",
+  "windowEnd": "2027-01-01T11:55:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
@@ -70,10 +70,10 @@
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "pageviews": 65,
-      "visits": 36,
+      "pageviews": 66,
+      "visits": 37,
       "referrals": {
-        "direct": 32,
+        "direct": 33,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -101,12 +101,12 @@
         },
         {
           "date": "2027-01-01",
-          "pageviews": 30,
-          "visits": 21,
-          "sampleIntervalMax": 1.8181818181818181
+          "pageviews": 31,
+          "visits": 22,
+          "sampleIntervalMax": 1.75
         }
       ],
-      "sampleIntervalMax": 1.8181818181818181,
+      "sampleIntervalMax": 1.75,
       "history": [
         {
           "date": "2026-12-29",

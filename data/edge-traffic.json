@@ -3,9 +3,9 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2027-01-01T10:55:17Z",
-  "windowStart": "2026-12-31T10:55:00Z",
-  "windowEnd": "2027-01-01T10:55:00Z",
+  "observedAt": "2027-01-01T11:55:36Z",
+  "windowStart": "2026-12-31T11:55:00Z",
+  "windowEnd": "2027-01-01T11:55:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
@@ -15,8 +15,8 @@
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 116,
-      "edgeVisits": 110,
+      "htmlResponses": 118,
+      "edgeVisits": 112,
       "sampleIntervalMax": 1
     },
     "geo-inspector.wiki-power.com": {
@@ -33,38 +33,38 @@
     },
     "job-radar.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 29,
-      "edgeVisits": 29,
+      "htmlResponses": 28,
+      "edgeVisits": 28,
       "sampleIntervalMax": 1
     },
     "opportunity.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 13,
-      "edgeVisits": 13,
+      "htmlResponses": 12,
+      "edgeVisits": 12,
       "sampleIntervalMax": 1
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 109,
-      "edgeVisits": 98,
-      "sampleIntervalMax": 1.0092592592592593
+      "htmlResponses": 112,
+      "edgeVisits": 99,
+      "sampleIntervalMax": 1.009009009009009
     },
     "photo-workbench.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 20,
-      "edgeVisits": 20,
+      "htmlResponses": 19,
+      "edgeVisits": 19,
       "sampleIntervalMax": 1
     },
     "resale-kit.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 16,
-      "edgeVisits": 16,
+      "htmlResponses": 15,
+      "edgeVisits": 15,
       "sampleIntervalMax": 1
     },
     "testtrace.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 25,
-      "edgeVisits": 25,
+      "htmlResponses": 27,
+      "edgeVisits": 27,
       "sampleIntervalMax": 1
     }
   }
