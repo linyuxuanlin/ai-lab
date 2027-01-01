@@ -4,21 +4,21 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2027-01-01T07:55:16Z",
+  "observedAt": "2027-01-01T08:55:13Z",
   "windowStart": "2026-12-25T00:00:00Z",
-  "windowEnd": "2027-01-01T07:54:00Z",
+  "windowEnd": "2027-01-01T08:54:00Z",
   "hosts": {
     "ai-lab.wiki-power.com": {
       "status": "observed",
-      "pageviews": 42,
-      "visits": 29,
+      "pageviews": 43,
+      "visits": 30,
       "referrals": {
         "direct": 29,
         "search": 0,
         "ai": 0,
         "social": 0,
         "internal": 0,
-        "other": 0
+        "other": 1
       },
       "daily": [
         {
@@ -36,6 +36,12 @@
         {
           "date": "2026-12-31",
           "pageviews": 8,
+          "visits": 1,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2027-01-01",
+          "pageviews": 1,
           "visits": 1,
           "sampleIntervalMax": 1
         }
@@ -64,14 +70,14 @@
     },
     "cyberegg.wiki-power.com": {
       "status": "observed",
-      "pageviews": 35,
-      "visits": 15,
+      "pageviews": 44,
+      "visits": 16,
       "referrals": {
         "direct": 12,
         "search": 0,
         "ai": 0,
         "social": 0,
-        "internal": 3,
+        "internal": 4,
         "other": 0
       },
       "daily": [
@@ -91,6 +97,12 @@
           "date": "2026-12-31",
           "pageviews": 3,
           "visits": 3,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2027-01-01",
+          "pageviews": 9,
+          "visits": 1,
           "sampleIntervalMax": 1
         }
       ],
@@ -258,10 +270,10 @@
     },
     "pcbart.wiki-power.com": {
       "status": "observed",
-      "pageviews": 19,
-      "visits": 10,
+      "pageviews": 24,
+      "visits": 15,
       "referrals": {
-        "direct": 8,
+        "direct": 13,
         "search": 0,
         "ai": 0,
         "social": 0,
@@ -279,6 +291,12 @@
           "date": "2026-12-30",
           "pageviews": 1,
           "visits": 1,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2027-01-01",
+          "pageviews": 5,
+          "visits": 5,
           "sampleIntervalMax": 1
         }
       ],
