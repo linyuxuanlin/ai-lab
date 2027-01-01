@@ -589,3 +589,90 @@ summary:focus-visible { outline: 2px solid; outline-offset: 2px }
   .task-meta { font-size: 13px }
   .task-meta span::before { content: none }
 }
+
+/* Home language links and the English directory */
+.switch { font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px }
+@media (max-width: 480px) {
+  .nav nav:has(.switch[lang=en]) { gap: clamp(6px, 10vw - 26px, 12px); white-space: nowrap }
+  .switch[lang=en] { text-transform: uppercase }
+  .switch[lang=en] span { display: none }
+}
+html[lang=en] .brand svg { background: var(--yellow); border-radius: 6px; padding: 2px }
+.discover-intro { display: flex; align-items: center; gap: 12px var(--gap); justify-content: space-between; padding: clamp(26px,3vw,44px) 0 }
+.discover-intro h1 { font-size: clamp(54px,6.4vw,88px) }
+.discover-intro h1::after { content: ""; display: inline-block; width: .14em; height: .14em; margin-left: .065em; background: var(--yellow) }
+.discover-intro p { max-width: 42ch; color: var(--body); font-size: 17px; line-height: 1.55 }
+.filters { display: none }
+@supports selector(:has(*)) {
+  .filters, .filters [role=radiogroup], .filters label { display: flex; align-items: center; gap: 8px }
+  .filters { border-block: 1px solid var(--border); padding: 12px 0; justify-content: space-between; margin-bottom: 26px; font-size: 14px }
+  .filters label { min-height: 44px; cursor: pointer; font-weight: 500 }
+  .filters [role=radiogroup] label { position: relative; padding: 0 16px; border-radius: 30px }
+  .filters [type=radio] { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer }
+  .filters [type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); cursor: pointer }
+  .filters label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px }
+  .filters [role=radiogroup] label:hover { background: var(--well) }
+  .filters [role=radiogroup] label:has(:checked) { color: white; background: var(--ink) }
+  .filters span { font: 13px var(--mono); opacity: .8 }
+  .filters .english-count, .filters:has(#english-only:checked) .all-count,
+  .filters:has(#english-only:checked) ~ .launches .launch:has([hreflang="zh-CN"].primary),
+  .filters:has([value=create]:checked) ~ .launches .launch:not([data-group=create]),
+  .filters:has([value=research]:checked) ~ .launches .launch:not([data-group=research]),
+  .filters:has([value=build]:checked) ~ .launches .launch:not([data-group=build]) { display: none }
+  .filters:has(#english-only:checked) .english-count { display: inline }
+}
+.launches { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 42px 26px }
+.launch { display: flex; flex-direction: column }
+.capture { position: relative; aspect-ratio: 1.55; background: var(--well); border-radius: 14px; cursor: zoom-in }
+.capture img { position: absolute; inset: 0; margin: auto; width: 92%; max-height: 88%; height: auto; object-fit: cover; object-position: top; box-shadow: 0 3px 12px #211d151a; border-radius: 4px }
+.capture:hover { outline: 2px solid var(--border) }
+[data-group=create] .capture { background: #f0e5d5 }
+[data-group=research] .capture { background: #e0e9e4 }
+[data-group=build] .capture { background: #e1e6ec }
+.launch-meta { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted) }
+.launch-meta > :first-child { font-family: var(--mono) }
+.launch h2 { margin: 4px 0 8px; letter-spacing: -.025em; font-size: 30px }
+.launch p, .archive-links p { color: var(--body); font-size: 15px; line-height: 1.55; margin-bottom: 16px }
+.launch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: auto }
+.launch-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; white-space: nowrap }
+.launch-actions .primary { font-size: 14px; padding-inline: 15px; margin-right: auto }
+html[lang=en] #growth { margin-top: 54px; overflow-wrap: anywhere }
+html[lang=en] #growth h3 { font: 400 25px/1.35 var(--serif) }
+html[lang=en] #growth .quiet { margin-top: 10px; font-size: 14px }
+html[lang=en] .score dd { font-size: clamp(22px,2.3vw,34px) }
+html[lang=en] .score > div { grid-column: auto }
+html[lang=en] .score > div:nth-child(n+4) dd { font-size: 20px; margin-top: 10px }
+.archive-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 4px }
+.archive-links h3 { font-size: 17px; margin-bottom: 4px }
+@media (max-width: 1120px) {
+  .launches { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  html[lang=en] .score > div { padding-inline: 12px }
+}
+@media (max-width: 900px) {
+  .discover-intro p { font-size: 16px; max-width: 38ch }
+  .filters [role=radiogroup] label { padding-inline: 10px }
+  .launch-actions { column-gap: 10px }
+  html[lang=en] .score > div:nth-child(n+4) dd { font-size: 16px }
+  html[lang=en] .ledger tbody tr { grid-template-columns: repeat(2,1fr) }
+  html[lang=en] .ledger tbody td { grid-column: auto; text-align: left }
+}
+@media (max-width: 700px) {
+  .launches, .archive-links { grid-template-columns: minmax(0,1fr); row-gap: 22px }
+  .discover-intro, .filters { flex-direction: column; align-items: flex-start }
+  .discover-intro { padding: 24px 0 18px }
+  .filters { gap: 4px; margin-bottom: 18px; padding: 10px 0 4px }
+  .filters [role=radiogroup] { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: 4px }
+  .filters [role=radiogroup] label { justify-content: center; background: var(--well); padding-inline: 2px }
+  .launch h2 { font-size: 28px }
+  html[lang=en] .score, html[lang=en] .repo-totals { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 12px; text-align: left }
+  html[lang=en] #growth dl > div { grid-column: auto; border: 0; padding: 0 10px }
+  html[lang=en] #growth dl > div:first-child { grid-column: 1/-1 }
+  html[lang=en] #growth dl dd { margin-top: 3px }
+  html[lang=en] .search-report th { white-space: normal }
+  html[lang=en] .search-report time { display: block }
+}
+@media (max-width: 380px) {
+  .launch-actions { column-gap: 9px }
+  .launch-actions .primary { padding-inline: 10px; font-size: 13px }
+  html[lang=en] .search-report :is(td,th) { font-size: 12px; padding-inline: 2px }
+}

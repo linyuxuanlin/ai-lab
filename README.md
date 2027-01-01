@@ -22,6 +22,8 @@ Keep unapproved products out of the registry and assets. Before publication, con
 
 ## Tool discovery
 
+The Chinese home at `/` and English home at `/en/` share the launch order and public observations. Review each linked workspace before updating `scripts/english_home.py`. The language label describes what opens at the registered URL. A translated README or bilingual output alone does not establish an English interface. The task and language filters use CSS. Browsers without `:has()` still show the complete list.
+
 The home page links to `/tools/`, a static task index for the experiments. Choose a task to jump to its supported inputs, limits and browser action. The language radios and local CLI/MCP disclosures work without JavaScript. The switch changes the finder text and selects documented Chinese workspaces where available. External sites have their own language support.
 
 Maintain the handoffs in `scripts/task_finder.py` against each public repository README and the reviewed catalog. Confirm product routes before publishing. Each entry covers one workflow. Examples assume manual setup per the linked documentation, with installed commands on PATH or a prepared source checkout. No commands are executed. Only verified packages get a link to the existing checksum section.
@@ -46,6 +48,7 @@ After independently checking public assets, update `data/release-evidence.json`,
 Pass `--offline` in place of the loopback URL to run the smoke and finder checks against generated files using Playwright routing. The release check always runs offline.
 ```
 PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node scripts/browser-smoke.cjs http://127.0.0.1:18770/
+PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node tests/browser_english.cjs
 PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node tests/browser_releases.cjs
 PW_PATH=$HOME/.npm/_npx/e41f203b7505f1fb/node_modules/playwright node tests/browser_finder.cjs http://127.0.0.1:18770/
 ```

@@ -8,7 +8,7 @@ try {
 let count=0, isolatedBeaconMessages=0;
 const data=offline ? JSON.parse(local.read(new URL('data.json',base))) : await(await fetch(new URL('data.json',base))).json();
 assert.ok(data.projects.length>0);assert.ok(data.directories.length>0);
-const pages=[['home',''],['tools','tools/'],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['method','methodology/']];
+const pages=[['home',''],['en','en/'],['tools','tools/'],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['method','methodology/']];
 const context=await browser.newContext({deviceScaleFactor:1});
 for(const w of [1440,768,390,320]){
  const page=await context.newPage();await page.setViewportSize({width:w,height:900});

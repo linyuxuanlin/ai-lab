@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from refresh import load_metrics, SH
 from build_inputs import load_projects, load_directories, load_search
 from task_finder import finder
+from english_home import archive, discovery
 from tool_catalog import BROWSER_ONLY, DOMAIN, GUIDES, build_catalog, href
 from release_catalog import build_release_catalog, load_release_evidence
 from legacy_catalog import load_legacy, repo_projects
@@ -94,14 +95,14 @@ def last_success(p):
     o=current(p)
     return '上次成功 '+stamp(o['observedAt']) if o else '暂无成功观测'
 def date_label(date):return date.replace('-','.')
-def delta(p,k,days):
+def delta(p,k,days,english=False):
     hist=metrics['projects'][p['id']]['observations']
-    if not hist or status(p)!='ok':return '不可用'
+    if not hist or status(p)!='ok':return 'Unavailable' if english else '不可用'
     last=hist[-1]; target=datetime.fromisoformat(last['date'])-timedelta(days=days)
     # Exact interval only: do not substitute incomparable shorter periods.
     prior=next((o for o in hist if o['date']==target.date().isoformat()),None)
     if not prior:
-        return '基线不足'
+        return 'No baseline' if english else '基线不足'
     change=last[k]-prior[k]
     return f"{change:+d}" if change else '0'
 def project_links(p):
@@ -153,17 +154,30 @@ def icon():
     return '''<svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26"><path fill="currentColor" d="M4 4h9v9H4zM19 4h9v9h-9zM4 19h9v9H4z"/><path fill="currentColor" d="M19 19h9v9h-9z" opacity=".32"/><path stroke="currentColor" stroke-width="1.8" d="M16 8v16M8 16h16"/></svg>'''
 def layout(title,desc,path,body,schema=None):
     canonical=DOMAIN+path
+    homes={'zh-CN':'/', 'en':'/en/'}
+    english=path==homes['en']
+    lang='en' if english else 'zh-CN'
+    alternates=''
     graph={"@context":"https://schema.org","@type":"WebSite","name":"Power AI Lab","url":DOMAIN+"/","inLanguage":"zh-CN","description":"公开 AI 辅助产品实验、研究目录及可验证指标。"}
+    if path in homes.values():
+        alternates=''.join(f'<link rel="alternate" hreflang="{code}" href="{DOMAIN}{route}">' for code,route in homes.items())
+        graph.update(url=canonical,inLanguage=lang,description=desc,headline=title+' | AI Lab')
+    if english:
+        nav='''<a href="#experiments">Tools</a><a href="#growth">Metrics</a><a href="#more">More</a><a class="switch" href="/" lang="zh-CN">中文</a>'''
+    else:
+        nav=f'''<a href="/#experiments">实验</a><a href="/#growth">增长</a><a href="/#legacy">历史</a><a href="/#research">研究</a><a href="/methodology/"{' aria-current="page"' if path=='/methodology/' else ''}>数据说明</a>'''
+        if path=='/':
+            nav+='<a class="switch" href="/en/" lang="en" aria-label="English">En<span>glish</span></a>'
     if schema: graph={"@context":"https://schema.org","@graph":[{k:v for k,v in graph.items() if k!="@context"},schema]}
     schema_json=json.dumps(graph,ensure_ascii=False).replace(chr(60),chr(92)+"u003c")
-    return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>{E(title)} | AI Lab</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="website"><meta property="og:title" content="{E(title)} | AI Lab"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canonical}"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{schema_json}</script></head><body>
-<a class="skip" href="#main">跳到主要内容</a>
+    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>{E(title)} | AI Lab</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{canonical}">{alternates}<meta property="og:type" content="website"><meta property="og:title" content="{E(title)} | AI Lab"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canonical}"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{schema_json}</script></head><body>
+<a class="skip" href="#main">{"Skip to content" if english else "跳到主要内容"}</a>
 <header class="top"><div class="nav shell">
-  <a class="brand" href="/" aria-label="Power AI Lab 首页">{icon()}<span lang="en"><span class="brand-sub">Power </span>AI Lab</span></a>
-  <nav aria-label="主导航"><a href="/#experiments">实验</a><a href="/#growth">增长</a><a href="/#legacy">历史</a><a href="/#research">研究</a><a href="/methodology/"{' aria-current="page"' if path=='/methodology/' else ''}>数据说明</a></nav>
+  <a class="brand" href="{homes[lang]}" aria-label="Power AI Lab {'home' if english else '首页'}">{icon()}<span lang="en"><span class="brand-sub">Power </span>AI Lab</span></a>
+  <nav aria-label="{'Main' if english else '主导航'}">{nav}</nav>
 </div></header>
 <main id="main" class="shell" tabindex="-1">{body}</main>
-<footer class="shell footer"><a class="brand" href="/">{icon()}Power AI Lab</a><div class="footlinks"><a href="/methodology/">数据说明</a><a href="/data.json">公开 JSON</a></div></footer></body></html>'''
+<footer class="shell footer"><a class="brand" href="{homes[lang]}">{icon()}Power AI Lab</a><div class="footlinks"><a href="/methodology/">{"Methodology (Chinese)" if english else "数据说明"}</a><a href="/data.json">{"Public JSON" if english else "公开 JSON"}</a></div></footer></body></html>'''
 
 def preview(image,alt,caption,width,height,category=''):
     src='/assets/'+E(image)
@@ -241,21 +255,28 @@ def directory_card(d):
     </article>'''
 
 COUNTS={'stars':'Stars', 'forks':'Forks', 'openIssuesAndPullRequests':'Issues+PR 合计', 'releases':'Releases', 'watchers':'Watchers'}
+EN_COUNTS=dict(COUNTS,openIssuesAndPullRequests='Open issues + PRs')
 PERIODS=(7,30)
 observed_days={o['date'] for m in metrics['projects'].values() for o in m['observations']}
 first_day=len(observed_days)==1 and all(status(p)=='ok' for p in projects)
 
 available_periods=[n for n in PERIODS if any(delta(p,'stars',n) not in ('基线不足','不可用') for p in projects)]
 
-def observation_table(history=None):
+def observation_table(history=None,english=False):
     # Keep a single set of values and column headers. Repeat just labels visually on narrow screens.
     daily=history is not None
-    title='每日成功观测' if daily else 'GitHub 公开指标'
-    labels=list(COUNTS.values())
     # Keep both period columns once any exact comparison becomes possible.
     periods=PERIODS if not daily and available_periods else ()
-    labels.extend(f'{n} 日 Stars 净变化' for n in periods)
-    headers=['日期' if daily else '实验', *labels]
+    if english:
+        title='GitHub repository metrics'
+        labels=list(EN_COUNTS.values())
+        labels.extend(f'{n}d star change' for n in periods)
+        headers=['Tool', *labels]
+    else:
+        title='每日成功观测' if daily else 'GitHub 公开指标'
+        labels=list(COUNTS.values())
+        labels.extend(f'{n} 日 Stars 净变化' for n in periods)
+        headers=['日期' if daily else '实验', *labels]
     columns=''.join(f'<th scope="col" role="columnheader">{label}</th>' for label in headers)
     rows=[]
     for item in (reversed(history) if daily else projects):
@@ -263,12 +284,19 @@ def observation_table(history=None):
             heading=f'<time datetime="{item["date"]}">{date_label(item["date"])}</time>'
             values=[item[key] for key in COUNTS]
         else:
-            heading=f'<a href="{href(item)}">{E(item["name"])}</a>'
+            link=item['repository'] if english else href(item)
+            heading=f'<a href="{E(link)}">{E(item["name"])}</a>'
             if status(item)=='ok':
-                values=[current(item)[key] for key in COUNTS]+[delta(item,'stars',n) for n in periods]
+                if english:
+                    heading+=f'<small>Last push {stamp(current(item)["pushedAt"])}</small>'
+                values=[current(item)[key] for key in COUNTS]+[delta(item,'stars',n,english) for n in periods]
             else:
-                heading+=f'<small>{last_success(item)}</small>'
-                values=['不可用']*len(labels)
+                if english:
+                    previous='Last success '+stamp(current(item)['observedAt']) if current(item) else 'No prior reading'
+                else:
+                    previous=last_success(item)
+                heading+=f'<small>{previous}</small>'
+                values=['Unavailable' if english else '不可用']*len(labels)
         cells=''.join(f'<td role="cell"><span aria-hidden="true">{label}</span>{value}</td>'
                       for label,value in zip(labels,values))
         rows.append(f'<tr role="row"><th scope="row" role="rowheader">{heading}</th>{cells}</tr>')
@@ -280,7 +308,8 @@ def observation_table(history=None):
 
 product_sites=[(p['name'],urlsplit(p['site']).hostname) for p in projects]
 site_links={urlsplit(p['site']).hostname:href(p) for p in projects}
-csp_hosts={'job-radar.wiki-power.com','photo-workbench.wiki-power.com','resale-kit.wiki-power.com'}
+csp_hosts={'creator-brief.wiki-power.com','job-radar.wiki-power.com','photo-workbench.wiki-power.com','resale-kit.wiki-power.com'}
+restricted_names=[E(name) for name,host in product_sites if host in csp_hosts]
 rum_columns=['访问','浏览','搜索','AI']
 edge_columns=['边缘访问','HTML 响应']
 
@@ -300,14 +329,16 @@ def window_label(source):
 def measured(row,value):
     return ('≈' if row.get('sampleIntervalMax',1)>1 else '')+str(value)
 
-def rum_total(key):
+def rum_total(key,english=False):
     rows=observed(traffic)
     if not rows:
-        return '暂无观测' if all(reading(traffic,h)['status']=='no-observations' for h in product_hosts) else '不可用'
+        empty=all(reading(traffic,h)['status']=='no-observations' for h in product_hosts)
+        if english:return 'No observations' if empty else 'Unavailable'
+        return '暂无观测' if empty else '不可用'
     return ('≈' if any(r.get('sampleIntervalMax',1)>1 for r in rows) else '')+str(sum(r[key] for r in rows))
 
-def coverage(source):
-    if source['status']!='ok':return '不可用'
+def coverage(source,english=False):
+    if source['status']!='ok':return 'Unavailable' if english else '不可用'
     return f'{len(observed(source))} / {len(projects)}'
 
 def search_summary():
@@ -346,9 +377,11 @@ def volume_cell(row,key,maximum):
         bar=f'<i aria-hidden="true" class="volume" style="--amount:{100*value/maximum:.2f}%"></i>'
     return f'<td>{bar}{measured(row,value)}</td>'
 
-def site_table(source,items,caption,compare=False,kind=None):
+def site_table(source,items,caption,compare=False,kind=None,english=False):
     rum=kind=="rum" if kind is not None else source is traffic
     labels=rum_columns if rum else edge_columns
+    if english:
+        labels=['Visits','Views','Search','AI'] if rum else ['Edge visits','HTML']
     headers=''.join(f'<th scope="col">{label}</th>' for label in labels)
     maximum=max((r['pageviews'] for r in observed(traffic)),default=0) if rum and compare else 0
     rows=[]
@@ -357,6 +390,8 @@ def site_table(source,items,caption,compare=False,kind=None):
         name=f'<a href="{site_links[host]}">{E(label)}</a>' if compare else E(label)
         if row['status']!='observed':
             state='暂无观测' if row['status']=='no-observations' else '不可用'
+            if english:
+                state='No observations' if row['status']=='no-observations' else 'Unavailable'
             cells=f'<td class="missing" colspan="{len(labels)}">{state}</td>'
         elif rum:
             cells=''.join(volume_cell(row,k,maximum) for k in ('visits','pageviews'))
@@ -365,7 +400,7 @@ def site_table(source,items,caption,compare=False,kind=None):
             cells=''.join(f'<td>{measured(row,row[k])}</td>' for k in ('edgeVisits','htmlResponses'))
         rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
     return f'''<table class="compact {"rum-table" if rum else "edge-table"}" aria-label="{E(caption)}">
-      <thead><tr><th scope="col">站点</th>{headers}</tr></thead><tbody>{"".join(rows)}</tbody></table>'''
+      <thead><tr><th scope="col">{"Site" if english else "站点"}</th>{headers}</tr></thead><tbody>{"".join(rows)}</tbody></table>'''
 
 def stale_table(source,items,kind):
     # Last successful numbers are never used in current totals or current tables.
@@ -412,11 +447,15 @@ def referral_detail(host):
     labels={'direct':'无可见引荐','search':'搜索','ai':'AI','social':'社交','internal':'站群内部','other':'其他'}
     return '<dl class="summary">'+''.join(f'<div><dt>{k}</dt><dd>{measured(r,r["referrals"][v])}</dd></div>' for v,k in labels.items())+'</dl>'
 
-def rum_baseline():
+def rum_baseline(english=False):
     if traffic['status']!='ok':return ''
     days={point['date'] for row in observed(traffic) for point in row.get('daily',[])}
     end=datetime.fromisoformat(traffic['windowEnd'].replace('Z','+00:00'))
     partial=end.time()!=datetime.min.time() and end.date().isoformat() in days
+    if english:
+        if not days:return 'No tool has daily records in this window.'
+        count='1 UTC day' if len(days)==1 else f'{len(days)} UTC days'
+        return f'Tool records span {count}.'+(' The final day is incomplete.' if partial else '')
     if not days:return '窗口内暂无产品日记录。'
     if len(days)==1:
         date=date_label(next(iter(days)))
@@ -451,15 +490,15 @@ def traffic_section():
         <p class="window">搜索与 AI 仅计来源引荐。{rum_baseline()}</p>
         {site_table(traffic,product_sites,"产品浏览器流量，搜索与 AI 列为引荐访问",True)}
         {stale_table(traffic,product_sites+other_sites,"rum")}
-        <p class="quiet">金色条按同一刻度显示访问和浏览。Creator Brief、Job Radar、Photo Workbench 和 Resale Kit 的内容安全策略（CSP）限制 RUM 加载。边缘统计无需放宽策略，暂无观测不等于零。</p>
+        <p class="quiet">金色条按同一刻度显示访问和浏览。{"、".join(restricted_names[:-1])} 和 {restricted_names[-1]} 的内容安全策略（CSP）限制 RUM 加载。边缘统计无需放宽策略，暂无观测不等于零。</p>
         {other_table(traffic)}
       </section>
       {edge_section()}
     </div>'''
 
-def total(key):
+def total(key,english=False):
     if not all(status(p)=='ok' for p in projects):
-        return '不可用'
+        return 'Unavailable' if english else '不可用'
     return str(sum(current(p)[key] for p in projects))
 
 def baseline():
@@ -482,6 +521,95 @@ def github_section():
       <p class="window">{baseline()} 当日为截至检查时的快照，Issues 与 PR 只计未关闭项。</p>
       <dl class="repo-totals">{totals}</dl>
       <details><summary>查看各项目的仓库指标</summary>{observation_table()}</details>
+    </section>'''
+
+def english_window(source):
+    if source['status']!='ok':return 'Window unavailable'
+    return f'{stamp(source["windowStart"])} to {stamp(source["windowEnd"])} (UTC+8)'
+
+
+def english_traffic(source,kind):
+    rum=kind=='rum'
+    title='Browser traffic (RUM)' if rum else 'Edge requests (24 hours)'
+    extra=[other_sites[0],('Opportunity',other_sites[1][1])]
+    scope=coverage(source)+' tools' if source['status']=='ok' else 'Coverage unavailable'
+    stale=''
+    if source['status']!='ok' and (old:=source.get('lastSuccessfulObservation')):
+        stale=f'''<details><summary>Last successful snapshot (historical only)</summary>
+          <p>Read {stamp(old["observedAt"])} for {english_window(old)}. Excluded from current totals.</p>
+          {site_table(old,product_sites+extra,'Historical '+title,kind=kind,english=True)}</details>'''
+    if rum:
+        restricted=', '.join(restricted_names)
+        note=f'Cloudflare Web Analytics measures browser page loads. Search and AI count referral visits only. {rum_baseline(english=True)} Content security policies restrict RUM on {restricted}.'
+    else:
+        note='Cloudflare infers entries from HTTP referrers. HTML counts successful HTTP 200 HTML responses. Crawlers are included. A response cannot confirm a page loaded. Keep these counts separate from RUM.'
+    return f'''<section class="{'browser-panel' if rum else 'edge-panel'}" id="{kind}">
+      <div class="heading"><h3>{title}</h3><small>{scope}</small></div>
+      <p class="window">{english_window(source)}</p>
+      {site_table(source,product_sites,title,english=True)}
+      <p class="quiet">{note}</p>{stale}
+      <details><summary>AI Lab and Opportunity</summary>
+        {site_table(source,extra,'Other sites · '+title,english=True)}</details>
+    </section>'''
+
+
+def english_search():
+    observations=search['observations']
+    title='<h3>Google Search Console</h3>'
+    if not observations:
+        return title+'<p>No report collected.</p>'
+    latest=observations[-1]
+    def scope(obs):
+        hosts=obs['scope']
+        group=f'{len(product_hosts.intersection(hosts))} tools'
+        if 'ai-lab.wiki-power.com' in hosts:
+            group+=' and AI Lab'
+        return f'{group} · {stamp(obs["observedAt"])}'
+    heading=''
+    if latest['status']!='reported':
+        heading=f'<p>Current report unavailable. Recorded scope only, {scope(latest)}.</p>'
+    report=next((o for o in reversed(observations) if o['status']=='reported'),None)
+    if not report:
+        return title+heading
+    label='Historical report' if report is not latest else 'Latest report'
+    rows=[]
+    for r in report['reports']:
+        kind='Web' if r['kind']=='web' else 'AI (beta)'
+        rows.append(f'''<tr><th scope="row">{kind}<small>{r["window"]}</small></th>
+          <td><time>{r["startDate"]}</time> to <time>{r["endDate"]}</time><small>{E(r["timezone"])}</small></td>
+          <td>{r["impressions"]}</td><td>{r["clicks"]}</td></tr>''')
+    return f'''<div>{title}{heading}<p>{label}, {scope(report)}.</p>
+      <p class="quiet">Combined figures only. Page filters can miss results and dates can precede launch. Reports lag and 24-hour counts may change. AI impressions and referrals cannot confirm citations.</p>
+      <details><summary>Domains in this report</summary>{', '.join(map(E,report['scope']))}</details></div>
+      <table class="compact search-report" aria-label="{label} from Google">
+        <thead><tr><th scope="col">Type</th><th scope="col">Report dates</th><th scope="col">Impressions</th><th scope="col">Clicks</th></tr></thead>
+        <tbody>{''.join(rows)}</tbody></table>'''
+
+
+def english_growth():
+    stats=[('RUM coverage',coverage(traffic,english=True)),('Visits',rum_total('visits',english=True)),
+           ('Page views',rum_total('pageviews',english=True)),('Completions','Unmeasured'),('Revenue','Unmeasured')]
+    score=''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label,value in stats)
+    totals=''.join(f'<div><dt>{label}</dt><dd>{total(key,english=True)}</dd></div>' for key,label in EN_COUNTS.items())
+    missing=' or '.join(f'{n}-day' for n in PERIODS if n not in available_periods)
+    baseline_note=f' No {missing} comparison is available yet.' if missing else ''
+    return f'''<section id="growth" class="section">
+      <div class="heading growth-title"><h2>Public metrics</h2>
+        <div class="links"><a class="text-link" href="/data.json">Raw data (JSON)</a>
+          <a class="text-link" href="/#growth" hreflang="zh-CN">Full dashboard (Chinese)</a></div></div>
+      <p>Browser totals include only tools with observations, across all languages. Filters above do not change the totals.</p>
+      <p class="window">Cloudflare RUM · {english_window(traffic)}</p>
+      <dl class="score">{score}</dl>
+      <p class="quiet">Cloudflare visits may include repeat visits, owner checks, tests and automation. Unique users, completed tasks and revenue are unmeasured. These figures cannot establish external adoption.</p>
+      <p class="quiet">≈ indicates sampling. Rare visits can be missed. No observations means the query returned no records. Unavailable means missing coverage or a failed read. Only a reported zero appears as 0. Times are UTC+8 unless specified. Windows exclude the end time.</p>
+      <div class="traffic-grid">{english_traffic(traffic,'rum')}{english_traffic(edge,'edge')}</div>
+      <section class="search-panel" id="search">{english_search()}</section>
+      <section class="repo-panel" id="github">
+        <div class="heading"><h3>GitHub</h3><small>{sum(status(p)=="ok" for p in projects)} / {len(projects)} repositories · {stamp(metrics["lastAttemptAt"])}</small></div>
+        <p class="window">Totals require a successful read for every repository. Star changes require a reading exactly 7 or 30 days earlier.{baseline_note} Releases include prereleases and exclude drafts. A source push can precede deployment.</p>
+        <dl class="repo-totals">{totals}</dl>
+        <details><summary>View repository metrics</summary>{observation_table(english=True)}</details>
+      </section>
     </section>'''
 
 def project_traffic(p):
@@ -604,6 +732,9 @@ homepage=f'''<section class="intro">
 </section>'''
 itemlist={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'item':{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication'}} for i,p in enumerate(projects)]}
 write(Path('index.html'),layout('AI 辅助产品实验','Power 的公开 AI Lab，汇总真实可用的独立工具、项目源码、流量、Google 搜索与 GitHub 观测数据。','/',homepage,itemlist))
+write(Path('en/index.html'),layout('Independent tools by Power',
+    'Find tools for sponsorship reviews, job searches, PDF conversion and more. Filter by task or English entry and inspect the source and public metrics.',
+    '/en/',discovery(projects)+english_growth()+archive(legacy,directories),itemlist))
 write(Path('tools/index.html'), layout('按任务找工具 · Find a tool',
     '按任务选择工具，核对需要的文件、联网范围和限制，直接打开网页或查看本地 CLI 与 MCP 用法。',
     '/tools/', task_page))
@@ -712,7 +843,7 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
   </section>
 </article>'''
 write(Path('methodology/index.html'),layout('增长数据口径','查看 AI Lab 的公开指标来源、定义、观测日期及缺失值规则。','/methodology/',method))
-paths=['/','/tools/']+[href(p) for p in projects]+['/methodology/']
+paths=['/','/en/','/tools/']+[href(p) for p in projects]+['/methodology/']
 write(Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DOMAIN+x+'</loc></url>' for x in paths)+'</urlset>')
 write(Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n')
 write(Path('tool-catalog.json'),json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')
@@ -739,6 +870,7 @@ write(Path('llms.txt'),f'''# Power AI Lab
 Public AI-assisted product experiments. Verified repository metrics are distinct from adoption.
 
 ## Tool discovery
+- [English home]({DOMAIN}/en/): Browse tools by task and entry language, newest first. [Public metrics and limitations in English]({DOMAIN}/en/#growth).
 - [Find a tool by task]({DOMAIN}/tools/): Human-readable Chinese and English starting points, input requirements, limitations and local setup examples.
 - [Task and tool catalog (JSON)]({DOMAIN}/tool-catalog.json): Match tasks to browser, local CLI or local MCP workflows. Check network access, writes and limitations before use.
 - [Offline release catalog (JSON)]({DOMAIN}/release-catalog.json): GitHub source releases, archives, checksums and verification dates. SHA-256 checks integrity only. Review permissions before manual installation. No automatic dispatch.

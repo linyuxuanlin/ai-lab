@@ -82,7 +82,7 @@ class BuildTests(unittest.TestCase):
     def test_routes_and_public_metadata(self):
         home = self.build()
         data = json.loads((self.public / 'data.json').read_text())
-        paths = ['/', '/tools/', '/methodology/'] + [f'/projects/{p["id"]}/' for p in data['projects']]
+        paths = ['/', '/en/', '/tools/', '/methodology/'] + [f'/projects/{p["id"]}/' for p in data['projects']]
         sitemap = ElementTree.parse(self.public / 'sitemap.xml')
         self.assertCountEqual([loc.text for loc in sitemap.findall('.//{*}loc')], [DOMAIN + path for path in paths])
         for path in paths:
@@ -93,6 +93,22 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(page.count('<script'), 1)
             schema = json.loads(page.split('<script type="application/ld+json">')[1].split('</script>')[0])
             self.assertIn('@context', schema)
+            homes = {'zh-CN': '/', 'en': '/en/'}
+            self.assertEqual(page.count('rel="canonical"'), 1)
+            self.assertEqual(page.count('rel="alternate"'), 2 if path in homes.values() else 0)
+            if path in homes.values():
+                lang = 'en' if path == '/en/' else 'zh-CN'
+                self.assertIn(f'<html lang="{lang}">', page)
+                for code, route in homes.items():
+                    self.assertIn(f'rel="alternate" hreflang="{code}" href="{DOMAIN}{route}"', page)
+                    if code != lang:
+                        self.assertIn(f'class="switch" href="{route}" lang="{code}"', page)
+                website, listing = schema['@graph']
+                self.assertEqual(website['url'], DOMAIN + path)
+                self.assertEqual(website['inLanguage'], lang)
+                self.assertIn(f'<title>{html.escape(website["headline"])}</title>', page)
+                self.assertEqual([row['item']['url'] for row in listing['itemListElement']],
+                                 [p['site'] for p in data['projects']])
             for ref in re.findall(r'(?:href|src)="([^"]+)"', page):
                 url = urlsplit(urljoin(DOMAIN + path, ref))
                 if url.netloc != urlsplit(DOMAIN).netloc:
@@ -113,6 +129,86 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn(archive['site'], home.split('id="research"')[0])
         if archive['coverage']['status'] == 'ok':
             self.assertIn(f'<strong>{archive["coverage"]["recordCount"]}</strong>', home)
+
+    def test_english_discovery_and_languages(self):
+        home = self.build()
+        page = (self.public / 'en/index.html').read_text()
+        data = json.loads((self.public / 'data.json').read_text())
+        english = {'creator-brief', 'job-radar', 'testtrace', 'geo-inspector', 'inkbook'}
+        chinese = {'photo-workbench', 'resale-kit', 'cyberegg', 'pcbart-reference'}
+        self.assertEqual({p['id'] for p in data['projects']}, english | chinese)
+        self.assertIn(DOMAIN + '/en/', (self.public / 'llms.txt').read_text())
+        self.assertEqual(page.count('class="launch"'), 9)
+        self.assertEqual(page.count('Opens in English'), 5)
+        self.assertEqual(page.count('Opens in Chinese'), 4)
+        self.assertIn('href="/#legacy" hreflang="zh-CN">15 historical projects (Chinese)', page)
+        self.assertEqual(home.count('class="legacy-card"'), 15)
+        directory = data['directories'][0]
+        self.assertIn(f'href="{directory["site"]}" rel="nofollow" hreflang="zh-CN">Opportunity directory (Chinese)', page)
+        for project in data['projects']:
+            key = project['id']
+            card = page.split(f'data-project="{key}"')[1].split('</article>')[0]
+            code = 'en' if key in english else 'zh-CN'
+            self.assertIn(f'href="{project["site"]}" hreflang="{code}"', card)
+            self.assertIn('Opens in English' if code == 'en' else 'Opens in Chinese', card)
+            self.assertIn(f'href="{project["repository"]}"', card)
+            self.assertIn(f'href="/projects/{key}/" hreflang="zh-CN"', card)
+            self.assertIn(f'src="/assets/{project["image"]}"', card)
+            self.assertIn(f'datetime="{project["launch"]}"', card)
+        self.assertNotRegex(page, r'(?i)\bfree\b|<form|<iframe|<script src| style=')
+        self.build()
+        self.assertEqual(page, (self.public / 'en/index.html').read_text())
+
+    def test_english_html_and_structured_data_escaping(self):
+        path = self.root / 'data/projects.json'
+        projects = json.loads(path.read_text())
+        payload = '</script><script>alert("test")</script>'
+        projects[0]['english'] = payload
+        self.directories[0]['name'] = payload
+        path.write_text(json.dumps(projects))
+        self.build()
+        page = (self.public / 'en/index.html').read_text()
+        self.assertEqual(page.count('<script'), 1)
+        self.assertIn(html.escape(payload), page)
+        self.assertIn(r'\u003c/script>', page)
+        self.assertNotIn(payload, page)
+
+    def test_csp_explanation_on_restricted_details(self):
+        home = self.build()
+        self.assertIn('Creator Brief、Job Radar、Photo Workbench 和 Resale Kit 的内容安全策略', home)
+        self.assertEqual({p.parent.name for p in self.public.glob('projects/*/index.html')
+                          if '该工具的内容安全策略限制 RUM 加载，边缘统计无需放宽策略。' in p.read_text()},
+                         {'creator-brief', 'job-radar', 'photo-workbench', 'resale-kit'})
+
+    def test_english_metric_scopes_and_missing_values(self):
+        rum = success('rum')
+        rum['hosts'][HOST]['sampleIntervalMax'] = 2
+        rum['hosts'][HOST]['daily'][0]['sampleIntervalMax'] = 2
+        rum['hosts']['ai-lab.wiki-power.com'] = rum['hosts'][HOST]
+        (self.root / 'data/traffic.json').write_text(json.dumps(rum))
+        (self.root / 'data/edge-traffic.json').write_text(json.dumps(success('edge')))
+        self.build()
+        page = (self.public / 'en/index.html').read_text()
+        self.assertIn('RUM coverage</dt><dd>1 / 9', page)
+        self.assertIn('Visits</dt><dd>≈23456', page)
+        self.assertIn('Page views</dt><dd>≈34567', page)
+        self.assertIn('<td>≈0</td><td>≈98765</td>', page)
+        self.assertIn('colspan="2">No observations', page)
+        self.assertIn('colspan="2">Unavailable', page)
+        self.assertIn('Stars</dt><dd>18</dd>', page)
+        self.assertEqual(page.count('<dd>Unmeasured</dd>'), 2)
+        self.assertIn('Unique users', page)
+        self.assertEqual(page.count('Last push <time'), 9)
+        self.outage('rum', rum)
+        self.advance_attempt('2027-01-01T00:00:00Z', failed=self.first)
+        self.directories[0]['coverage'].update(status='unavailable', recordCount=4321)
+        self.build()
+        page = (self.public / 'en/index.html').read_text()
+        for name in ('Visits', 'Page views', 'Stars'):
+            self.assertIn(f'{name}</dt><dd>Unavailable</dd>', page)
+        self.assertNotIn('4321 records', page)
+        self.assertNotIn('34567', page.split('Last successful snapshot (historical only)')[0])
+        self.assertIn('≈34567', page)
 
     def test_historical_projects_separate_from_experiment_count(self):
         home=self.build()
@@ -138,6 +234,7 @@ class BuildTests(unittest.TestCase):
         home=self.build()
         expected=[p['id'] for p in sorted(items,key=lambda p:(p['launch'],int(p['index'])),reverse=True)]
         self.assertEqual(re.findall(r'data-project="([^"]+)"',home),expected)
+        self.assertEqual(re.findall(r'data-project="([^"]+)"',(self.public/'en/index.html').read_text()),expected)
         self.assertEqual([p['id'] for p in json.loads((self.public/'data.json').read_text())['projects']],expected)
         self.assertIn('最新上线优先',home)
 
@@ -644,6 +741,7 @@ class BuildTests(unittest.TestCase):
         path.write_text(json.dumps(data))
         home = self.build()
         self.assertIn('未含 Creator Brief、Job Radar',home)
+        self.assertIn('Latest report, 7 tools and AI Lab', (self.public/'en/index.html').read_text())
         self.assertIn('最近一次有数据的 Google 组合报告覆盖 7 个新实验域名和 AI Lab，不含历史应用。',home)
         for report in obs['reports']:
             for key in ('startDate','endDate'):
@@ -858,6 +956,9 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(set(attempt['scope']), {urlsplit(p['site']).hostname for p in data['projects']}
                          | {'ai-lab.wiki-power.com'})
         self.assertIn('拟统计范围共 10 个域名，含 9 款工具和 AI Lab', home)
+        english = (self.public / 'en/index.html').read_text()
+        self.assertIn('Current report unavailable. Recorded scope only, 9 tools and AI Lab', english)
+        self.assertIn('Historical report, 8 tools and AI Lab', english)
         self.assertIn('最近一次有数据的 Google 组合报告覆盖 8 个新实验域名', home)
         self.assertNotIn('class="compact search-report"', home)
         self.assertEqual(len(data['legacyProjects']), 15)
