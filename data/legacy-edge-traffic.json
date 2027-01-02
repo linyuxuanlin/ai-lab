@@ -2,153 +2,76 @@
   "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
-  "status": "unavailable",
-  "observedAt": "2027-01-02T07:54:51Z",
-  "windowStart": null,
-  "windowEnd": null,
+  "status": "ok",
+  "observedAt": "2027-01-02T08:55:00Z",
+  "windowStart": "2027-01-01T08:54:00Z",
+  "windowEnd": "2027-01-02T08:54:00Z",
   "hosts": {
     "curio.wiki-power.com": {
-      "status": "unavailable",
+      "status": "no-observations",
       "htmlResponses": null,
       "edgeVisits": null,
       "sampleIntervalMax": null
     },
     "eyewear-guide.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 9,
+      "edgeVisits": 9,
+      "sampleIntervalMax": 1
     },
     "flashapi.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 205,
+      "edgeVisits": 177,
+      "sampleIntervalMax": 1
     },
     "gallery.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 360,
+      "edgeVisits": 328,
+      "sampleIntervalMax": 1.0557184750733137
     },
     "serial.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 17,
+      "edgeVisits": 17,
+      "sampleIntervalMax": 1
     },
     "sparklog.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 90,
+      "edgeVisits": 45,
+      "sampleIntervalMax": 1.0344827586206897
     },
     "time.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 11,
+      "edgeVisits": 11,
+      "sampleIntervalMax": 1
     },
     "traffic-cameras.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 7,
+      "edgeVisits": 5,
+      "sampleIntervalMax": 1
     },
     "trends.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 9,
+      "edgeVisits": 9,
+      "sampleIntervalMax": 1
     },
     "viewer.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
+      "status": "observed",
+      "htmlResponses": 264,
+      "edgeVisits": 258,
+      "sampleIntervalMax": 1.0864197530864197
     },
     "zhifou.wiki-power.com": {
-      "status": "unavailable",
-      "htmlResponses": null,
-      "edgeVisits": null,
-      "sampleIntervalMax": null
-    }
-  },
-  "lastSuccessfulObservation": {
-    "source": "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/graphql-api-analytics/",
-    "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
-    "schemaVersion": 1,
-    "status": "ok",
-    "observedAt": "2027-01-02T06:55:58Z",
-    "windowStart": "2027-01-01T06:55:00Z",
-    "windowEnd": "2027-01-02T06:55:00Z",
-    "hosts": {
-      "curio.wiki-power.com": {
-        "status": "no-observations",
-        "htmlResponses": null,
-        "edgeVisits": null,
-        "sampleIntervalMax": null
-      },
-      "eyewear-guide.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 9,
-        "edgeVisits": 9,
-        "sampleIntervalMax": 1
-      },
-      "flashapi.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 198,
-        "edgeVisits": 171,
-        "sampleIntervalMax": 1
-      },
-      "gallery.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 357,
-        "edgeVisits": 325,
-        "sampleIntervalMax": 1.0562130177514792
-      },
-      "serial.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 21,
-        "edgeVisits": 19,
-        "sampleIntervalMax": 1
-      },
-      "sparklog.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 89,
-        "edgeVisits": 44,
-        "sampleIntervalMax": 1.0348837209302326
-      },
-      "time.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 9,
-        "edgeVisits": 9,
-        "sampleIntervalMax": 1
-      },
-      "traffic-cameras.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 7,
-        "edgeVisits": 5,
-        "sampleIntervalMax": 1
-      },
-      "trends.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 9,
-        "edgeVisits": 9,
-        "sampleIntervalMax": 1
-      },
-      "viewer.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 277,
-        "edgeVisits": 271,
-        "sampleIntervalMax": 1.08203125
-      },
-      "zhifou.wiki-power.com": {
-        "status": "observed",
-        "htmlResponses": 8,
-        "edgeVisits": 8,
-        "sampleIntervalMax": 1
-      }
+      "status": "observed",
+      "htmlResponses": 8,
+      "edgeVisits": 8,
+      "sampleIntervalMax": 1
     }
   }
 }
