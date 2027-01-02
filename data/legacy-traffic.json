@@ -4,9 +4,9 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2027-01-01T22:54:32Z",
-  "windowStart": "2026-12-25T00:00:00Z",
-  "windowEnd": "2027-01-01T22:54:00Z",
+  "observedAt": "2027-01-02T04:56:06Z",
+  "windowStart": "2026-12-26T00:00:00Z",
+  "windowEnd": "2027-01-02T04:56:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
@@ -123,6 +123,12 @@
           "pageviews": 1,
           "visits": 1,
           "sampleIntervalMax": 1
+        },
+        {
+          "date": "2027-01-01",
+          "pageviews": 1,
+          "visits": 1,
+          "sampleIntervalMax": 1
         }
       ]
     },
@@ -198,6 +204,12 @@
         },
         {
           "date": "2026-12-31",
+          "pageviews": 2,
+          "visits": 2,
+          "sampleIntervalMax": 1
+        },
+        {
+          "date": "2027-01-01",
           "pageviews": 2,
           "visits": 2,
           "sampleIntervalMax": 1
@@ -305,7 +317,14 @@
         }
       ],
       "sampleIntervalMax": 1,
-      "history": []
+      "history": [
+        {
+          "date": "2027-01-01",
+          "pageviews": 1,
+          "visits": 1,
+          "sampleIntervalMax": 1
+        }
+      ]
     },
     "trends.wiki-power.com": {
       "status": "no-observations",
@@ -317,23 +336,17 @@
     },
     "viewer.wiki-power.com": {
       "status": "observed",
-      "pageviews": 9,
-      "visits": 9,
+      "pageviews": 8,
+      "visits": 8,
       "referrals": {
         "direct": 0,
         "search": 0,
         "ai": 0,
         "social": 0,
-        "internal": 9,
+        "internal": 8,
         "other": 0
       },
       "daily": [
-        {
-          "date": "2026-12-25",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        },
         {
           "date": "2026-12-29",
           "pageviews": 2,
@@ -384,6 +397,12 @@
           "pageviews": 2,
           "visits": 2,
           "sampleIntervalMax": 1
+        },
+        {
+          "date": "2027-01-01",
+          "pageviews": 2,
+          "visits": 2,
+          "sampleIntervalMax": 1
         }
       ]
     },
@@ -408,7 +427,14 @@
         }
       ],
       "sampleIntervalMax": 1,
-      "history": []
+      "history": [
+        {
+          "date": "2027-01-01",
+          "pageviews": 2,
+          "visits": 2,
+          "sampleIntervalMax": 1
+        }
+      ]
     }
   },
   "status": "ok"

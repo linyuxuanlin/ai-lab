@@ -220,6 +220,24 @@
       "status": "unavailable",
       "reports": [],
       "collection": "Scope recorded for the next refresh. No Search Console request or measurement."
+    },
+    {
+      "observedAt": "2027-01-02T04:55:33Z",
+      "scope": [
+        "ai-lab.wiki-power.com",
+        "inkbook.wiki-power.com",
+        "pcbart.wiki-power.com",
+        "cyberegg.wiki-power.com",
+        "resale-kit.wiki-power.com",
+        "geo-inspector.wiki-power.com",
+        "testtrace.wiki-power.com",
+        "photo-workbench.wiki-power.com",
+        "job-radar.wiki-power.com",
+        "creator-brief.wiki-power.com"
+      ],
+      "status": "unavailable",
+      "reports": [],
+      "collection": "Authorized Search Console interface was not accessible during this check; no measurement. Prior observations retain their dates and scope."
     }
   ]
 }
