@@ -3,9 +3,9 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2027-01-02T04:56:12Z",
-  "windowStart": "2027-01-01T04:56:00Z",
-  "windowEnd": "2027-01-02T04:56:00Z",
+  "observedAt": "2027-01-02T05:55:41Z",
+  "windowStart": "2027-01-01T05:55:00Z",
+  "windowEnd": "2027-01-02T05:55:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
@@ -21,15 +21,15 @@
     },
     "flashapi.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 199,
-      "edgeVisits": 172,
+      "htmlResponses": 196,
+      "edgeVisits": 169,
       "sampleIntervalMax": 1
     },
     "gallery.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 264,
-      "edgeVisits": 232,
-      "sampleIntervalMax": 1.0688259109311742
+      "htmlResponses": 356,
+      "edgeVisits": 324,
+      "sampleIntervalMax": 1.056379821958457
     },
     "serial.wiki-power.com": {
       "status": "observed",
@@ -45,14 +45,14 @@
     },
     "time.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 11,
-      "edgeVisits": 11,
+      "htmlResponses": 9,
+      "edgeVisits": 9,
       "sampleIntervalMax": 1
     },
     "traffic-cameras.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 9,
-      "edgeVisits": 7,
+      "htmlResponses": 7,
+      "edgeVisits": 5,
       "sampleIntervalMax": 1
     },
     "trends.wiki-power.com": {
@@ -63,14 +63,14 @@
     },
     "viewer.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 180,
-      "edgeVisits": 174,
-      "sampleIntervalMax": 1.0909090909090908
+      "htmlResponses": 277,
+      "edgeVisits": 271,
+      "sampleIntervalMax": 1.08203125
     },
     "zhifou.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 7,
-      "edgeVisits": 7,
+      "htmlResponses": 6,
+      "edgeVisits": 6,
       "sampleIntervalMax": 1
     }
   }
