@@ -112,11 +112,12 @@
     "launch": "2026-12-29",
     "status": "live",
     "image": "cyberegg.webp",
-    "imageAlt": "Cyber Egg 实际硬件资源索引桌面截图，展示类别、资格、费用、来源与核验日期",
-    "description": "硬件打样、元器件样品和研发福利索引，按资格、费用与核验状态筛选并查看官方规则。支持本地 CLI / MCP 只读查询、快照校验与对比。",
-    "english": "An evidence-first directory of hardware prototyping benefits, samples, and research sponsorships, with offline CLI and MCP snapshot queries.",
+    "imageAlt": "Cyber Egg 实际英文硬件资源索引桌面截图，展示地区、类别、资格、费用、来源与核验日期",
+    "description": "硬件打样、元器件样品和研发福利中英双语索引，按地区、资格、费用与核验状态筛选并查看官方规则。支持本地 CLI / MCP 只读查询、快照校验与对比。",
+    "english": "An evidence-first bilingual directory of hardware prototyping benefits, samples, and research sponsorships, with explicit region and eligibility filters plus read-only offline CLI and MCP queries.",
     "capabilities": [
       "25 项官方来源记录：21 项规则可查、3 项待核验、1 项已结束（2026-12-31）",
+      "完整英文目录，区分国际渠道、中国大陆和地区待核实；关注清单跨语言共用",
       "个人、企业、教育等身份与工艺、费用、领取周期筛选",
       "本地关注、静态详情和开放 JSON；可安装 CLI / MCP 只读查询",
       "逐条官方依据、核验日期与真实限制",
@@ -131,6 +132,14 @@
       {
         "label": "资源目录",
         "url": "https://cyberegg.wiki-power.com/"
+      },
+      {
+        "label": "英文资源目录",
+        "url": "https://cyberegg.wiki-power.com/en/"
+      },
+      {
+        "label": "英文核验方法",
+        "url": "https://cyberegg.wiki-power.com/en/method/"
       },
       {
         "label": "公开数据",
@@ -155,7 +164,7 @@
       "CNC",
       "研发福利"
     ],
-    "imageCaption": "赛博鸡蛋 · 官方规则、自付费用与核验日期",
+    "imageCaption": "赛博鸡蛋国际版 · 地区、官方规则与自付费用",
     "imageWidth": 1100,
     "imageHeight": 726
   },

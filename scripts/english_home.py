@@ -33,8 +33,8 @@ ENTRIES = {
     'resale-kit': Entry('en', 'create', 'Draft a listing',
         'Turn confirmed specs, defects and photos into a Chinese and English listing for used electronics. Review the draft before posting it yourself.',
         'Demo camera photo, condition fields and bilingual drafts in the resale editor'),
-    'cyberegg': Entry('zh-CN', 'research', 'Browse offers',
-        'Find component samples and prototyping offers by process and cost. Check eligibility, shipping and stock with each provider.',
+    'cyberegg': Entry('en', 'research', 'Browse offers',
+        'Find component samples and prototyping offers by region, process and cost. Check eligibility, shipping and stock with each provider.',
         'Hardware offers with cost, eligibility and verification dates'),
     'pcbart-reference': Entry('en', 'build', 'Explore PCB art',
         'Browse original circuit board designs by material and layer. Trace a bitmap into an SVG stencil and check it in CAD before fabrication.',
@@ -54,7 +54,7 @@ def card(project):
     name = escape(project['name'])
     image = '/assets/' + escape(project['image'])
     language = 'English' if entry.language == 'en' else 'Chinese'
-    workspace = project['site'] + ('en/' if key in {'photo-workbench','pcbart-reference','resale-kit'} else '')
+    workspace = project['site'] + ('en/' if key in {'photo-workbench','pcbart-reference','resale-kit','cyberegg'} else '')
     return f'''<article class="launch" data-project="{escape(key)}" data-group="{entry.group}">
       <a class="capture" href="{image}" aria-label="View full screenshot of {name}">
         <img src="{image}" alt="{escape(entry.preview)}" width="{project['imageWidth']}" height="{project['imageHeight']}">

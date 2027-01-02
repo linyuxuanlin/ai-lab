@@ -74,7 +74,7 @@ async function check(page) {
         await page.waitForURL('**/tools/#' + id);
         assert.ok(await task.evaluate(n => n === document.activeElement));
         await page.keyboard.press('Tab');
-        const suffix = id === 'pcbart-reference' ? (language === 'en' ? 'en/stencilpro/' : 'stencilpro/') : ['photo-workbench', 'resale-kit'].includes(id) && language === 'en' ? 'en/' : language === 'zh' && chinese[id] || '';
+        const suffix = id === 'pcbart-reference' ? (language === 'en' ? 'en/stencilpro/' : 'stencilpro/') : ['photo-workbench', 'resale-kit', 'cyberegg'].includes(id) && language === 'en' ? 'en/' : language === 'zh' && chinese[id] || '';
         const action = task.locator('.start-link a:focus-visible');
         await outbound(action, tool.site + suffix);
         intercepted++;

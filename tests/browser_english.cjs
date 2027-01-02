@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require(process.env.PW_PATH || 'playwright');
 const {origin, read, serve, launch} = require('./browser_local.cjs');
 const {projects, legacyProjects, directories} = JSON.parse(read(new URL('/data.json', origin)));
-const english = new Set(['creator-brief', 'job-radar', 'testtrace', 'geo-inspector', 'inkbook', 'photo-workbench', 'pcbart-reference', 'resale-kit']);
+const english = new Set(['creator-brief', 'job-radar', 'testtrace', 'geo-inspector', 'inkbook', 'photo-workbench', 'pcbart-reference', 'resale-kit', 'cyberegg']);
 const groups = {
   all: projects.map(p => p.id),
   create: ['creator-brief', 'photo-workbench', 'resale-kit'],
@@ -74,7 +74,7 @@ async function check(page, width) {
   }
   for (const p of projects) {
     const card = page.locator('[data-project="' + p.id + '"]');
-    await follow(card.locator('.primary'), p.site + (['photo-workbench', 'pcbart-reference', 'resale-kit'].includes(p.id) ? 'en/' : ''));
+    await follow(card.locator('.primary'), p.site + (['photo-workbench', 'pcbart-reference', 'resale-kit', 'cyberegg'].includes(p.id) ? 'en/' : ''));
     await follow(card.getByText('GitHub'), p.repository);
   }
   await page.locator('nav a[href="#growth"]').click();

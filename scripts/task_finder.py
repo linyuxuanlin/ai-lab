@@ -149,7 +149,7 @@ def browser_link(tool):
     if key == 'pcbart-reference':
         action = (f'<a lang="zh-CN" href="{escape(site)}">打开 {escape(name)}</a>'
                   f'<a lang="en" href="{escape(tool["site"] + "en/stencilpro/")}">Open {escape(name)}</a>')
-    elif key in {'photo-workbench', 'resale-kit'}:
+    elif key in {'photo-workbench', 'resale-kit', 'cyberegg'}:
         action = (f'<a lang="zh-CN" href="{escape(site)}">打开 {escape(name)}</a>'
                   f'<a lang="en" href="{escape(site + "en/")}">Open {escape(name)}</a>')
     elif key in ZH_ROUTES:
