@@ -210,13 +210,13 @@ class BuildTests(unittest.TestCase):
         home = self.build()
         page = (self.public / 'en/index.html').read_text()
         data = json.loads((self.public / 'data.json').read_text())
-        english = {'creator-brief', 'job-radar', 'testtrace', 'geo-inspector', 'inkbook', 'photo-workbench'}
-        chinese = {'resale-kit', 'cyberegg', 'pcbart-reference'}
+        english = {'creator-brief', 'job-radar', 'testtrace', 'geo-inspector', 'inkbook', 'photo-workbench', 'pcbart-reference'}
+        chinese = {'resale-kit', 'cyberegg'}
         self.assertEqual({p['id'] for p in data['projects']}, english | chinese)
         self.assertIn(DOMAIN + '/en/', (self.public / 'llms.txt').read_text())
         self.assertEqual(page.count('class="launch"'), 9)
-        self.assertEqual(page.count('Opens in English'), 6)
-        self.assertEqual(page.count('Opens in Chinese'), 3)
+        self.assertEqual(page.count('Opens in English'), 7)
+        self.assertEqual(page.count('Opens in Chinese'), 2)
         self.assertIn('href="/#legacy" hreflang="zh-CN">15 historical projects (Chinese)', page)
         self.assertEqual(home.count('class="legacy-card"'), 15)
         directory = data['directories'][0]
@@ -225,7 +225,7 @@ class BuildTests(unittest.TestCase):
             key = project['id']
             card = page.split(f'data-project="{key}"')[1].split('</article>')[0]
             code = 'en' if key in english else 'zh-CN'
-            workspace = project['site'] + ('en/' if key == 'photo-workbench' else '')
+            workspace = project['site'] + ('en/' if key in {'photo-workbench','pcbart-reference'} else '')
             self.assertIn(f'href="{workspace}" hreflang="{code}"', card)
             self.assertIn('Opens in English' if code == 'en' else 'Opens in Chinese', card)
             self.assertIn(f'href="{project["repository"]}"', card)
@@ -252,10 +252,10 @@ class BuildTests(unittest.TestCase):
 
     def test_csp_explanation_on_restricted_details(self):
         home = self.build()
-        self.assertIn('Creator Brief、Job Radar、Photo Workbench 和 Resale Kit 的内容安全策略', home)
+        self.assertIn('Creator Brief、Job Radar、Photo Workbench、Resale Kit 和 PCB Art Reference 的内容安全策略', home)
         self.assertEqual({p.parent.name for p in self.public.glob('projects/*/index.html')
                           if '该工具的内容安全策略限制 RUM 加载，边缘统计无需放宽策略。' in p.read_text()},
-                         {'creator-brief', 'job-radar', 'photo-workbench', 'resale-kit'})
+                         {'creator-brief', 'job-radar', 'photo-workbench', 'resale-kit', 'pcbart-reference'})
 
     def test_english_metric_scopes_and_missing_values(self):
         rum = success('rum')
@@ -328,7 +328,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn('name="language" value="en"', page)
         rows = re.findall(r'<article id="([^"]+)"(.*?)</article>', page, re.S)
         self.assertCountEqual([key for key, row in rows], [t['id'] for t in catalog['tools']])
-        routes = {'photo-workbench': ['', 'en/'], 'inkbook': ['', 'zh'], 'pcbart-reference': ['stencilpro/'], 'geo-inspector': ['', 'zh'],
+        routes = {'photo-workbench': ['', 'en/'], 'inkbook': ['', 'zh'], 'pcbart-reference': ['stencilpro/', 'en/stencilpro/'], 'geo-inspector': ['', 'zh'],
                   'testtrace': ['', 'zh'], 'job-radar': ['', 'zh/'], 'creator-brief': ['', 'zh/']}
         examples = {
             'inkbook': ('inkbook paper.pdf paper.epub', 'inkbook-mcp', 'convert_pdf_to_epub'),

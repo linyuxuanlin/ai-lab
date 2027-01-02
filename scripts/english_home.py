@@ -36,7 +36,7 @@ ENTRIES = {
     'cyberegg': Entry('zh-CN', 'research', 'Browse offers',
         'Find component samples and prototyping offers by process and cost. Check eligibility, shipping and stock with each provider.',
         'Hardware offers with cost, eligibility and verification dates'),
-    'pcbart-reference': Entry('zh-CN', 'build', 'Explore PCB art',
+    'pcbart-reference': Entry('en', 'build', 'Explore PCB art',
         'Browse original circuit board designs by material and layer. Trace a bitmap into an SVG stencil and check it in CAD before fabrication.',
         'Circuit board artwork gallery with material and process filters'),
     'inkbook': Entry('en', 'research', 'Convert a PDF',
@@ -54,7 +54,7 @@ def card(project):
     name = escape(project['name'])
     image = '/assets/' + escape(project['image'])
     language = 'English' if entry.language == 'en' else 'Chinese'
-    workspace = project['site'] + ('en/' if key == 'photo-workbench' else '')
+    workspace = project['site'] + ('en/' if key in {'photo-workbench','pcbart-reference'} else '')
     return f'''<article class="launch" data-project="{escape(key)}" data-group="{entry.group}">
       <a class="capture" href="{image}" aria-label="View full screenshot of {name}">
         <img src="{image}" alt="{escape(entry.preview)}" width="{project['imageWidth']}" height="{project['imageHeight']}">

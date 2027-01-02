@@ -318,7 +318,7 @@ def observation_table(history=None,english=False):
 
 product_sites=[(p['name'],urlsplit(p['site']).hostname) for p in projects]
 site_links={urlsplit(p['site']).hostname:href(p) for p in projects}
-csp_hosts={'creator-brief.wiki-power.com','job-radar.wiki-power.com','photo-workbench.wiki-power.com','resale-kit.wiki-power.com'}
+csp_hosts={'pcbart.wiki-power.com','creator-brief.wiki-power.com','job-radar.wiki-power.com','photo-workbench.wiki-power.com','resale-kit.wiki-power.com'}
 restricted_names=[E(name) for name,host in product_sites if host in csp_hosts]
 rum_columns=['访问','浏览','搜索','AI']
 edge_columns=['边缘访问','HTML 响应']

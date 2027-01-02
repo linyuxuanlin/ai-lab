@@ -146,7 +146,10 @@ def browser_link(tool):
     key = tool['id']
     site = tool['site'] + ('stencilpro/' if key == 'pcbart-reference' else '')
     name = 'Stencil Studio' if key == 'pcbart-reference' else tool['name']
-    if key == 'photo-workbench':
+    if key == 'pcbart-reference':
+        action = (f'<a lang="zh-CN" href="{escape(site)}">打开 {escape(name)}</a>'
+                  f'<a lang="en" href="{escape(tool["site"] + "en/stencilpro/")}">Open {escape(name)}</a>')
+    elif key == 'photo-workbench':
         action = (f'<a lang="zh-CN" href="{escape(site)}">打开 {escape(name)}</a>'
                   f'<a lang="en" href="{escape(site + "en/")}">Open {escape(name)}</a>')
     elif key in ZH_ROUTES:
