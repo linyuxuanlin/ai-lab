@@ -16,6 +16,8 @@ async function serve(route) {
   return route.fulfill({path: file(url)});
 }
 
-const launch = {args: ['--single-process', '--in-process-gpu', '--no-zygote',
-                       '--host-resolver-rules=MAP * ~NOTFOUND']};
+// Keep Mac background QA on the installed, multi-process Chrome.
+// Bundled headless shells and single-process flags have caused native crashes.
+const chrome = process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : process.platform === 'darwin' ? {channel: 'chrome'} : {};
+const launch = {headless: true, ...chrome, args: ['--host-resolver-rules=MAP * ~NOTFOUND']};
 module.exports = {origin, serve, launch, read: url => fs.readFileSync(file(url), 'utf8')};

@@ -130,7 +130,7 @@ async function check(page) {
 }
 
 (async () => {
-  const browser = await chromium.launch(offline ? local.launch : {args: ['--single-process', '--in-process-gpu', '--no-zygote']});
+  const browser = await chromium.launch(offline ? local.launch : {headless: true, ...(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : process.platform === 'darwin' ? {channel: 'chrome'} : {})});
   try {
     const page = await browser.newPage({javaScriptEnabled: false, reducedMotion: 'reduce'});
     page.setDefaultTimeout(5000);
