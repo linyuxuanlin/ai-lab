@@ -3,9 +3,9 @@
   "scope": "HTTP 200 HTML edge responses and referer-based edge visits, requestSource=eyeball. May include bots, crawlers, owner and QA; adaptive sampling may estimate counts and omit rare events. Not unique people, tool usage, RUM, or revenue.",
   "schemaVersion": 1,
   "status": "ok",
-  "observedAt": "2027-01-02T14:54:30Z",
-  "windowStart": "2027-01-01T14:54:00Z",
-  "windowEnd": "2027-01-02T14:54:00Z",
+  "observedAt": "2027-01-02T15:55:53Z",
+  "windowStart": "2027-01-01T15:55:00Z",
+  "windowEnd": "2027-01-02T15:55:00Z",
   "hosts": {
     "curio.wiki-power.com": {
       "status": "no-observations",
@@ -15,26 +15,26 @@
     },
     "eyewear-guide.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 14,
-      "edgeVisits": 14,
-      "sampleIntervalMax": 2.8
+      "htmlResponses": 12,
+      "edgeVisits": 12,
+      "sampleIntervalMax": 4
     },
     "flashapi.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 197,
-      "edgeVisits": 172,
+      "htmlResponses": 216,
+      "edgeVisits": 189,
       "sampleIntervalMax": 1
     },
     "gallery.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 397,
-      "edgeVisits": 383,
-      "sampleIntervalMax": 1.0558510638297873
+      "htmlResponses": 398,
+      "edgeVisits": 386,
+      "sampleIntervalMax": 1.0557029177718833
     },
     "serial.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 16,
-      "edgeVisits": 15,
+      "htmlResponses": 15,
+      "edgeVisits": 14,
       "sampleIntervalMax": 1
     },
     "sparklog.wiki-power.com": {
@@ -57,14 +57,14 @@
     },
     "trends.wiki-power.com": {
       "status": "observed",
-      "htmlResponses": 9,
-      "edgeVisits": 9,
+      "htmlResponses": 10,
+      "edgeVisits": 10,
       "sampleIntervalMax": 1
     },
     "viewer.wiki-power.com": {
       "status": "observed",
       "htmlResponses": 414,
-      "edgeVisits": 411,
+      "edgeVisits": 410,
       "sampleIntervalMax": 1.125
     },
     "zhifou.wiki-power.com": {
