@@ -8,7 +8,7 @@ try {
 let count=0, isolatedBeaconMessages=0;
 const data=offline ? JSON.parse(local.read(new URL('data.json',base))) : await(await fetch(new URL('data.json',base))).json();
 assert.ok(data.projects.length>0);assert.ok(data.directories.length>0);
-const pages=[['home',''],['en','en/'],['tools','tools/'],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['method','methodology/']];
+const pages=[['home',''],['en','en/'],['tools','tools/'],...data.projects.map(p=>[p.id,'projects/'+p.id+'/']),['today-tinker','projects/today-tinker/'],['today-tinker-en','en/projects/today-tinker/'],['method','methodology/']];
 const context=await browser.newContext({deviceScaleFactor:1});
 for(const w of [1440,768,390,320]){
  const page=await context.newPage();await page.setViewportSize({width:w,height:900});
@@ -30,6 +30,7 @@ for(const w of [1440,768,390,320]){
  assert.deepEqual(badPreviews,[],`preview geometry or original link ${name} ${w}`);
  if(name==='home'){assert.equal(await page.locator('.project').count(),data.projects.length);assert.deepEqual(await page.locator('.project').evaluateAll(nodes=>nodes.map(n=>n.dataset.project)),data.projects.map(p=>p.id));assert.equal(await page.locator('.directory-card').count(),data.directories.length);for (const d of data.directories){const card=page.locator('.directory-card').filter({hasText:d.name});assert.equal(await card.getByRole('link',{name:'打开档案'}).getAttribute('href'),d.site);assert.equal(await card.locator('.directory-metric strong').textContent(),d.coverage.status==='ok'?String(d.coverage.recordCount):'—');}assert.equal(await page.getByText('未采集',{exact:true}).count(),2);assert.equal(await page.getByRole('link',{name:'打开工具'}).count(),data.projects.length);
    assert.equal(data.projects.length,9);
+   assert.equal(await page.locator('[data-editorial="today-tinker"]').count(),1);
    assert.equal(data.legacyProjects.length,15);
    assert.equal(data.projects[0].id,'creator-brief');
    assert.equal(data.projects[0].index,'09');

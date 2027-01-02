@@ -12,6 +12,7 @@ from english_home import archive, discovery
 from tool_catalog import BROWSER_ONLY, DOMAIN, GUIDES, build_catalog, href
 from release_catalog import build_release_catalog, load_release_evidence
 from legacy_catalog import load_legacy, repo_projects
+from editorial_catalog import load_editorial, editorial_card, editorial_detail, growth_panel, ROUTE, ROUTE_EN
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'public'
 E=lambda s:html.escape(str(s),quote=True)
@@ -29,6 +30,8 @@ artifacts={t['id']:t['artifact'] for t in releases['tools']}
 task_page=finder(tools,artifacts)
 metrics=load_metrics(ROOT/'data/metrics.json',projects)
 directories=load_directories(ROOT/'data/directories.json')
+editorial=load_editorial(ROOT/'data/editorial-projects.json')
+editorial_project=editorial['projects'][0]
 product_hosts={urlsplit(p['site']).hostname for p in projects}
 search=load_search(ROOT/'data/search.json',product_hosts|{'ai-lab.wiki-power.com'})
 other_sites=[('AI Lab','ai-lab.wiki-power.com'),('机会库','opportunity.wiki-power.com')]
@@ -155,19 +158,26 @@ def icon():
 def layout(title,desc,path,body,schema=None):
     canonical=DOMAIN+path
     homes={'zh-CN':'/', 'en':'/en/'}
-    english=path==homes['en']
+    english=path in (homes['en'], ROUTE_EN)
     lang='en' if english else 'zh-CN'
     alternates=''
     graph={"@context":"https://schema.org","@type":"WebSite","name":"Power AI Lab","url":DOMAIN+"/","inLanguage":"zh-CN","description":"公开 AI 辅助产品实验、研究目录及可验证指标。"}
     if path in homes.values():
         alternates=''.join(f'<link rel="alternate" hreflang="{code}" href="{DOMAIN}{route}">' for code,route in homes.items())
         graph.update(url=canonical,inLanguage=lang,description=desc,headline=title+' | AI Lab')
+    elif path in (ROUTE, ROUTE_EN):
+        languages={'zh-CN':ROUTE,'en':ROUTE_EN}
+        alternates=''.join(f'<link rel="alternate" hreflang="{code}" href="{DOMAIN}{route}">' for code,route in languages.items())
+        graph.update(url=canonical,inLanguage=lang,description=desc,headline=title+' | AI Lab')
     if english:
-        nav='''<a href="#experiments">Tools</a><a href="#growth">Metrics</a><a href="#more">More</a><a class="switch" href="/" lang="zh-CN">中文</a>'''
+        if path==ROUTE_EN:
+            nav=f'''<a href="/en/#experiments">Tools</a><a href="/en/#growth">Metrics</a><a href="/en/#more">More</a><a class="switch" href="{ROUTE}" lang="zh-CN">中文</a>'''
+        else:
+            nav='''<a href="#experiments">Tools</a><a href="#growth">Metrics</a><a href="#more">More</a><a class="switch" href="/" lang="zh-CN">中文</a>'''
     else:
         nav=f'''<a href="/#experiments">实验</a><a href="/#growth">增长</a><a href="/#legacy">历史</a><a href="/#research">研究</a><a href="/methodology/"{' aria-current="page"' if path=='/methodology/' else ''}>数据说明</a>'''
-        if path=='/':
-            nav+='<a class="switch" href="/en/" lang="en" aria-label="English">En<span>glish</span></a>'
+        if path in ('/', ROUTE):
+            nav+=f'<a class="switch" href="{ROUTE_EN if path==ROUTE else homes["en"]}" lang="en" aria-label="English">En<span>glish</span></a>'
     if schema: graph={"@context":"https://schema.org","@graph":[{k:v for k,v in graph.items() if k!="@context"},schema]}
     schema_json=json.dumps(graph,ensure_ascii=False).replace(chr(60),chr(92)+"u003c")
     return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>{E(title)} | AI Lab</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{canonical}">{alternates}<meta property="og:type" content="website"><meta property="og:title" content="{E(title)} | AI Lab"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canonical}"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{schema_json}</script></head><body>
@@ -610,6 +620,7 @@ def english_growth():
         <dl class="repo-totals">{totals}</dl>
         <details><summary>View repository metrics</summary>{observation_table(english=True)}</details>
       </section>
+      {growth_panel(editorial_project,True)}
     </section>'''
 
 def project_traffic(p):
@@ -706,7 +717,7 @@ def legacy_section():
 
 homepage=f'''<section class="intro">
   <h1 lang="en">AI Lab</h1>
-  <p>用 AI 开发独立工具，公开源码与增长记录。</p>
+  <p>用 AI 开发独立工具、运营内容实验，公开可核验的增长记录。</p>
   <div class="links">
     <a class="button primary" href="#experiments">浏览实验 <span aria-hidden="true">↓</span></a>
     <a class="button ink" href="/tools/">按任务找工具 <span aria-hidden="true">→</span></a>
@@ -715,8 +726,9 @@ homepage=f'''<section class="intro">
   </div>
 </section>
 <section id="experiments" class="section">
-  <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具</span></h2>
-    <div class="links"><small>最新上线优先 · 北京时间</small>{catalog_link}{release_link}</div></div>
+  <div class="heading"><h2>实验目录 <span class="count">{len(projects)} 款工具 · 1 个内容实验</span></h2>
+    <div class="links"><small>内容实验独立展示 · 工具最新上线优先</small>{catalog_link}{release_link}</div></div>
+  <section id="editorial" aria-label="内容运营实验">{editorial_card(editorial_project)}</section>
   <div class="projects">{''.join(project_card(p) for p in projects)}</div>
 </section>
 <section id="growth" class="section">
@@ -724,6 +736,7 @@ homepage=f'''<section class="intro">
   {traffic_section()}
   <section class="search-panel" id="search">{search_section()}</section>
   {github_section()}
+  {growth_panel(editorial_project)}
 </section>
 {legacy_section()}
 <section id="research" class="section">
@@ -731,10 +744,10 @@ homepage=f'''<section class="intro">
   {''.join(directory_card(d) for d in directories)}
 </section>'''
 itemlist={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'item':{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication'}} for i,p in enumerate(projects)]}
-write(Path('index.html'),layout('AI 辅助产品实验','Power 的公开 AI Lab，汇总真实可用的独立工具、项目源码、流量、Google 搜索与 GitHub 观测数据。','/',homepage,itemlist))
+write(Path('index.html'),layout('AI 辅助产品实验','Power 的公开 AI Lab，汇总真实可用的独立工具、内容运营实验与可核验增长记录。','/',homepage,itemlist))
 write(Path('en/index.html'),layout('Independent tools by Power',
-    'Find tools for sponsorship reviews, job searches, PDF conversion and more. Filter by task or English entry and inspect the source and public metrics.',
-    '/en/',discovery(projects)+english_growth()+archive(legacy,directories),itemlist))
+    'Find independent tools, browse editorial experiments and inspect separately recorded, verifiable public metrics.',
+    '/en/',discovery(projects,editorial_card(editorial_project,True))+english_growth()+archive(legacy,directories),itemlist))
 write(Path('tools/index.html'), layout('按任务找工具 · Find a tool',
     '按任务选择工具，核对需要的文件、联网范围和限制，直接打开网页或查看本地 CLI 与 MCP 用法。',
     '/tools/', task_page))
@@ -791,6 +804,14 @@ for p in projects:
     </section>'''
     write(Path('projects')/p['id']/'index.html',layout(p['name'],p['description'],href(p),details,{'@type':'SoftwareApplication','name':p['name'],'url':p['site'],'description':p['english'],'applicationCategory':'UtilitiesApplication','datePublished':p['launch'],'codeRepository':p['repository']}))
 
+# Editorial experiments have independent pages, not SoftwareApplication entries.
+for language, route in (('zh-CN', ROUTE), ('en', ROUTE_EN)):
+    english=language=='en'
+    title=editorial_project['englishName'] if english else editorial_project['name']
+    desc=('Daily maker digest and clearly sourced editorial and audience observations.' if english else '每日创客精选栏目，独立记录内容进度与可核验的受众观测。')
+    write(Path(route.lstrip('/'))/'index.html',layout(title,desc,route,editorial_detail(editorial_project,english),{
+      '@type':'CreativeWorkSeries','name':title,'url':DOMAIN+route,'description':desc,'inLanguage':'zh-CN'}))
+
 method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
 <article class="method">
   <h1>数据说明</h1>
@@ -825,9 +846,10 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
   <section class="method-block">
     <h2>什么不被记录</h2>
     <div>
-      <p>只使用现有的 Cloudflare 聚合数据和 Google 组合报告，不保存访客身份、IP、原始引荐地址、请求路径、用户文档或搜索词。独立用户数、实际工具完成次数和收入尚未采集。</p>
+      <p>网站流量与搜索部分只使用现有的 Cloudflare 聚合数据和 Google 组合报告，不保存访客身份、IP、原始引荐地址、请求路径、用户文档或搜索词。独立用户数、实际工具完成次数和收入尚未采集。</p>
       <p>RUM 每日按 UTC 分组，未结束的日期标记为“未完”，缺少记录的日期不补零。自适应采样可能漏掉少量访问，RUM 查询检测到采样时会缩短查询窗口重试。边缘查询使用独立的 24 小时窗口。</p>
       <p>研究目录单独记录公开档案条数和检查时间。条数仅表示收录规模，不计入产品数或增长统计。</p>
+      <p><a class="text-link" href="{ROUTE}">内容运营实验 →</a> 独立记录作者确认的最新发表期号、官方草稿列表的待发快照、授权官方报告的栏目受众汇总（关注人数为账号级数据）。期号不是累计发表数；未发表草稿不算文章。数据不可用保持不可用，不混入工具流量、GitHub 或收入。</p>
     </div>
   </section>
   <section class="method-block">
@@ -843,7 +865,7 @@ method=f'''<a class="breadcrumb" href="/#growth">← 返回增长观测</a>
   </section>
 </article>'''
 write(Path('methodology/index.html'),layout('增长数据口径','查看 AI Lab 的公开指标来源、定义、观测日期及缺失值规则。','/methodology/',method))
-paths=['/','/en/','/tools/']+[href(p) for p in projects]+['/methodology/']
+paths=['/','/en/','/tools/']+[href(p) for p in projects]+[ROUTE, ROUTE_EN, '/methodology/']
 write(Path('sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DOMAIN+x+'</loc></url>' for x in paths)+'</urlset>')
 write(Path('robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+DOMAIN+'/sitemap.xml\n')
 write(Path('tool-catalog.json'),json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')
@@ -878,6 +900,9 @@ Public AI-assisted product experiments. Verified repository metrics are distinct
 
 ## Experiments
 {''.join(experiment_link(p) for p in projects)}
+## Editorial experiments (separate from software tool discovery and adoption)
+- [Today Tinker]({DOMAIN}{ROUTE_EN}): Chinese-language daily maker digest, publisher-confirmed issue ordinal, official draft-queue snapshot and separate audience observations. Missing official analytics are unavailable, not zero. This is not an installable tool.
+
 ## Historical public projects (separate from verified experiments)
 {legacy_llms}
 ## Research directories
@@ -889,7 +914,7 @@ Public AI-assisted product experiments. Verified repository metrics are distinct
 - [Raw snapshots]({DOMAIN}/data.json)
 Independent 24-hour edge visits and HTTP 200 HTML responses may include crawlers. Do not combine with browser counts. Google reports cover only the listed host group and do not establish AI citations. Traffic snapshots contain aggregate Cloudflare RUM visits and page loads (adaptive sampling may estimate totals and miss rare traffic; not unique users, may include owner/QA). Verified tool completions and revenue are unmeasured.
 ''')
-write(Path('data.json'),json.dumps({'projects':projects,'directories':directories,'metrics':metrics,'traffic':traffic,'edgeTraffic':edge,'search':search,'legacyProjects':legacy,'legacyMetrics':legacy_metrics,'legacyTraffic':legacy_traffic,'legacyEdgeTraffic':legacy_edge},ensure_ascii=False,indent=2)+'\n')
+write(Path('data.json'),json.dumps({'projects':projects,'editorialProjects':editorial['projects'],'directories':directories,'metrics':metrics,'traffic':traffic,'edgeTraffic':edge,'search':search,'legacyProjects':legacy,'legacyMetrics':legacy_metrics,'legacyTraffic':legacy_traffic,'legacyEdgeTraffic':legacy_edge},ensure_ascii=False,indent=2)+'\n')
 write(Path('icon.svg'),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#ffcc00"/><g transform="translate(4 4)">'+icon().split('>')[1].split('</svg')[0]+'</g></svg>' if False else '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#fc0"/><path fill="#201c18" d="M8 8h9v9H8zm15 0h9v9h-9zM8 23h9v9H8zm15 0h9v9h-9z"/><path stroke="#201c18" stroke-width="2" d="M20 12v16M12 20h16"/></svg>')
 shutil.copyfile(ROOT/'src/style.css',OUT/'style.css')
 shutil.copytree(ROOT/'src/assets',OUT/'assets',dirs_exist_ok=True)

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "projects": [
+    {
+      "id": "today-tinker",
+      "name": "今天折腾点啥",
+      "englishName": "Today Tinker",
+      "type": "editorial-experiment",
+      "status": "active",
+      "addedDate": "2027-01-02",
+      "publication": {
+        "latestEditionOrdinal": 69,
+        "asOfDate": "2027-01-02",
+        "source": "owner-confirmed"
+      },
+      "draftQueue": {
+        "count": 3,
+        "asOfDate": "2027-01-02",
+        "source": "official-draft-list"
+      },
+      "audience": {
+        "latestAttempt": {
+          "status": "unavailable",
+          "asOfDate": "2027-01-02",
+          "reason": "official-analytics-permission-unavailable"
+        },
+        "observations": []
+      }
+    }
+  ]
+}

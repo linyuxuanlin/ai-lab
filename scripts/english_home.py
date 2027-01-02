@@ -71,7 +71,7 @@ def card(project):
     </article>'''
 
 
-def discovery(projects):
+def discovery(projects, editorial_card_html):
     if {p['id'] for p in projects} != ENTRIES.keys():
         raise ValueError('Review the public entry language and task for every launch')
     filters = []
@@ -82,9 +82,10 @@ def discovery(projects):
             {escape(title)} <span class="all-count">{len(entries)}</span><span class="english-count">{count}</span></label>''')
     return f'''<section id="experiments" aria-labelledby="discover">
       <div class="discover-intro">
-        <h1 id="discover">Find a tool</h1>
-        <p>Browse Power’s independent tools, newest first. Each was built with AI and has public source code on GitHub.</p>
+        <h1 id="discover">Explore experiments</h1>
+        <p>Browse Power’s independent tools, newest first. The tools were built with AI and have public source code on GitHub. Editorial experiments are recorded separately.</p>
       </div>
+      <section id="editorial" aria-label="Editorial experiment">{editorial_card_html}</section>
       <div class="filters">
         <div role="radiogroup" aria-label="Filter by task">{''.join(filters)}</div>
         <label><input type="checkbox" id="english-only"> English interfaces only</label>

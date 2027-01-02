@@ -17,6 +17,7 @@ DOMAIN = 'https://ai-lab.wiki-power.com'
 sys.path.insert(0, str(ROOT / 'scripts'))
 from traffic_snapshot import RUM, EDGE, unavailable
 from legacy_catalog import repo_projects
+from editorial_catalog import ROUTE, ROUTE_EN, METRICS
 
 HOST = 'inkbook.wiki-power.com'
 FAILED_AT = '2026-12-30T02:00:00Z'
@@ -82,7 +83,7 @@ class BuildTests(unittest.TestCase):
     def test_routes_and_public_metadata(self):
         home = self.build()
         data = json.loads((self.public / 'data.json').read_text())
-        paths = ['/', '/en/', '/tools/', '/methodology/'] + [f'/projects/{p["id"]}/' for p in data['projects']]
+        paths = ['/', '/en/', '/tools/', '/methodology/', ROUTE, ROUTE_EN] + [f'/projects/{p["id"]}/' for p in data['projects']]
         sitemap = ElementTree.parse(self.public / 'sitemap.xml')
         self.assertCountEqual([loc.text for loc in sitemap.findall('.//{*}loc')], [DOMAIN + path for path in paths])
         for path in paths:
@@ -95,7 +96,7 @@ class BuildTests(unittest.TestCase):
             self.assertIn('@context', schema)
             homes = {'zh-CN': '/', 'en': '/en/'}
             self.assertEqual(page.count('rel="canonical"'), 1)
-            self.assertEqual(page.count('rel="alternate"'), 2 if path in homes.values() else 0)
+            self.assertEqual(page.count('rel="alternate"'), 2 if path in (*homes.values(), ROUTE, ROUTE_EN) else 0)
             if path in homes.values():
                 lang = 'en' if path == '/en/' else 'zh-CN'
                 self.assertIn(f'<html lang="{lang}">', page)
@@ -109,6 +110,12 @@ class BuildTests(unittest.TestCase):
                 self.assertIn(f'<title>{html.escape(website["headline"])}</title>', page)
                 self.assertEqual([row['item']['url'] for row in listing['itemListElement']],
                                  [p['site'] for p in data['projects']])
+            if path in (ROUTE, ROUTE_EN):
+                self.assertIn(f'<html lang="{"en" if path == ROUTE_EN else "zh-CN"}">', page)
+                self.assertEqual(schema['@graph'][1]['@type'], 'CreativeWorkSeries')
+                self.assertNotIn('SoftwareApplication', page)
+                for code, route in (('zh-CN', ROUTE), ('en', ROUTE_EN)):
+                    self.assertIn(f'rel="alternate" hreflang="{code}" href="{DOMAIN}{route}"', page)
             for ref in re.findall(r'(?:href|src)="([^"]+)"', page):
                 url = urlsplit(urljoin(DOMAIN + path, ref))
                 if url.netloc != urlsplit(DOMAIN).netloc:
@@ -129,6 +136,75 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn(archive['site'], home.split('id="research"')[0])
         if archive['coverage']['status'] == 'ok':
             self.assertIn(f'<strong>{archive["coverage"]["recordCount"]}</strong>', home)
+
+    def test_editorial_experiment_separate_and_missing_values(self):
+        home = self.build()
+        data = json.loads((self.public/'data.json').read_text())
+        editorial = data['editorialProjects'][0]
+        self.assertEqual(editorial['id'], 'today-tinker')
+        self.assertEqual(editorial['type'], 'editorial-experiment')
+        self.assertIn('data-editorial="today-tinker"', home)
+        self.assertLess(home.index('data-editorial='), home.index('data-project='))
+        self.assertNotIn('today-tinker', data['metrics']['projects'])
+        self.assertNotIn('today-tinker', [p['id'] for p in data['projects']])
+        for catalog in ('tool-catalog.json','release-catalog.json'):
+            self.assertNotIn('today-tinker',[t['id'] for t in json.loads((self.public/catalog).read_text())['tools']])
+        for route, missing in ((ROUTE,'不可用'), (ROUTE_EN,'Unavailable')):
+            page = (self.public/route.strip('/')/'index.html').read_text()
+            historyless = page.split('class="editorial-history"',1)[0]
+            from editorial_catalog import current_report
+            current = current_report(editorial)
+            self.assertEqual(historyless.count(f'<dd class="unmeasured">{missing}</dd>'),sum(not current or current['metrics'][k] is None for k in METRICS))
+            self.assertIn(f'<strong>{editorial["publication"]["latestEditionOrdinal"]}</strong>',page)
+            self.assertIn(f'<strong>{editorial["draftQueue"]["count"]}</strong>',page)
+            self.assertIn('owner-confirmed', json.dumps(editorial))
+            self.assertNotRegex(page,r'mp\.weixin|github\.com[/][^"/]+[/]today-tinker|464[0-9]|privateNote|api[_-]key')
+        self.assertIn('非累计发文数',home)
+        self.assertIn('Owner-confirmed; not total published',(self.public/'en/index.html').read_text())
+
+    def test_editorial_zero_and_historical_outage(self):
+        path = self.root/'data/editorial-projects.json'
+        data = json.loads(path.read_text())
+        audience = data['projects'][0]['audience']
+        audience['observations'] = [dict(startDate='2027-01-01',endDate='2027-01-01',observedDate='2027-01-02',
+              source='authorized-official-aggregate',scope='series-and-account-followers',
+              metrics=dict(zip(METRICS,[10, None, 0, 1, 2, None, None])))]
+        audience['latestAttempt'] = dict(status='reported',asOfDate='2027-01-02')
+        path.write_text(json.dumps(data))
+        self.build()
+        detail=(self.public/ROUTE.strip('/')/'index.html').read_text()
+        self.assertIn('<dt>点赞</dt><dd>0</dd>',detail)
+        self.assertIn('<dt>收藏</dt><dd class="unmeasured">不可用</dd>',detail)
+        audience['latestAttempt'] = dict(status='unavailable',asOfDate='2027-01-02',reason='official-report-unavailable')
+        path.write_text(json.dumps(data))
+        self.build()
+        detail=(self.public/ROUTE.strip('/')/'index.html').read_text()
+        before_history, history = detail.split('class="editorial-history"',1)
+        self.assertIn('<dt>阅读次数</dt><dd class="unmeasured">不可用</dd>',before_history)
+        self.assertNotIn('<dt>阅读次数</dt><dd>10</dd>',before_history)
+        self.assertIn('<dt>阅读次数</dt><dd>10</dd>',history)
+        self.assertIn('<dt>点赞</dt><dd>0</dd>',history)
+
+    def test_editorial_private_fields_and_invalid_statuses_stop_build(self):
+        path = self.root/'data/editorial-projects.json'
+        data = json.loads(path.read_text())
+        p = data['projects'][0]
+        report = dict(startDate='2027-01-01',endDate='2027-01-01',observedDate='2027-01-02',
+              source='authorized-official-aggregate',scope='series-and-account-followers',
+              metrics=dict(zip(METRICS,[10, None, 0, 1, 2, None, None])))
+        cases = [dict(p, repository='private'), dict(p, draftQueue=dict(p['draftQueue'], count=True)),
+                 dict(p, publication=dict(p['publication'], latestEditionOrdinal=0)),
+                 dict(p, name='private identity'), dict(p, status='live'),
+                 dict(p, audience=dict(p['audience'], observations=[], latestAttempt=dict(status='reported',asOfDate='2027-01-02'))),
+                 dict(p, audience=dict(p['audience'], latestAttempt=dict(p['audience']['latestAttempt'], detail='raw')))]
+        for bad in [dict(report, metrics=dict(report['metrics'],readerIds=[])),dict(report,metrics=dict(report['metrics'],reads=False)),
+                    dict(report,metrics=dict(report['metrics'],likes=-1)),dict(report,scope='unknown'),dict(report,source='unverified'),
+                    dict(report,startDate='2027-01-03'),dict(report,sourceUrl='private')]:
+            cases.append(dict(p,audience=dict(p['audience'],observations=[bad])))
+        for bad in cases:
+            with self.subTest(bad=bad):
+                self.assert_rejected_before_output(path,json.dumps(dict(data,projects=[bad])))
+        self.assert_rejected_before_output(path,path.read_text().replace(f'"count": {p["draftQueue"]["count"]}', r'"count": null,"count": 3'))
 
     def test_english_discovery_and_languages(self):
         home = self.build()
@@ -313,7 +389,7 @@ class BuildTests(unittest.TestCase):
         catalog = json.loads(original)
         llms = (self.public / 'llms.txt').read_text()
         growth = json.loads((self.public / 'data.json').read_text())
-        self.assertEqual(set(growth), {'projects', 'directories', 'metrics', 'traffic', 'edgeTraffic', 'search', 'legacyProjects', 'legacyMetrics', 'legacyTraffic', 'legacyEdgeTraffic'})
+        self.assertEqual(set(growth), {'projects', 'editorialProjects', 'directories', 'metrics', 'traffic', 'edgeTraffic', 'search', 'legacyProjects', 'legacyMetrics', 'legacyTraffic', 'legacyEdgeTraffic'})
         self.assertEqual(growth['metrics'], self.metrics)
         self.assertEqual([t['id'] for t in catalog['tools']], [p['id'] for p in growth['projects']])
         self.assertIn(f']({DOMAIN}/tool-catalog.json)', llms)
