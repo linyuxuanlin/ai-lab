@@ -30,7 +30,7 @@ ENTRIES = {
     'geo-inspector': Entry('en', 'build', 'Check HTML',
         'Paste a page’s HTML and optional files like robots.txt to spot indexing barriers. The browser checks only what you supply.',
         'Page audit workspace with input fields and technical checks'),
-    'resale-kit': Entry('zh-CN', 'create', 'Draft a listing',
+    'resale-kit': Entry('en', 'create', 'Draft a listing',
         'Turn confirmed specs, defects and photos into a Chinese and English listing for used electronics. Review the draft before posting it yourself.',
         'Demo camera photo, condition fields and bilingual drafts in the resale editor'),
     'cyberegg': Entry('zh-CN', 'research', 'Browse offers',
@@ -54,7 +54,7 @@ def card(project):
     name = escape(project['name'])
     image = '/assets/' + escape(project['image'])
     language = 'English' if entry.language == 'en' else 'Chinese'
-    workspace = project['site'] + ('en/' if key in {'photo-workbench','pcbart-reference'} else '')
+    workspace = project['site'] + ('en/' if key in {'photo-workbench','pcbart-reference','resale-kit'} else '')
     return f'''<article class="launch" data-project="{escape(key)}" data-group="{entry.group}">
       <a class="capture" href="{image}" aria-label="View full screenshot of {name}">
         <img src="{image}" alt="{escape(entry.preview)}" width="{project['imageWidth']}" height="{project['imageHeight']}">

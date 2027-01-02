@@ -173,9 +173,9 @@
     "image": "resale-kit.webp",
     "imageWidth": 1100,
     "imageHeight": 688,
-    "imageCaption": "Resale Kit · 原图检查、商品事实与双语草稿（虚构演示）",
-    "imageAlt": "Resale Kit 三栏工作台显示已确认商品事实、合成示意相机原图与双语草稿",
-    "description": "本地工作台生成可审核的中英二手数码商品草稿，仅用传统照片调整并保留原图和操作记录。",
+    "imageCaption": "Resale Kit · 英文工作台、照片检查与双语草稿（虚构演示）",
+    "imageAlt": "Resale Kit 英文工作台显示已确认商品事实、合成示意相机原图与双语草稿",
+    "description": "本地中英界面工作台生成可审核的双语二手数码商品草稿，仅用传统照片调整，保留原图与操作记录。",
     "english": "Local-first fact-confirmed bilingual second-hand listing and honest photo preparation.",
     "capabilities": [
       "卖家确认品牌型号、成色、规格、功能及瑕疵，未知明确披露",
@@ -191,6 +191,14 @@
       {
         "label": "使用指南",
         "url": "https://resale-kit.wiki-power.com/guide/"
+      },
+      {
+        "label": "English workspace",
+        "url": "https://resale-kit.wiki-power.com/en/"
+      },
+      {
+        "label": "English guide",
+        "url": "https://resale-kit.wiki-power.com/en/guide/"
       }
     ],
     "themes": [
