@@ -4,444 +4,534 @@
   "dailyTimeZone": "UTC",
   "botFilter": "Cloudflare bot=0",
   "schemaVersion": 1,
-  "observedAt": "2027-01-02T11:54:12Z",
-  "windowStart": "2026-12-26T00:00:00Z",
-  "windowEnd": "2027-01-02T11:53:00Z",
+  "status": "unavailable",
+  "observedAt": "2027-01-02T12:53:51Z",
+  "windowStart": null,
+  "windowEnd": null,
   "hosts": {
     "ai-lab.wiki-power.com": {
-      "status": "observed",
-      "pageviews": 54,
-      "visits": 35,
-      "referrals": {
-        "direct": 32,
-        "search": 0,
-        "ai": 0,
-        "social": 0,
-        "internal": 0,
-        "other": 3
-      },
-      "daily": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 19,
-          "visits": 19,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 15,
-          "visits": 9,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-31",
-          "pageviews": 8,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 12,
-          "visits": 6,
-          "sampleIntervalMax": 1
-        }
-      ],
-      "sampleIntervalMax": 1,
-      "history": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 19,
-          "visits": 19,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 15,
-          "visits": 9,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-31",
-          "pageviews": 8,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 12,
-          "visits": 6,
-          "sampleIntervalMax": 1
-        }
-      ]
+      "status": "unavailable",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": []
     },
     "creator-brief.wiki-power.com": {
-      "status": "no-observations",
+      "status": "unavailable",
       "pageviews": null,
       "visits": null,
       "referrals": null,
-      "daily": [],
-      "history": []
+      "daily": []
     },
     "cyberegg.wiki-power.com": {
-      "status": "observed",
-      "pageviews": 69,
-      "visits": 40,
-      "referrals": {
-        "direct": 36,
-        "search": 0,
-        "ai": 0,
-        "social": 0,
-        "internal": 4,
-        "other": 0
-      },
-      "daily": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 29,
-          "visits": 9,
-          "sampleIntervalMax": 1.1111111111111112
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 3,
-          "visits": 3,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-31",
-          "pageviews": 3,
-          "visits": 3,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 34,
-          "visits": 25,
-          "sampleIntervalMax": 1.6
-        }
-      ],
-      "sampleIntervalMax": 1.6,
-      "history": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 29,
-          "visits": 9,
-          "sampleIntervalMax": 1.1111111111111112
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 3,
-          "visits": 3,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-31",
-          "pageviews": 3,
-          "visits": 3,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 34,
-          "visits": 25,
-          "sampleIntervalMax": 1.6
-        }
-      ]
+      "status": "unavailable",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": []
     },
     "geo-inspector.wiki-power.com": {
-      "status": "observed",
-      "pageviews": 15,
-      "visits": 13,
-      "referrals": {
-        "direct": 10,
-        "search": 0,
-        "ai": 0,
-        "social": 0,
-        "internal": 3,
-        "other": 0
-      },
-      "daily": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 12,
-          "visits": 10,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 2,
-          "visits": 2,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        }
-      ],
-      "sampleIntervalMax": 1,
-      "history": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 12,
-          "visits": 10,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 2,
-          "visits": 2,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        }
-      ]
+      "status": "unavailable",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": []
     },
     "inkbook.wiki-power.com": {
-      "status": "observed",
-      "pageviews": 17,
-      "visits": 11,
-      "referrals": {
-        "direct": 9,
-        "search": 0,
-        "ai": 0,
-        "social": 0,
-        "internal": 2,
-        "other": 0
-      },
-      "daily": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 10,
-          "visits": 8,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 6,
-          "visits": 2,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        }
-      ],
-      "sampleIntervalMax": 1,
-      "history": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 10,
-          "visits": 8,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 6,
-          "visits": 2,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        }
-      ]
+      "status": "unavailable",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": []
     },
     "job-radar.wiki-power.com": {
-      "status": "no-observations",
+      "status": "unavailable",
       "pageviews": null,
       "visits": null,
       "referrals": null,
-      "daily": [],
-      "history": []
+      "daily": []
     },
     "opportunity.wiki-power.com": {
-      "status": "observed",
-      "pageviews": 8,
-      "visits": 8,
-      "referrals": {
-        "direct": 8,
-        "search": 0,
-        "ai": 0,
-        "social": 0,
-        "internal": 0,
-        "other": 0
-      },
-      "daily": [
-        {
-          "date": "2026-12-28",
-          "pageviews": 7,
-          "visits": 7,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-31",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        }
-      ],
-      "sampleIntervalMax": 1,
-      "history": [
-        {
-          "date": "2026-12-28",
-          "pageviews": 7,
-          "visits": 7,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-31",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        }
-      ]
+      "status": "unavailable",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": []
     },
     "pcbart.wiki-power.com": {
-      "status": "observed",
-      "pageviews": 30,
-      "visits": 21,
-      "referrals": {
-        "direct": 19,
-        "search": 0,
-        "ai": 0,
-        "social": 0,
-        "internal": 2,
-        "other": 0
-      },
-      "daily": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 18,
-          "visits": 9,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 11,
-          "visits": 11,
-          "sampleIntervalMax": 1
-        }
-      ],
-      "sampleIntervalMax": 1,
-      "history": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 18,
-          "visits": 9,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 11,
-          "visits": 11,
-          "sampleIntervalMax": 1
-        }
-      ]
+      "status": "unavailable",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": []
     },
     "photo-workbench.wiki-power.com": {
-      "status": "no-observations",
+      "status": "unavailable",
       "pageviews": null,
       "visits": null,
       "referrals": null,
-      "daily": [],
-      "history": []
+      "daily": []
     },
     "resale-kit.wiki-power.com": {
-      "status": "no-observations",
+      "status": "unavailable",
       "pageviews": null,
       "visits": null,
       "referrals": null,
-      "daily": [],
-      "history": []
+      "daily": []
     },
     "testtrace.wiki-power.com": {
-      "status": "observed",
-      "pageviews": 18,
-      "visits": 14,
-      "referrals": {
-        "direct": 11,
-        "search": 0,
-        "ai": 0,
-        "social": 0,
-        "internal": 3,
-        "other": 0
-      },
-      "daily": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 9,
-          "visits": 9,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 2,
-          "visits": 2,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-31",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 6,
-          "visits": 2,
-          "sampleIntervalMax": 1
-        }
-      ],
-      "sampleIntervalMax": 1,
-      "history": [
-        {
-          "date": "2026-12-29",
-          "pageviews": 9,
-          "visits": 9,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-30",
-          "pageviews": 2,
-          "visits": 2,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2026-12-31",
-          "pageviews": 1,
-          "visits": 1,
-          "sampleIntervalMax": 1
-        },
-        {
-          "date": "2027-01-01",
-          "pageviews": 6,
-          "visits": 2,
-          "sampleIntervalMax": 1
-        }
-      ]
+      "status": "unavailable",
+      "pageviews": null,
+      "visits": null,
+      "referrals": null,
+      "daily": []
     }
   },
-  "status": "ok"
+  "lastSuccessfulObservation": {
+    "source": "https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/",
+    "scope": "RUM page loads and visits; adaptive sampling may estimate counts and miss rare observations. Not unique humans; owner and QA may be included",
+    "dailyTimeZone": "UTC",
+    "botFilter": "Cloudflare bot=0",
+    "schemaVersion": 1,
+    "observedAt": "2027-01-02T11:54:12Z",
+    "windowStart": "2026-12-26T00:00:00Z",
+    "windowEnd": "2027-01-02T11:53:00Z",
+    "hosts": {
+      "ai-lab.wiki-power.com": {
+        "status": "observed",
+        "pageviews": 54,
+        "visits": 35,
+        "referrals": {
+          "direct": 32,
+          "search": 0,
+          "ai": 0,
+          "social": 0,
+          "internal": 0,
+          "other": 3
+        },
+        "daily": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 19,
+            "visits": 19,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 15,
+            "visits": 9,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-31",
+            "pageviews": 8,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 12,
+            "visits": 6,
+            "sampleIntervalMax": 1
+          }
+        ],
+        "sampleIntervalMax": 1,
+        "history": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 19,
+            "visits": 19,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 15,
+            "visits": 9,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-31",
+            "pageviews": 8,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 12,
+            "visits": 6,
+            "sampleIntervalMax": 1
+          }
+        ]
+      },
+      "creator-brief.wiki-power.com": {
+        "status": "no-observations",
+        "pageviews": null,
+        "visits": null,
+        "referrals": null,
+        "daily": [],
+        "history": []
+      },
+      "cyberegg.wiki-power.com": {
+        "status": "observed",
+        "pageviews": 69,
+        "visits": 40,
+        "referrals": {
+          "direct": 36,
+          "search": 0,
+          "ai": 0,
+          "social": 0,
+          "internal": 4,
+          "other": 0
+        },
+        "daily": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 29,
+            "visits": 9,
+            "sampleIntervalMax": 1.1111111111111112
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 3,
+            "visits": 3,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-31",
+            "pageviews": 3,
+            "visits": 3,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 34,
+            "visits": 25,
+            "sampleIntervalMax": 1.6
+          }
+        ],
+        "sampleIntervalMax": 1.6,
+        "history": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 29,
+            "visits": 9,
+            "sampleIntervalMax": 1.1111111111111112
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 3,
+            "visits": 3,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-31",
+            "pageviews": 3,
+            "visits": 3,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 34,
+            "visits": 25,
+            "sampleIntervalMax": 1.6
+          }
+        ]
+      },
+      "geo-inspector.wiki-power.com": {
+        "status": "observed",
+        "pageviews": 15,
+        "visits": 13,
+        "referrals": {
+          "direct": 10,
+          "search": 0,
+          "ai": 0,
+          "social": 0,
+          "internal": 3,
+          "other": 0
+        },
+        "daily": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 12,
+            "visits": 10,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 2,
+            "visits": 2,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          }
+        ],
+        "sampleIntervalMax": 1,
+        "history": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 12,
+            "visits": 10,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 2,
+            "visits": 2,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          }
+        ]
+      },
+      "inkbook.wiki-power.com": {
+        "status": "observed",
+        "pageviews": 17,
+        "visits": 11,
+        "referrals": {
+          "direct": 9,
+          "search": 0,
+          "ai": 0,
+          "social": 0,
+          "internal": 2,
+          "other": 0
+        },
+        "daily": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 10,
+            "visits": 8,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 6,
+            "visits": 2,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          }
+        ],
+        "sampleIntervalMax": 1,
+        "history": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 10,
+            "visits": 8,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 6,
+            "visits": 2,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          }
+        ]
+      },
+      "job-radar.wiki-power.com": {
+        "status": "no-observations",
+        "pageviews": null,
+        "visits": null,
+        "referrals": null,
+        "daily": [],
+        "history": []
+      },
+      "opportunity.wiki-power.com": {
+        "status": "observed",
+        "pageviews": 8,
+        "visits": 8,
+        "referrals": {
+          "direct": 8,
+          "search": 0,
+          "ai": 0,
+          "social": 0,
+          "internal": 0,
+          "other": 0
+        },
+        "daily": [
+          {
+            "date": "2026-12-28",
+            "pageviews": 7,
+            "visits": 7,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-31",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          }
+        ],
+        "sampleIntervalMax": 1,
+        "history": [
+          {
+            "date": "2026-12-28",
+            "pageviews": 7,
+            "visits": 7,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-31",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          }
+        ]
+      },
+      "pcbart.wiki-power.com": {
+        "status": "observed",
+        "pageviews": 30,
+        "visits": 21,
+        "referrals": {
+          "direct": 19,
+          "search": 0,
+          "ai": 0,
+          "social": 0,
+          "internal": 2,
+          "other": 0
+        },
+        "daily": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 18,
+            "visits": 9,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 11,
+            "visits": 11,
+            "sampleIntervalMax": 1
+          }
+        ],
+        "sampleIntervalMax": 1,
+        "history": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 18,
+            "visits": 9,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 11,
+            "visits": 11,
+            "sampleIntervalMax": 1
+          }
+        ]
+      },
+      "photo-workbench.wiki-power.com": {
+        "status": "no-observations",
+        "pageviews": null,
+        "visits": null,
+        "referrals": null,
+        "daily": [],
+        "history": []
+      },
+      "resale-kit.wiki-power.com": {
+        "status": "no-observations",
+        "pageviews": null,
+        "visits": null,
+        "referrals": null,
+        "daily": [],
+        "history": []
+      },
+      "testtrace.wiki-power.com": {
+        "status": "observed",
+        "pageviews": 18,
+        "visits": 14,
+        "referrals": {
+          "direct": 11,
+          "search": 0,
+          "ai": 0,
+          "social": 0,
+          "internal": 3,
+          "other": 0
+        },
+        "daily": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 9,
+            "visits": 9,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 2,
+            "visits": 2,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-31",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 6,
+            "visits": 2,
+            "sampleIntervalMax": 1
+          }
+        ],
+        "sampleIntervalMax": 1,
+        "history": [
+          {
+            "date": "2026-12-29",
+            "pageviews": 9,
+            "visits": 9,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-30",
+            "pageviews": 2,
+            "visits": 2,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2026-12-31",
+            "pageviews": 1,
+            "visits": 1,
+            "sampleIntervalMax": 1
+          },
+          {
+            "date": "2027-01-01",
+            "pageviews": 6,
+            "visits": 2,
+            "sampleIntervalMax": 1
+          }
+        ]
+      }
+    },
+    "status": "ok"
+  }
 }
